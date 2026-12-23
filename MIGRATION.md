@@ -102,12 +102,22 @@ To undo it, set Source back to "Deploy from a branch" and revert the blog commit
 
 **Never commit `rushis.xml`.** It contains commenters' email and IP addresses. `.gitignore` excludes it.
 
-### Moving www.rushis.com later (optional)
+### Moving www.rushis.com from DreamHost
 
-Until then the same posts are online at both addresses, so search engines may treat one as a duplicate.
-To move the domain: change `url` in `_config.yml` to `https://www.rushis.com`, set the custom domain in
-Settings > Pages, then point DNS `www` to `rushikesh.github.io` as a CNAME (leave email records alone).
-Keep the WordPress hosting for a few weeks as a fallback, and check it first for files that no post links to.
+Done on GitHub: `url` in `_config.yml` and the Pages custom domain are `www.rushis.com`, so `rushikesh.github.io`
+redirects there. WordPress keeps answering at that address until DNS changes.
+
+To do in DreamHost (back up the WordPress files and database first):
+
+1. Manage Websites: set `rushis.com` to **DNS Only**. This takes WordPress offline and removes the old A records.
+2. DNS Settings: add four A records with a blank host (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
+   `185.199.111.153`) and a CNAME `www` -> `rushikesh.github.io`.
+3. Leave the nameservers, MX records and the `v=spf1` TXT record alone; they are needed for email.
+
+Then turn on **Enforce HTTPS** in Settings > Pages once it is available (up to 24 hours).
+Recommended: verify `rushis.com` at <https://github.com/settings/pages>.
+
+To undo it: add hosting for the domain again in DreamHost, and remove the custom domain on GitHub.
 
 ## Files
 

@@ -1,0 +1,51 @@
+title: "Rushi's"
+description: "Ctrl+AI+Ship"
+url: "https://rushikesh.github.io"   # change to https://www.rushis.com if that domain is moved here later
+baseurl: ""            # only needed when hosted under a sub-path, e.g. "/repo-name"
+author: Rushi
+lang: en-US
+timezone: Etc/GMT+8    # WordPress used a fixed UTC-8 offset
+permalink: /:title/
+
+social:
+  twitter: http://twitter.com/ru5hike5h
+  facebook: http://facebook.com/rushi.sama.9
+  github: http://github.com/rushikesh
+  linkedin: https://www.linkedin.com/in/rushikesh-samaiahgare
+
+nav:
+  - { title: Home, url: / }
+  - { title: Musings, url: /category/nontech/ }
+  - { title: Tech, url: /category/tech/ }
+  - { title: About, url: /about/ }
+  - { title: Contact, url: /contact/ }
+
+# Used by _plugins/archives.rb
+archives:
+  per_page: 10
+  cloud_size: 45
+  category_parents: { java: tech, javascript: tech }
+
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-feed
+  - jekyll-redirect-from
+
+feed:
+  excerpt_only: true
+  posts_limit: 20
+
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  syntax_highlighter_opts: { default_lang: plaintext }
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+  - scope: { path: "", type: pages }
+    values: { layout: page }
+
+exclude: [Gemfile, Gemfile.lock, README.md, MIGRATION.md, tools, vendor, rushis.xml, _originals, node_modules]

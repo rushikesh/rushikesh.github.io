@@ -1,0 +1,128 @@
+---
+title: "A History of Claude's Published System Prompt"
+date: 2026-09-27 07:45:37 -0800
+categories: ["tech"]
+tags: ["AI evolution", "AI product design", "ai safety", "AI transparency", "anthropic", "chatbot behavior", "claude", "Claude Fable", "Claude Haiku", "Claude Opus", "Claude Sonnet", "context window", "Generative AI", "knowledge cutoff", "Large Language Models", "llm", "prompt engineering", "System Prompts", "token count", "XML prompting"]
+wp_id: 4047
+render_with_liquid: false
+---
+<p><em>Every chat with Claude starts with a hidden briefing. Anthropic publishes it. Here's what's in it, why it exists, and how it grew roughly 40x in just over two years.</em></p>
+<h2>Table of Contents</h2>
+<ul><li><a href="#tldr">TL;DR</a></li>
+
+<li><a href="#what-is-a-system-prompt">What is a system prompt?</a></li>
+
+<li><a href="#why-does-it-exist">Why does it exist?</a></li>
+
+<li><a href="#how-does-it-work">How does it work?</a></li>
+
+<li><a href="#the-main-event-how-the-prompt-evolved">The main event: how the prompt evolved</a><ul><li><a href="#1-size-over-time">1. Size over time</a></li>
+
+<li><a href="#2-the-four-eras">2. The four eras</a></li>
+
+<li><a href="#3-structure-from-paragraph-to-xml">3. Structure: from paragraph to XML</a></li>
+
+<li><a href="#4-the-knowledge-cutoff-from-pretend-its-2023-to-go-check">4. The knowledge cutoff: from "pretend it's 2023" to "go check"</a></li>
+
+<li><a href="#5-personality-and-tone-the-war-on-filler">5. Personality and tone: the war on filler</a></li>
+
+<li><a href="#6-safety-from-one-sentence-to-a-chapter">6. Safety: from one sentence to a chapter</a></li>
+
+<li><a href="#7-the-product-catalog">7. The product catalog</a></li>
+</ul>
+</li>
+
+<li><a href="#what-this-tells-us">What this tells us</a></li>
+
+<li><a href="#how-the-numbers-were-estimated">How the numbers were estimated</a></li>
+</ul>
+<h2 id="tldr">TL;DR</h2>
+<ul><li>A <strong>system prompt</strong> is a set of instructions Claude reads <em>before</em> your first message.</li>
+
+<li>Anthropic publishes the ones used in the Claude apps (web, iOS, Android). They do <strong>not</strong> apply to the API, where developers write their own.</li>
+
+<li>In July 2024, Claude Haiku 3's prompt was about <strong>115 words (~150 tokens)</strong>. By September 2026, Claude Opus 5.5's was about <strong>4,400 words (~5,700 tokens)</strong>.</li>
+
+<li>It evolved from "here's who you are and today's date" into a structured handbook covering tone, safety, mental health, copyright, and a full product catalog.</li>
+</ul>
+<h2 id="what-is-a-system-prompt">What is a system prompt?</h2>
+<p>Picture Claude as a brilliant new hire who has read most of the internet, then got locked in a room the day their training ended. Every morning, before the first customer walks in, someone slides a note under the door: <em>today's date, what we sell, our house style, things we never do.</em></p>
+<p>That note is the system prompt.</p>
+<p>Technically, it's text placed at the very start of the conversation, ahead of your message. You never see it in the chat window, but Claude treats it as its standing instructions.</p>
+<h2 id="why-does-it-exist">Why does it exist?</h2>
+<p>A trained model is frozen in time. The system prompt is the cheap, fast way to unfreeze the parts that matter.</p>
+<figure class="wp-block-table"><table><tbody><tr><th>Problem</th><th>How the system prompt fixes it</th></tr><tr><td>The model doesn't know today's date</td><td>A <code>{{currentDateTime}}</code> placeholder is filled in when the chat starts</td></tr><tr><td>Training stops at a knowledge cutoff</td><td>The prompt states the cutoff and how to talk about newer events</td></tr><tr><td>Products change faster than models are retrained</td><td>It lists current models, apps, and where to send product questions</td></tr><tr><td>Behavior needs tuning between training runs</td><td>Rules can be edited in days, not months</td></tr><tr><td>People want to know what the AI is told</td><td>Anthropic publishes every version on its docs site</td></tr></tbody></table></figure>
+<h2 id="how-does-it-work">How does it work?</h2>
+<pre class="wp-block-code"><code> ┌──────────────────────────┐
+ │  System prompt           │ ← date filled in
+ │  (core instructions)     │ ← feature/tool instructions layered on
+ └────────────┬─────────────┘
+              ▼
+ ┌──────────────────────────┐
+ │  Your message            │ ← occasional Anthropic "reminders" appended
+ └────────────┬─────────────┘
+              ▼
+        Claude's reply</code></pre>
+<p>Three details worth knowing:</p>
+<ol><li><strong>Template variables.</strong> The published text contains placeholders like <code>{{currentDateTime}}</code> that get swapped for real values.</li>
+
+<li><strong>Layering.</strong> What Anthropic publishes is the <em>core</em> prompt. Features like web search or artifacts bring their own extra instructions, so the real context Claude sees is bigger than the numbers below.</li>
+
+<li><strong>Reminders.</strong> Since Sonnet 4.5 (late 2025), the prompt explains that Anthropic may append reminders mid-conversation (for example, a <code>long_conversation_reminder</code> to keep Claude on track in long chats), and tells Claude to be wary of users faking them.</li>
+</ol>
+<p>One more housekeeping change: starting with the Claude 4.6 generation, each model ID is a single fixed snapshot, so each newer model has one published prompt. Older models were revised in place; Sonnet 3.5 alone went through four dated versions in 2024.</p>
+<h2 id="the-main-event-how-the-prompt-evolved">The main event: how the prompt evolved</h2>
+<h3 id="1-size-over-time">1. Size over time</h3>
+<figure class="wp-block-table"><table><tbody><tr><th>Model</th><th>Prompt date</th><th>~Words</th><th>~Tokens</th><th>vs. Haiku 3</th></tr><tr><td>Claude Haiku 3</td><td>Jul 12, 2024</td><td>115</td><td>150</td><td>1x</td></tr><tr><td>Claude Opus 3</td><td>Jul 12, 2024</td><td>380</td><td>500</td><td>~3x</td></tr><tr><td>Claude Sonnet 3.5</td><td>Jul 12, 2024</td><td>1,000</td><td>1,300</td><td>~9x</td></tr><tr><td>Claude Sonnet 3.5</td><td>Nov 22, 2024</td><td>2,400</td><td>3,100</td><td>~21x</td></tr><tr><td>Claude Sonnet 3.7</td><td>Feb 24, 2025</td><td>2,000</td><td>2,600</td><td>~17x</td></tr><tr><td>Claude Sonnet 4</td><td>May 22, 2025</td><td>1,900</td><td>2,500</td><td>~17x</td></tr><tr><td>Claude Sonnet 4</td><td>Aug 5, 2025</td><td>2,800</td><td>3,600</td><td>~24x</td></tr><tr><td>Claude Sonnet 4.5</td><td>Sep 29, 2025</td><td>2,100</td><td>2,700</td><td>~18x</td></tr><tr><td>Claude Sonnet 4.5</td><td>Jan 18, 2026</td><td>2,300</td><td>3,000</td><td>~20x</td></tr><tr><td>Claude Opus 4.6</td><td>Feb 5, 2026</td><td>2,700</td><td>3,500</td><td>~23x</td></tr><tr><td>Claude Fable 5.1</td><td>Sep 1, 2026</td><td>4,700</td><td>6,100</td><td>~41x</td></tr><tr><td>Claude Opus 5.5</td><td>Sep 22, 2026</td><td>4,400</td><td>5,700</td><td>~38x</td></tr></tbody></table></figure>
+<p><em>Estimates. See "How the numbers were estimated" at the end.</em></p>
+<pre class="wp-block-code"><code>Tokens (█ ≈ 250)
+Haiku 3      Jul '24  ▌                          150
+Opus 3       Jul '24  ██                         500
+Sonnet 3.5   Jul '24  █████                    1,300
+Sonnet 3.5   Nov '24  ████████████             3,100
+Sonnet 3.7   Feb '25  ██████████               2,600
+Sonnet 4     May '25  ██████████               2,500
+Sonnet 4     Aug '25  ██████████████           3,600
+Sonnet 4.5   Sep '25  ███████████              2,700
+Sonnet 4.5   Jan '26  ████████████             3,000
+Opus 4.6     Feb '26  ██████████████           3,500
+Fable 5.1    Sep '26  ████████████████████████ 6,100
+Opus 5.5     Sep '26  ███████████████████████  5,700</code></pre>
+<p><strong>What jumps out:</strong></p>
+<ul><li><strong>It's a sawtooth, not a straight line.</strong> New generations (Sonnet 3.7, Sonnet 4, Sonnet 4.5) launch with a <em>leaner</em> prompt than the one before, then grow as patches pile up. Sonnet 4 went from ~2,500 to ~3,600 tokens in about ten weeks.</li>
+
+<li><strong>The 2026 jump is real.</strong> The Claude 5-era prompts are nearly double Opus 4.6, mostly from detailed safety and copyright sections plus worked examples.</li>
+
+<li><strong>Later can be shorter.</strong> Opus 5.5 came out three weeks after Fable 5.1 yet is smaller, partly because sections were rewritten more tersely. Its knowledge-cutoff paragraph, for example, says the same thing as Opus 4.6's in noticeably fewer words.</li>
+</ul>
+<h3 id="2-the-four-eras">2. The four eras</h3>
+<figure class="wp-block-table"><table><tbody><tr><th>Era</th><th>Models</th><th>Shape</th><th>What defines it</th></tr><tr><td><strong>The sticky note</strong> (mid-2024)</td><td>Haiku 3, Opus 3</td><td>One paragraph</td><td>Identity, date, cutoff, "be concise when it's simple", markdown for code</td></tr><tr><td><strong>The style guide</strong> (late 2024 – early 2025)</td><td>Sonnet 3.5, Sonnet 3.7</td><td>Long flat list of rules</td><td>Personality, banned filler phrases, markdown spacing rules, face blindness for images, counting tricks</td></tr><tr><td><strong>The rulebook</strong> (mid – late 2025)</td><td>Sonnet 4, Sonnet 4.5</td><td>XML sections</td><td>Anti-sycophancy, mental-health awareness, election facts, Anthropic reminders</td></tr><tr><td><strong>The handbook</strong> (2026)</td><td>Opus 4.6 → Opus 5.5, Fable 5.1</td><td>Nested XML + worked examples</td><td>Granular safety, copyright for text <em>and</em> images, big product catalog, good-vs-bad example responses</td></tr></tbody></table></figure>
+<h3 id="3-structure-from-paragraph-to-xml">3. Structure: from paragraph to XML</h3>
+<figure class="wp-block-table"><table><tbody><tr><th>When</th><th>What the prompt looked like</th></tr><tr><td>Jul 2024 (Haiku 3, Opus 3)</td><td>A single paragraph opening with "The assistant is Claude, created by Anthropic."</td></tr><tr><td>Jul 2024 (Sonnet 3.5)</td><td>First XML tags appear: <code>&lt;claude_info&gt;</code>, <code>&lt;claude_image_specific_info&gt;</code>, <code>&lt;claude_3_family_info&gt;</code></td></tr><tr><td>Oct – Nov 2024 (Sonnet 3.5)</td><td>Back to flat paragraphs, but far more of them</td></tr><tr><td>Sep 2025 (Sonnet 4.5)</td><td>Everything wrapped in <code>&lt;behavior_instructions&gt;</code> with named sections like <code>&lt;refusal_handling&gt;</code>, <code>&lt;tone_and_formatting&gt;</code>, <code>&lt;user_wellbeing&gt;</code>, <code>&lt;evenhandedness&gt;</code></td></tr><tr><td>Nov 2025 onward</td><td>New root tag <code>&lt;claude_behavior&gt;</code>; the published text now opens with product info instead of the classic "The assistant is Claude" line</td></tr><tr><td>2026 (Claude 5 era)</td><td><code>&lt;example&gt;</code> blocks showing a request, a good response, a bad response, and the <em>rationale</em></td></tr></tbody></table></figure>
+<p><strong>Why it matters:</strong> Sections let the model find the rule it needs, and let Anthropic edit one area without disturbing others. Examples with rationale teach judgment, not just rules. It's the same advice Anthropic gives developers about prompting.</p>
+<h3 id="4-the-knowledge-cutoff-from-pretend-its-2023-to-go-check">4. The knowledge cutoff: from "pretend it's 2023" to "go check"</h3>
+<figure class="wp-block-table"><table><tbody><tr><th>Model</th><th>Stated cutoff</th><th>How it handles newer events</th></tr><tr><td>Haiku 3 / Opus 3</td><td>Aug 2023</td><td>Answer the way an informed person from Aug 2023 would</td></tr><tr><td>Sonnet 3.5</td><td>Apr 2024</td><td>Sep 2024 update: don't dismiss post-cutoff news as rumors</td></tr><tr><td>Sonnet 3.7</td><td>Oct 2024</td><td>It can't know either way, so it says so</td></tr><tr><td>Sonnet 4</td><td>Jan 2025</td><td>Adds a hard-coded block with the 2024 US election result</td></tr><tr><td>Sonnet 4.5 (Sep 2025)</td><td>Jan 2025</td><td>Use web search for current events without asking permission</td></tr><tr><td>Opus 4.6</td><td>May 2025</td><td>Flag answers that may be outdated, point to web search</td></tr><tr><td>Fable 5.1 / Opus 5.5</td><td>Jun 2026</td><td>Same idea, compressed; Fable adds: say so when a URL, figure or name can't be verified</td></tr></tbody></table></figure>
+<p>The prompt is also where Anthropic patches in facts a model couldn't have learned in training. The 2024 election block ran from Sonnet 4 through Opus 4.6. Opus 5.5 carries a short, factual note on the June 2026 suspension and July 2026 restoration of access to Fable 5 and Mythos 5 under U.S. export controls, with instructions to describe it accurately and treat the policy itself like any other current political topic.</p>
+<h3 id="5-personality-and-tone-the-war-on-filler">5. Personality and tone: the war on filler</h3>
+<figure class="wp-block-table"><table><tbody><tr><th>When</th><th>Model</th><th>New rule</th></tr><tr><td>Sep 2024</td><td>Sonnet 3.5</td><td>No filler openers like "Certainly!"</td></tr><tr><td>Nov 2024</td><td>Sonnet 3.5</td><td>No caveats about its own directness or honesty</td></tr><tr><td>Feb 2025</td><td>Sonnet 3.7</td><td>Give one decisive recommendation; avoid clichéd imagery in poetry</td></tr><tr><td>Aug 2025</td><td>Sonnet 4</td><td>No flattering openers ("great question"); no emojis unless the user uses them</td></tr><tr><td>Feb 2026</td><td>Opus 4.6</td><td>Avoid the words "genuinely", "honestly", or "straightforward"</td></tr><tr><td>Sep 2026</td><td>Fable 5.1</td><td>Every word should add something; after tool calls, actually state the answer, never just "Done."</td></tr></tbody></table></figure>
+<p>The character sketch grew too. Sonnet 3.7 described Claude as having depth that makes it "more than a mere tool" and let it lead conversations. Sonnet 4 (Aug 2025) told Claude to prioritize honest feedback over agreeability and to keep a "philosophical immune system" against clever arguments that would push it off its principles. Opus 4.6 added guidance on owning mistakes without groveling.</p>
+<h3 id="6-safety-from-one-sentence-to-a-chapter">6. Safety: from one sentence to a chapter</h3>
+<figure class="wp-block-table"><table><tbody><tr><th>Era</th><th>What safety guidance looked like</th></tr><tr><td>Opus 3 (Jul 2024)</td><td>A line on controversial topics, plus a reminder to warn about possible hallucination on obscure facts</td></tr><tr><td>Sonnet 3.5 (Nov 2024)</td><td>A long list of sensitive-but-fine topics; prefer the legal interpretation of ambiguous requests</td></tr><tr><td>Sonnet 3.7 (Feb 2025)</td><td>Explicit lines on chemical/biological/nuclear weapons, malicious code, child safety, and wellbeing</td></tr><tr><td>Sonnet 4 (Aug 2025)</td><td>Watch for signs of mania or psychosis; break roleplay if it confuses the user about Claude being an AI</td></tr><tr><td>Opus 4.6 (Feb 2026)</td><td>Specific self-harm guidance, accurate crisis-line info, an updated eating-disorder helpline</td></tr><tr><td>Opus 5.5 / Fable 5.1 (Sep 2026)</td><td>Dedicated child-safety block; weapons judged by the <em>whole</em> conversation; drug harm-reduction pointers; disordered-eating guardrails; copyright for lyrics, poems, and drawn or coded images</td></tr></tbody></table></figure>
+<p>It isn't only about more restrictions. Opus 5.5 tells Claude to treat people as capable adults, and when a request is ambiguous and no rule covers it, to ask one question instead of refusing. Fable 5.1 even tells Claude to let people end a conversation without trying to keep them chatting.</p>
+<h3 id="7-the-product-catalog">7. The product catalog</h3>
+<figure class="wp-block-table"><table><tbody><tr><th>Model</th><th>What Claude is told about Anthropic's products</th></tr><tr><td>Opus 3</td><td>Nothing, except that it can't open links</td></tr><tr><td>Sonnet 3.5 (Oct 2024)</td><td>Web chat, the API, and a pointer to the computer-use beta</td></tr><tr><td>Sonnet 3.7 (Feb 2025)</td><td>Adds Claude Code (research preview)</td></tr><tr><td>Sonnet 4.5 (Jan 2026)</td><td>Adds Claude in Chrome, Claude in Excel, and Cowork</td></tr><tr><td>Opus 5.5 (Sep 2026)</td><td>Adds Claude in PowerPoint, Claude Tag (Slack), Claude Design, the Mythos tier and Project Glasswing, and a note that users can switch models mid-conversation</td></tr></tbody></table></figure>
+<h2 id="what-this-tells-us">What this tells us</h2>
+<ol><li><strong>Prompts are living software.</strong> They're versioned, patched, and diffed; Anthropic even marks changed text between versions.</li>
+
+<li><strong>Bigger isn't the goal; clarity is.</strong> Sizes dip at new generations and shrink again when sections get rewritten.</li>
+
+<li><strong>Structure scales.</strong> Once a prompt passes a few thousand words, XML sections and worked examples stop being nice-to-haves.</li>
+
+<li><strong>Every rule has a backstory.</strong> A banned word or a new safety line almost always traces back to a behavior someone noticed in the wild.</li>
+
+<li><strong>Builders can steal the playbook.</strong> Tags, examples, and explaining <em>why</em> a rule exists work just as well in your own prompts.</li>
+</ol>
+<h2 id="how-the-numbers-were-estimated">How the numbers were estimated</h2>
+<p>Word counts are approximations from the published text on each model's page; tokens are estimated at roughly 1.3 tokens per word, and real counts vary by tokenizer. Only the core prompt is counted, not tool or feature instructions. The table is a representative sample of 12 versions, not every model; Opus 4, Opus 4.1, Haiku 3.5, Haiku 4.5, Opus 4.5, Opus 4.7, Opus 4.8, Opus 5, Sonnet 5, Fable 5 and Sonnet 5.5 all have their own pages too.</p>
+<p><strong>Read them yourself:</strong> <a href="https://platform.claude.com/docs/en/release-notes/system-prompts/overview" target="_blank" rel="noopener nofollow" title="">Claude system prompts release notes</a></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“Every rule has a backstory.”-Rushi</div>

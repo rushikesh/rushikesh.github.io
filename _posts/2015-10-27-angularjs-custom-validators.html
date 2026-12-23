@@ -1,0 +1,72 @@
+---
+title: "AngularJS Custom Validators"
+date: 2015-10-27 21:30:32 -0800
+categories: ["tech"]
+tags: ["$validator", "angularjs", "custom validator", "validators"]
+wp_id: 2558
+render_with_liquid: false
+---
+<p>AngularJs has some minimal validators, however it provides developers ways to create their own validators. Creating a custom validator is super simple. Here in this example we create a validator that does not allow numbers on a given input, what more, you can access this validator on the $error object and can also be used with ng-messages.<br />
+<a href="http://plnkr.co/edit/qvmBkCpZ3Fg68sje9Vcq?p=preview" target="_blank"><strong>View it live in Plunker</strong></a></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en" ng-app="myApp"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;AngularJS Form Example&lt;/title&gt;
+    &lt;script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/angularjs/1.3.15/angular.min.js"&gt;&lt;/script&gt;
+    &lt;script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/angularjs/1.3.15/angular-messages.min.js"&gt;&lt;/script&gt;
+    &lt;script type="text/javascript"&gt;
+        var app = angular.module('myApp', ['ngMessages']);
+        app.directive('numbersNotAllowed', function () {
+            return {
+                restrict: 'A',
+                require: 'ngModel',
+                link: function (scope, element, attr, ctrl) {
+                    ctrl.$validators.nonumber = function (val) {
+                        if (val) {
+                            return !(/\d/.test(val));
+                        }
+                    };
+                }
+            }
+
+        });
+    &lt;/script&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+    &lt;form name="signUpForm" class="frm" novalidate&gt;
+        UserName:
+        &lt;input type="text" name="uname" ng-model="user.name" ng-minlength=3 ng-maxlength=20 ng-pattern="/^[a-zA-Z]/" required numbers-not-allowed/&gt;
+        &lt;br/&gt;
+        &lt;div ng-messages="!signUpForm.uname.$untouched &amp;&amp; signUpForm.uname.$error" class="error"&gt;
+            &lt;div ng-message="required"&gt;
+                UserName is required.
+            &lt;/div&gt;
+            &lt;div ng-message="minlength"&gt;
+                UserName is required to be at least 3 characters
+            &lt;/div&gt;
+            &lt;div ng-message="maxlength"&gt;
+                UserName cannot be longer than 20 characters
+            &lt;/div&gt;
+            &lt;div ng-message="pattern"&gt;
+                must start with an alphabet
+            &lt;/div&gt;
+            &lt;div ng-message="nonumber"&gt;
+                must not contain numbers
+            &lt;/div&gt;
+        &lt;/div&gt;
+        Email:
+        &lt;input type="email" name="email" ng-model="user.email" ng-minlength=3 ng-maxlength=20 required /&gt;
+        &lt;div class="error" ng-show="signUpForm.email.$dirty &amp;&amp; signUpForm.email.$invalid"&gt;
+            &lt;small class="error" ng-show="signUpForm.email.$error.email"&gt;
+				That is not a valid email. Please input a valid email.
+			&lt;/small&gt;
+        &lt;/div&gt;
+    &lt;/form&gt;
+&lt;/body&gt;
+
+&lt;/html&gt;</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Keep learning.”<br />
+-Rushi
+</div>

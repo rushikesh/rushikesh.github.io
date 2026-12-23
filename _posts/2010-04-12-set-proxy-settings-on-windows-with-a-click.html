@@ -1,0 +1,39 @@
+---
+title: "Set Proxy Settings On Windows with a click"
+date: 2010-04-12 17:45:42 -0800
+categories: ["tech"]
+tags: ["internet options", "proxy", "regedit", "registry", "setting", "Windows"]
+wp_id: 643
+render_with_liquid: false
+---
+<p>Changing the proxy settings in windows is a pain. However most of the folks working in corporate offices ritually do this every single day. Here is an easier way to do that. Of course we are tweaking the <a href="http://en.wikipedia.org/wiki/Windows_Registry" target="_blank">REGISTRY</a> of windows a litle bit, so back up your registry before attempting this.</p>
+<p><strong>Step1:</strong><br />
+Create an empty file with extension .reg and name it with whatever file name you wish.<br />
+Example SetProxy.reg</p>
+<p><strong>Step2:</strong><br />
+Copy paste the following snippet of code and save it. Read through the comments and change the values as desired. </p>
+<pre><code class="language-ini">REGEDIT4
+; Anything starting with Semicolon is a comment in .reg file
+; The following is the path where we change internet Settings
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings]
+; Enable the proxy by setting it to 1
+"ProxyEnable"=dword:00000001
+; Specify the proxy that you wish to use and the port Ex: "proxy.com:8080"
+"ProxyServer"="YourProxy:PortNumber"
+; We override any auto configured proxy files with blank
+"AutoConfigURL"=""
+; If you want to Bypass proxy for certain addresses, do it here.
+; if you wish to Bypass more than one separate it with semicolons
+; Ex: "*localhost*;blahblah.com;"
+"ProxyOverride"="*localhost*"</code></pre>
+<p><strong>Step3:</strong><br />
+Create an empty file with extension .bat and name it with whatever file name you wish.<br />
+Example SetProxy.bat</p>
+<p><strong>Step4:</strong><br />
+Copy paste the following snippet of code and save it</p>
+<pre><code class="language-batchfile">REM In batch file anything after REM is a comment
+REM regedit is a command
+REM /s switch means Silent execution, i.e. hide confirmation box when importing files
+REM SetProxy.reg is the registry file you saved earlier with the modified settings
+regedit /s SetProxy.reg</code></pre>
+<p>Now save both these files in the same folder, create the shortcut for the .bat file on your desktop and double click it whenever you want to apply the proxy settings. Easy ain't it :-)</p>

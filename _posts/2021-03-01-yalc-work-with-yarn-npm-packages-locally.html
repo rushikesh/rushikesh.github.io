@@ -1,0 +1,41 @@
+---
+title: "Yalc: Work with yarn/npm packages locally"
+date: 2021-03-01 19:33:00 -0800
+categories: ["javascript", "tech"]
+tags: ["dependency", "npm", "symlink", "yalc", "yarn"]
+wp_id: 3431
+render_with_liquid: false
+---
+<p>When developing and authoring multiple packages (private or public), you often find yourself in need of using the latest/WIP versions in other projects that you are working on in your local environment without publishing those packages to the remote registry.</p>
+<p>NPM and Yarn address this issue with a similar approach of <a href="https://docs.npmjs.com/cli/link" target="_blank" rel="noopener nofollow" title="">symlinked packages</a> (npm/yarn link). Though this may work in many cases, it often brings <a href="https://github.com/yarnpkg/yarn/issues/1761#issuecomment-259706202" target="_blank" rel="noopener nofollow" title="">nasty constraints and problems</a> with dependency resolution, symlink interoperability between file systems, etc.</p>
+<p><strong>Quick start</strong></p>
+<p>Note: <code>my-proj</code> is the local dependent package and <code>my-lib</code> is the local dependency package.</p>
+<ol><li>Install yalc globally</li>
+</ol>
+<pre class="wp-block-preformatted">$ npm i -g yalc</pre>
+<ol start="2"><li>Publish your dependency to the yalc store</li>
+</ol>
+<pre class="wp-block-preformatted">[my-lib] $ yalc publish</pre>
+<ol start="3"><li>Add the yalc-stored dependency to your dependent project</li>
+</ol>
+<pre class="wp-block-preformatted">[my-proj] $ yalc add package-b</pre>
+<p>    3a. Install the dependencies of the dependency if they aren't already installed</p>
+<pre class="wp-block-preformatted">[my-proj] $ npm i</pre>
+<ol start="4"><li>After making changes to your dependency, update the package in the store and push the changes to the dependent project</li>
+</ol>
+<pre class="wp-block-preformatted">[my-lib] $ yalc push</pre>
+<ol start="5"><li>Remove the dependency from the dependent project</li>
+</ol>
+<pre class="wp-block-preformatted">[my-proj] $ yalc remove my-lib</pre>
+<p><strong>How it works:</strong></p>
+<ul><li><code>yalc</code> acts as very simple local repository for your locally developed packages that you want to share across your local environment.</li>
+
+<li>When you run <code>yalc publish</code> in the package directory, it grabs only files that should be published to NPM and <em>puts</em> them in a special global store (located, for example, in <code>~/.yalc</code>).</li>
+
+<li>When you run <code>yalc add my-package</code> in your <code>project</code> it <em>pulls</em> package content into <code>.yalc</code> in the current folder and injects a <code>file:</code>/<code>link:</code> dependency into <code>package.json</code>. Alternatively, you may use <code>yalc link my-package</code> which will create a symlink to the package content in <code>node_modules</code> and will not touch <code>package.json</code> (like <code>npm/yarn link</code> does), or you even may use it with <strong>Pnmp/Yarn/Npm workspaces</strong>.</li>
+
+<li><code>yalc</code> creates a special <code>yalc.lock</code> file in your project (similar to <code>yarn.lock</code> and <code>package-lock.json</code>) that is used to ensure consistency while performing <code>yalc</code>'s routines.</li>
+
+<li><code>yalc</code> can be used with projects where <code>yarn</code> or <code>npm</code> package managers are used for managing <code>package.json</code> dependencies.</li>
+</ul>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"relax, there is an npm module for your porblem"<br>-Rushi</div>

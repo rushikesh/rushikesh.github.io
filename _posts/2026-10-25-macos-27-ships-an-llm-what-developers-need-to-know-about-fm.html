@@ -1,0 +1,104 @@
+---
+title: "macOS 27 Ships an LLM: What Developers Need to Know About fm"
+date: 2026-10-25 12:08:59 -0800
+categories: ["tech"]
+tags: ["AI privacy", "apple", "Apple Intelligence", "developer tools", "fm CLI", "Foundation Models", "Large Language Models", "llm", "macOS 27", "on-device AI", "Private Cloud Compute", "Python", "Swift", "WWDC 2026"]
+wp_id: 4096
+render_with_liquid: false
+---
+<p><em>No API key, no subscription, no download. Just open Terminal and type </em><code>fm</code><em>.</em></p>
+<h2>Table of Contents</h2>
+<ul><li><a href="#the-what-an-ai-model-that-lives-on-your-mac">The What: an AI model that lives on your Mac</a></li>
+
+<li><a href="#the-why-three-reasons-this-matters">The Why: three reasons this matters</a><ul><li><a href="#1-privacy-by-default">1. Privacy by default</a></li>
+
+<li><a href="#2-its-free-and-works-offline">2. It's free, and works offline</a></li>
+
+<li><a href="#3-developers-stop-reinventing-the-wheel">3. Developers stop reinventing the wheel</a></li>
+</ul>
+</li>
+
+<li><a href="#the-how-three-ways-to-use-it">The How: three ways to use it</a><ul><li><a href="#way-1-just-type-fm-in-terminal">Way 1: Just type </a><code>fm</code><a href="#way-1-just-type-fm-in-terminal"> in Terminal</a></li>
+
+<li><a href="#way-2-from-python">Way 2: From Python</a></li>
+
+<li><a href="#way-3-inside-apps-for-developers">Way 3: Inside apps (for developers)</a></li>
+</ul>
+</li>
+
+<li><a href="#the-fine-print">The fine print</a></li>
+
+<li><a href="#the-bottom-line">The bottom line</a></li>
+</ul>
+<p>For the last few years, "using AI" for majority of general public has meant the same thing: open a browser, sign in to someone's service, send your words off to a data center, and wait for an answer to come back.</p>
+<p>macOS 27 changes that. Every Mac running it now ships with a <strong>large language model already installed</strong>, ready to use, and running on the Mac itself. Here's what that means, why Apple did it, and how you can try it in about ten seconds.</p>
+<h2 id="the-what-an-ai-model-that-lives-on-your-mac">The What: an AI model that lives on your Mac</h2>
+<p>A <strong>foundation model</strong> is a general-purpose AI model trained on large amounts of text (and now images) so it can handle many tasks: summarizing, rewriting, answering questions, pulling data out of messy text, and so on. ChatGPT, Claude and Gemini all run on foundation models.</p>
+<p>Apple has its own family, called <strong>Apple Foundation Models (AFM)</strong>. The third generation, announced at WWDC in June 2026, comes in five flavors:</p>
+<figure class="wp-block-table"><table><tbody><tr><th>Model</th><th>Where it runs</th><th>What it's for</th></tr><tr><td><strong>AFM 3 Core</strong></td><td>On your Mac</td><td>A 3-billion-parameter model for everyday text tasks</td></tr><tr><td><strong>AFM 3 Core Advanced</strong></td><td>On your Mac</td><td>A bigger 20B "sparse" model that only wakes up 1–4B parameters per request, so it stays fast</td></tr><tr><td><strong>AFM 3 Cloud</strong></td><td>Apple's Private Cloud Compute</td><td>Heavier jobs that need more muscle</td></tr><tr><td><strong>AFM 3 Cloud Pro</strong></td><td>Apple's Private Cloud Compute</td><td>The top tier</td></tr><tr><td><strong>ADM 3 Cloud</strong></td><td>Apple's Private Cloud Compute</td><td>Image generation</td></tr></tbody></table></figure>
+<p>The headline: the on-device models are <strong>part of the operating system</strong>. They're the same models that power Apple Intelligence features like writing tools and summaries, and now <em>you</em> and every app developer can call them directly.</p>
+<p>And this year the on-device model can <strong>see</strong>. You can hand it a screenshot, a receipt or a photo of a whiteboard and ask questions about it, all without anything leaving your machine.</p>
+<h2 id="the-why-three-reasons-this-matters">The Why: three reasons this matters</h2>
+<h3 id="1-privacy-by-default">1. Privacy by default</h3>
+<p>When the model runs on your Mac, your prompt never leaves your Mac. Summarizing a confidential contract or a medical letter doesn't mean uploading it anywhere. For many people and companies, that's the difference between "can't use AI for this" and "can."</p>
+<h3 id="2-its-free-and-works-offline">2. It's free, and works offline</h3>
+<p>No tokens to buy, no monthly bill, no rate limit on the local model. It works on a plane, in a basement, or when your Wi-Fi gives up.</p>
+<h3 id="3-developers-stop-reinventing-the-wheel">3. Developers stop reinventing the wheel</h3>
+<p>Before this, an app that wanted AI features had two choices: pay a cloud provider per request, or bundle its own multi-gigabyte model. Now every Mac already has one. That means smaller apps, lower costs, and a lot more "smart" features in apps you already use.</p>
+<p>The bigger idea: <strong>AI becomes plumbing</strong>, like the spell checker or the file system. Something the OS provides, not something you go and get.</p>
+<h2 id="the-how-three-ways-to-use-it">The How: three ways to use it</h2>
+<h3 id="way-1-just-type-fm-in-terminal">Way 1: Just type <code>fm</code> in Terminal</h3>
+<p>This is the part that got developers excited. macOS 27 ships a command-line tool called <code>fm</code>, pre-installed, at <code>/usr/bin/fm</code>. Open Terminal and try:</p>
+<pre class="wp-block-code"><code>fm respond "Explain what a VPN does in two sentences"</code></pre>
+<p>That's it. No sign-up, no key, no setup. A few more tricks:</p>
+<pre class="wp-block-code"><code># Have a back-and-forth conversation
+fm chat
+
+# Give it a role
+fm chat --instructions "You are a patient coding tutor"
+
+# Ask about an image
+fm respond --image screenshot.png "What error is shown here?"
+
+# Need more horsepower? Send it to Apple's cloud model
+fm respond --model pcc "Summarize the key risks in this plan: ..."
+
+# Check how many tokens a prompt uses
+fm token-count "Hello world"</code></pre>
+<p>Because it's a normal command-line tool, you can pipe things into it and chain it with other commands. Rename files, tidy up notes, tag photos, triage logs: anything you can script, you can now script <em>with AI in the loop</em>.</p>
+<p><strong>Want structured data instead of prose?</strong> <code>fm</code> can generate a JSON schema and force the model to fill it in, so you get clean, predictable output your scripts can rely on:</p>
+<pre class="wp-block-code"><code>fm schema object --name Person --string name --int age &gt; schema.json
+fm respond --schema schema.json "Jane is 34 and lives in Austin"</code></pre>
+<h3 id="way-2-from-python">Way 2: From Python</h3>
+<p>Apple also released an official <strong>Foundation Models SDK for Python</strong> (<code>github.com/apple/python-apple-fm-sdk</code>). It mirrors the Swift API, with streaming, tool calling and structured output, so data scientists and scripters can use the model without touching Xcode.</p>
+<p>There's also an <code>fm serve</code> command that, per early hands-on reports, starts a local server on your Mac that speaks the same API format as OpenAI. Tools already built for OpenAI can be pointed at it by swapping the base URL.</p>
+<h3 id="way-3-inside-apps-for-developers">Way 3: Inside apps (for developers)</h3>
+<p>The <strong>Foundation Models framework</strong> is the Swift API app developers use. It first appeared in 2025, and the 2026 version adds a lot:</p>
+<ul><li><strong>Image input</strong>, so apps can reason about photos and screenshots.</li>
+
+<li><strong>Built-in tools</strong> the model can call by itself, like OCR (reading text in images) and barcode scanning.</li>
+
+<li><strong>Bring any model.</strong> A new <code>LanguageModel</code> protocol lets the same code talk to Apple's models <em>or</em> cloud models like Claude and Gemini. Start local, switch to a bigger model when needed, and keep the rest of your code the same.</li>
+
+<li><strong>Free cloud access for small developers.</strong> Developers in the App Store Small Business Program with under 2 million first-time downloads get the Private Cloud Compute model with no cloud API costs.</li>
+
+<li><strong>An Evaluations framework</strong> for testing whether AI features keep behaving correctly.</li>
+
+<li><strong>Open source.</strong> Apple says the framework itself is going open source.</li>
+</ul>
+<h2 id="the-fine-print">The fine print</h2>
+<p>Built-in doesn't mean all-powerful. Worth knowing:</p>
+<ul><li><strong>Apple silicon only.</strong> macOS 27 dropped Intel Macs entirely, so an M-series chip is required.</li>
+
+<li><strong>Short memory.</strong> The on-device model handles about <strong>8,192 tokens</strong> (a few thousand words) at once. Long documents need to be split up. The cloud model stretches to 32,000.</li>
+
+<li><strong>It's small.</strong> A 3B model is great at summarizing, rewriting and extracting. It is <em>not</em> a replacement for frontier models on deep reasoning or broad world knowledge.</li>
+
+<li><strong>The cloud option isn't fully local.</strong> Requests sent with <code>--model pcc</code> leave your Mac. Apple wraps them in its Private Cloud Compute privacy design, but they're no longer on-device, and they come with daily usage limits.</li>
+
+<li><strong>It's a black box.</strong> The model weights aren't open, and Apple's benchmarks only compare against its own older models.</li>
+</ul>
+<h2 id="the-bottom-line">The bottom line</h2>
+<p>macOS 27 quietly turns every Mac into an AI-capable machine out of the box. For regular users, that means smarter apps that don't ship your data off to a server. For developers and tinkerers, it means AI is now just another command, as easy to reach as <code>grep</code> or <code>curl</code>.</p>
+<p>Open Terminal. Type <code>fm</code>. See what it can do.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“Using an M-series Mac just to browse the web is like hiring a Michelin-star chef to microwave a burrito.”-Rushi</div>

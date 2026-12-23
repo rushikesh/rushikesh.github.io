@@ -1,0 +1,20 @@
+[
+ {
+  "id": 94,
+  "parent": 0,
+  "type": "comment",
+  "author": "dbworks",
+  "url": "",
+  "date": "2010-09-13 04:51:04 -0800",
+  "html": "<p>I was trying to do a similar thing but may be an extension of this. I am not a software programmer so have limited knowledge. I have a server running windows 2008 Std. Since about couple of months, the server seems to be having an issue and it becomes unresponsive. I checked the Events on the server but I could not find anything that will point out to why it hanged. I suspect two programs (1.File Backup application and 2. A accounting application) to be at fault but unable to confirm it. Do you think I can use this script to identify the problem causing program? Thanks!</p>"
+ },
+ {
+  "id": 97,
+  "parent": 94,
+  "type": "comment",
+  "author": "Rushi",
+  "url": "",
+  "date": "2010-09-13 18:38:03 -0800",
+  "html": "<p>This little snippet of code will not accomplish what you are looking for. However, to start with, you can actaully see what program is using more memory/cpu through the taskmanager. Then probably you might get a fair idea on what's causing the issue.</p>"
+ }
+]

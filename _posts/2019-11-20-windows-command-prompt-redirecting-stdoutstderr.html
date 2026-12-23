@@ -1,0 +1,25 @@
+---
+title: "Windows Command Prompt Redirecting STDOUT/STDERR"
+date: 2019-11-20 18:15:10 -0800
+categories: ["tech"]
+tags: ["cmd", "command prompt", "Redirecting", "STDERR", "STDOUT", "STDOUT/STDERR", "Windows"]
+wp_id: 3342
+render_with_liquid: false
+---
+<p>The <strong>'>'</strong> operator is used to redirect the output to a new file, the <strong>'>>'</strong> is used to redirect the output and append to the file.<br />
+Now both the STDOUT and STDERR are written to the console by default. Output from a console (Command Prompt) application or command is often sent to two separate streams. The regular output is sent to Standard Out (STDOUT) and the error messages are sent to Standard Error (STDERR). When you redirect console output using the ">" symbol, you are only redirecting STDOUT. In order to redirect STDERR you have to specify <strong>"2>"</strong> for the redirection symbol. This selects the second output stream which is STDERR.</p>
+<p>For Example, running the dir command on a file gives both stdout and stderr like below:</p>
+<pre><code class="language-batchfile">C:\ dir nosuchfile.txt
+ Volume in drive C has no label.
+ Volume Serial Number is B8A1-5FD1
+
+ Directory of C:\
+
+File Not Found</code></pre>
+<p>Here the <strong>"File Not Found"</strong> message is the STDERR and the rest was for STDOUT. Now if you want to redirect the whole output to a file, just running the command <strong>dir nosuchfile.txt > result.log</strong> will not cut it. You need to do one of the following:</p>
+<p><strong>Sending the STDERR and STDOUT to different files:</strong></p>
+<pre><code class="language-batchfile">dir nosuchfile.txt &gt; out.log 2&gt;error.log</code></pre>
+<p><strong>Sending the STDERR and STDOUT to Same file:</strong></p>
+<pre><code class="language-batchfile">dir nosuchfile.txt &gt; alloutput.log 2&gt;&amp;1</code></pre>
+<p>Here the<strong> 2>&1 </strong>instructs that the STDERR to be redirected to STDOUT which is in-turn writing out to alloutput.log file.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Know thy commands.”<br /> -Rushi</div>

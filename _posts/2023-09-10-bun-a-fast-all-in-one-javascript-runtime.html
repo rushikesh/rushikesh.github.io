@@ -1,0 +1,47 @@
+---
+title: "Bun — A fast all-in-one JavaScript runtime"
+date: 2023-09-10 20:16:00 -0800
+categories: ["javascript", "tech"]
+tags: ["babel", "bun", "javascript", "jest", "nodejs", "runtime", "sqlite", "vitest", "webpack", "websocket"]
+wp_id: 3436
+render_with_liquid: false
+---
+<p>Bun is a Javascript runtime, compiler, transpiler, bundler, test runner, and standard library. That's quite an all-in-one tool.</p>
+<p>If you want a <strong>TLDR</strong>, bun calls itself a "drop-in replacement for Node.js".</p>
+<p>It's an all-in-one framework that replaces:
+<ul>
+<li>Node.js</li><li>npm</li><li>tsc</li><li>Jest/Vitest</li><li>Babel/Webpack</li></ul>
+<p>So you can get rid of dependencies, build tools, and .config files and have everything in one place.</p>
+<p>Bun is fast. Very fast. Compared to Node.js (Benchmarks oh sigh!, take it with a good grain of salt)<ul><li>Serves 4x more HTTP requests per second</li><li>Sends 5x more WebSocket msgs per second</li><li>Handles 4x more SQL queries per second</li></ul>
+<p>Bun is written in Zig and uses Apple’s JS Core instead of Chrome’s V8. And that’s one of the major reasons for its outstanding speed.</p>
+<p>Why it could be a game changer and a much needed one in the JS/TS community</p>
+<strong>1.</strong> Typescript and JSX out-of-the-box<br>This is the biggest one for me.<br>Just create an index.ts file, write some code, and and call bun run. That’s it.<br><br>
+<strong>2.</strong>  No more module madness<br>Every seasoned Node developer has had a painful experience with ESM vs. Common JS.<br>No need to…<br>
+       <ul>
+       <li>Compile to an output dir and run the js file</li>
+       <li>Set up ts-node to run files on the fly</li>
+       <li>Configure complicated tsconfig settings</li>
+       <li>Worry about ts-jest and how Typescript affects your test suite</li>
+       </ul>
+<br>
+       With Bun you can import, require, use top-level awaits, and intermix as you want.
+<br>
+       No need to deal with modules or resolution priorities.<br><br>
+<strong>3.</strong>  Built-in Utiltiies<br>Bun has a ton of built-in utilities
+<ul>   <li>Watch mode</li>
+       <li>A Javascript repl</li>
+       <li>Zero-Config SQLite database</li>
+       <li>Websocket servers</li>
+</ul>
+<br><br>
+<div class="wp-block-group"><p class="has-text-align-left">There are currently over <code>1.9k</code> issues open on <a href="https://github.com/oven-sh/bun/issues" target="_blank" rel="noopener nofollow" title="">Github</a>!</p>
+
+<p class="has-text-align-left">If you're trying to build an incredibly stable, reliable, fail-proof system, then you might want to give it a few more months to settle in.</p>
+
+<p class="has-text-align-left">We're only at v1 after all.</p>
+
+<p class="has-text-align-left">But if you're looking for a way to quickly, efficiently, and delightfully run your Javascript apps, then Bun is something you should bag in your toolkit.</p>
+
+<p class="has-text-align-left">So excited to see what's ahead.</p>
+</div>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Bun, is the new snack for the JS/TS community"<br>-Rushi</div>

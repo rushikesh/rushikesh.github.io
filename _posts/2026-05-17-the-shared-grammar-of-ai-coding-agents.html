@@ -1,0 +1,295 @@
+---
+title: "The Shared Grammar of AI Coding Agents"
+date: 2026-05-17 13:56:03 -0800
+categories: ["tech"]
+tags: ["agentic coding", "AI coding agents", "ai tools", "AI workflow", "Claude Code", "CLAUDE.md", "Codex", "coding assistants", "context window", "cursor", "developer productivity", "developer tools", "GitHub Copilot", "IDE tools", "LLMs", "prompt engineering", "rules files", "software development", "Tokens", "Windsurf"]
+wp_id: 3863
+render_with_liquid: false
+---
+<p><em>A practical guide for developers navigating Claude Code, Cursor, Copilot, Windsurf, Codex, and beyond.</em></p>
+<p>You switch from Cursor to Claude Code. Or from Copilot to Windsurf. The interface is different. The shortcuts are different. The config file has a new name. And for a moment, it feels like you're starting from scratch.</p>
+<p>You're not.</p>
+<p>Under the surface, every modern AI coding agent is built on the same foundational ideas. Once you understand those ideas deeply, moving between agents becomes a translation exercise — not a re-education. This post is your translation guide.</p>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#part-1-the-core-concepts-that-never-change">Part 1: The Core Concepts That Never Change</a><ul><li><a href="#tokens-the-unit-of-all-understanding">Tokens: The Unit of All Understanding</a></li>
+
+<li><a href="#the-context-window-your-agents-working-memory">The Context Window: Your Agent's Working Memory</a></li>
+
+<li><a href="#prompt-levels-the-hierarchy-of-instructions">Prompt Levels: The Hierarchy of Instructions</a></li>
+
+<li><a href="#rules--memory-files">Rules / Memory Files</a></li>
+
+<li><a href="#commands--slash-commands">Commands / Slash Commands</a></li>
+
+<li><a href="#hooks">Hooks</a></li>
+
+<li><a href="#settings--configuration-files">Settings / Configuration Files</a></li>
+</ul>
+</li>
+
+<li><a href="#part-2-how-tokens-and-context-windows-shape-your-daily-work">Part 2: How Tokens and Context Windows Shape Your Daily Work</a><ul><li><a href="#the-context-window-is-a-sliding-window-not-a-snapshot">The Context Window Is a Sliding Window, Not a Snapshot</a></li>
+
+<li><a href="#file-inclusion-is-expensive">File Inclusion Is Expensive</a></li>
+
+<li><a href="#your-rules-file-is-always-in-context--make-it-count">Your Rules File Is Always In Context — Make It Count</a></li>
+</ul>
+</li>
+
+<li><a href="#part-3-staying-efficient-and-preserving-knowledge-across-agents">Part 3: Staying Efficient and Preserving Knowledge Across Agents</a><ul><li><a href="#the-portable-knowledge-stack">The Portable Knowledge Stack</a></li>
+
+<li><a href="#build-an-agent-agnostic-memory-system">Build an Agent-Agnostic Memory System</a></li>
+
+<li><a href="#keep-a-lessons-learned-file">Keep a "Lessons Learned" File</a></li>
+
+<li><a href="#start-new-tasks-with-a-fresh-session">Start New Tasks With a Fresh Session</a></li>
+</ul>
+</li>
+
+<li><a href="#part-4-how-coding-agents-differ--the-configuration-file-map">Part 4: How Coding Agents Differ — The Configuration File Map</a><ul><li><a href="#configuration--memory-files-across-agents">Configuration &amp; Memory Files Across Agents</a></li>
+
+<li><a href="#key-behavioral-differences-worth-knowing">Key Behavioral Differences Worth Knowing</a></li>
+
+<li><a href="#the-rename-map-what-to-call-what-when-you-switch">The Rename Map: What to Call What When You Switch</a></li>
+</ul>
+</li>
+
+<li><a href="#part-5-the-mental-model-that-makes-it-all-click">Part 5: The Mental Model That Makes It All Click</a></li>
+
+<li><a href="#quick-reference-starting-a-new-project-with-any-coding-agent">Quick Reference: Starting a New Project with Any Coding Agent</a></li>
+</ul>
+<h2 id="part-1-the-core-concepts-that-never-change">Part 1: The Core Concepts That Never Change</h2>
+<p>No matter which coding agent you use, you're always working inside the same basic model of how LLMs (Large Language Models) process information. These concepts are architectural — they exist at the level of the AI model itself, not the tool wrapped around it.</p>
+<h3 id="tokens-the-unit-of-all-understanding">Tokens: The Unit of All Understanding</h3>
+<p>A&nbsp;<strong>token</strong>&nbsp;is the smallest chunk of text that an LLM processes. It's not quite a character, not quite a word — it's somewhere in between. The word&nbsp;<code>"function"</code>&nbsp;is one token.&nbsp;<code>"refactoring"</code>&nbsp;might be two. A newline character is a token. An emoji is a token.</p>
+<p>Why does this matter to you as a developer?</p>
+<ul><li><strong>Cost</strong>: Most AI APIs charge per token (input + output). A 500-line file might be 3,000–5,000 tokens.</li>
+
+<li><strong>Speed</strong>: More tokens in = more time to process.</li>
+
+<li><strong>Limits</strong>: Every model has a hard cap on the total tokens it can handle at once — the context window.</li>
+</ul>
+<p><strong>Rules of thumb:</strong></p>
+<ul><li>1 token ≈ 4 characters in English</li>
+
+<li>100 lines of typical code ≈ 500–800 tokens</li>
+
+<li>A full&nbsp;<code>package.json</code>&nbsp;with many dependencies ≈ 500–1,000 tokens</li>
+
+<li>A dense 200-line Python module ≈ 1,500–2,500 tokens</li>
+</ul>
+<p>Every coding agent — whether it's Claude Code, Cursor, Copilot, Windsurf, or Codex — is ultimately constrained by this math.</p>
+<h3 id="the-context-window-your-agents-working-memory">The Context Window: Your Agent's Working Memory</h3>
+<p>The&nbsp;<strong>context window</strong>&nbsp;is the total amount of text (measured in tokens) that a model can "see" and reason about at any one time. Think of it as the agent's working memory. Whatever is inside the context window, the agent knows. Whatever falls outside it, the agent has completely forgotten.</p>
+<pre class="wp-block-code"><code>┌─────────────────────────────────────────────────────────────┐
+│                     CONTEXT WINDOW                          │
+│                                                             │
+│  &#91;System Prompt]  &#91;Rules/Memory]  &#91;Files]  &#91;Chat History]   │
+│                                                             │
+│  ← Everything here is "known" to the agent →                │
+└─────────────────────────────────────────────────────────────┘
+         ↑
+  Anything outside this box? The agent has no idea it exists.
+</code></pre>
+<p>200K tokens sounds enormous — until you realize a mid-sized codebase can easily exceed it. This is why agents use strategies like&nbsp;<strong>RAG (Retrieval-Augmented Generation)</strong>, file summarization, and selective file inclusion: they're all techniques for making the most of a finite context window.</p>
+<p><strong>What fills your context window in a typical session?</strong></p>
+<ol><li>System prompt (the agent's built-in instructions)</li>
+
+<li>Your memory/rules files (<code>.claude/CLAUDE.md</code>,&nbsp;<code>.cursorrules</code>, etc.)</li>
+
+<li>Files you've opened or the agent has read</li>
+
+<li>The conversation history</li>
+
+<li>Tool call outputs (test results, terminal output, file listings)</li>
+
+<li>The agent's own responses</li>
+</ol>
+<p>When a session gets long, earlier messages get evicted or compressed. This is why agents sometimes seem to "forget" things discussed earlier in a long session — they didn't forget them, those tokens simply scrolled out of the window.</p>
+<h3 id="prompt-levels-the-hierarchy-of-instructions">Prompt Levels: The Hierarchy of Instructions</h3>
+<p>Every coding agent operates with a layered instruction system. Think of it like a corporate org chart: instructions from higher levels take precedence, but lower levels fill in the details.</p>
+<pre class="wp-block-code"><code>┌──────────────────────────────────────────┐
+│           LEVEL 1: SYSTEM PROMPT         │  ← Set by the agent maker
+│   "You are a helpful coding assistant…"  │     (you never see this)
+├──────────────────────────────────────────┤
+│        LEVEL 2: PROJECT MEMORY           │  ← Set by YOU (per project)
+│CLAUDE.md / .cursorrules / .windsurfrules │   (lives in your repo)
+├──────────────────────────────────────────┤
+│         LEVEL 3: USER PREFERENCES        │  ← Set by YOU (global)
+│   settings.json / user memory files      │   (applies to all projects)
+├──────────────────────────────────────────┤
+│          LEVEL 4: CONVERSATION           │  ← What you type, right now
+│   "For this task, use async/await…"      │   (temporary, per session)
+└──────────────────────────────────────────┘
+         Higher levels = stronger default behavior
+         Lower levels = more specific, situational instructions
+</code></pre>
+<p><strong>Why this hierarchy matters:</strong></p>
+<p>Instructions at higher levels are always "on." You don't have to repeat yourself every session. Your project rules file (Level 2) might say "always write TypeScript, never use&nbsp;<code>any</code>" — and the agent will follow that for every request in that project without you ever typing it again.</p>
+<p>Conversational instructions (Level 4) are the most powerful but the most ephemeral. They override everything for the current exchange but are gone next session.</p>
+<h3 id="rules--memory-files">Rules / Memory Files</h3>
+<p>These are the most portable concept across all coding agents. Every agent has some mechanism for you to write persistent instructions that get injected into the context automatically.</p>
+<p>The file format is almost always&nbsp;<strong>plain Markdown</strong>. The ideas you put in these files travel with your project or your global preferences. This is your primary vehicle for knowledge transfer between agents (more on this in Part 3).</p>
+<p><strong>What belongs in a rules file:</strong></p>
+<ul><li>Your coding standards and conventions (naming, formatting, architecture patterns)</li>
+
+<li>Things the agent should always or never do</li>
+
+<li>Project-specific context (what this repo is, what the stack is, who the users are)</li>
+
+<li>Common gotchas (known bugs, deprecated patterns to avoid, custom APIs)</li>
+</ul>
+<p><strong>What does NOT belong:</strong></p>
+<ul><li>Long tutorials or documentation (waste of tokens)</li>
+
+<li>Information that changes frequently (use conversation for that)</li>
+
+<li>Secrets or credentials (never)</li>
+</ul>
+<h3 id="commands--slash-commands">Commands / Slash Commands</h3>
+<p>Every major coding agent supports some form of&nbsp;<strong>slash commands</strong>&nbsp;— shorthand invocations that trigger specific behaviors or tools.</p>
+<ul><li><code>/review</code>&nbsp;→ trigger a code review</li>
+
+<li><code>/fix</code>&nbsp;→ attempt to fix the current error</li>
+
+<li><code>/test</code>&nbsp;→ run or generate tests</li>
+
+<li><code>/commit</code>&nbsp;→ draft a commit message</li>
+</ul>
+<p>The names differ between agents, but the concept is the same: they're macros that expand into more complex prompts or tool invocations. Many agents also let you define&nbsp;<strong>custom commands</strong>&nbsp;— your own reusable prompts saved as files.</p>
+<h3 id="hooks">Hooks</h3>
+<p>Hooks are event-triggered automations. They run automatically when something happens — a file is saved, a tool call completes, a session starts. Think of them as&nbsp;<code>git hooks</code>&nbsp;but for your AI agent.</p>
+<p><strong>Common hook trigger points across agents:</strong></p>
+<table style="overflow:scroll !important"><thead><tr><th>Hook Event</th><th>What Triggers It</th><th>Typical Use</th></tr></thead><tbody><tr><td>Pre-tool call</td><td>Before the agent runs a tool</td><td>Validate, log, or block the action</td></tr><tr><td>Post-tool call</td><td>After the agent runs a tool</td><td>Run linters, format output</td></tr><tr><td>Session start</td><td>When a new conversation begins</td><td>Load context, inject dynamic info</td></tr><tr><td>File save</td><td>When a file is written</td><td>Auto-run tests, trigger CI</td></tr></tbody></table>
+<p>Claude Code calls them&nbsp;<code>hooks</code>&nbsp;and configures them in&nbsp;<code>settings.json</code>. Cursor has similar automation through its rules system and extensions. The concept is identical — the config key is different.</p>
+<h3 id="settings--configuration-files">Settings / Configuration Files</h3>
+<p>Every agent has a&nbsp;<code>settings.json</code>&nbsp;or equivalent that controls agent behavior at the tool level: which tools are enabled, permission levels, UI preferences, API keys, and so on. This is distinct from your rules/memory files (which are prompt-level) — settings files are more like application configuration.</p>
+<h2 id="part-2-how-tokens-and-context-windows-shape-your-daily-work">Part 2: How Tokens and Context Windows Shape Your Daily Work</h2>
+<p>Understanding the theory is one thing. Here's how it plays out practically.</p>
+<h3 id="the-context-window-is-a-sliding-window-not-a-snapshot">The Context Window Is a Sliding Window, Not a Snapshot</h3>
+<p>When your conversation gets long, the model doesn't summarize and keep everything. It literally truncates. The oldest messages drop off first. This means:</p>
+<ul><li><strong>Don't rely on something you said 50 messages ago.</strong>&nbsp;Re-state it.</li>
+
+<li><strong>Long sessions degrade in quality.</strong>&nbsp;Start a fresh session for a new task.</li>
+
+<li><strong>The more files the agent opens, the less room there is for your conversation.</strong></li>
+</ul>
+<h3 id="file-inclusion-is-expensive">File Inclusion Is Expensive</h3>
+<p>When you ask an agent to "look at my codebase," it reads files — and every line it reads costs tokens. A 2,000-line monolith file can consume 15,000–20,000 tokens just by being opened. Multiply that by a few files and you've consumed a significant fraction of even a 200K context window before you've typed a single prompt.</p>
+<p><strong>Practical tips:</strong></p>
+<ul><li>Keep your important files short and modular.</li>
+
+<li>Tell the agent exactly which files are relevant instead of letting it explore broadly.</li>
+
+<li>Use&nbsp;<code>.gitignore</code>-style exclusions in your agent's config to prevent it from accidentally pulling in&nbsp;<code>node_modules</code>, build artifacts, or generated files.</li>
+</ul>
+<h3 id="your-rules-file-is-always-in-context--make-it-count">Your Rules File Is Always In Context — Make It Count</h3>
+<p>Every token in your rules file is loaded at the start of every session. A bloated, disorganized rules file wastes tokens on every single request. A well-written, tight rules file pays dividends every time.</p>
+<p><strong>Keep your rules file under 500 tokens (roughly 300–400 words) if possible.</strong>&nbsp;Write it like a technical spec, not a tutorial.</p>
+<h2 id="part-3-staying-efficient-and-preserving-knowledge-across-agents">Part 3: Staying Efficient and Preserving Knowledge Across Agents</h2>
+<p>The biggest risk when switching coding agents isn't learning a new interface — it's losing the accumulated knowledge embedded in your workflow. Here's how to prevent that.</p>
+<h3 id="the-portable-knowledge-stack">The Portable Knowledge Stack</h3>
+<p>Think of your knowledge in three tiers, each with different portability:</p>
+<pre class="wp-block-code"><code>TIER 1 — Fully Portable (Markdown files you own)
+  └── Project rules, coding conventions, architectural decisions
+  └── Lives in your repo. Works in any agent.
+
+TIER 2 — Partially Portable (Concepts, patterns, commands)
+  └── The mental model of what commands do, how hooks work
+  └── Needs renaming when you switch agents, but ideas transfer directly
+
+TIER 3 — Agent-Specific (UI, proprietary features, integrations)
+  └── Keyboard shortcuts, specific UI panels, proprietary tools
+  └── Must be re-learned each time
+</code></pre>
+<p>Invest heavily in Tier 1. Tier 3 is unavoidable tax.</p>
+<h3 id="build-an-agent-agnostic-memory-system">Build an Agent-Agnostic Memory System</h3>
+<p>The single most impactful thing you can do is treat your&nbsp;<strong>rules/memory files as source-of-truth documentation for how you like to work</strong>&nbsp;— not as agent-specific config.</p>
+<p>Write them as if you're onboarding a new developer (or a new agent) to your project. The moment you want to try a different agent, you copy that file, rename it to whatever the new agent expects, and you're 80% of the way there.</p>
+<p><strong>Suggested structure for any rules file:</strong></p>
+<pre class="wp-block-code"><code># Project: &#91;Name]
+
+## Stack
+- Language: TypeScript (strict mode)
+- Framework: Next.js 14 (App Router)
+- Styling: Tailwind CSS
+- DB: PostgreSQL via Prisma
+
+## Conventions
+- Use named exports everywhere (no default exports except pages)
+- All async functions must have explicit return types
+- Error handling: always use Result&lt;T, E&gt; pattern, never throw from service layer
+
+## Common Gotchas
+- The `auth` module uses a custom session store — do not use next-auth defaults
+- `prisma.$transaction` has a 5s timeout in production
+
+## What I Want From You
+- Prefer small, composable functions over large ones
+- Always write the test before the implementation when I ask for new features
+- When you're unsure, ask — don't guess and write 200 lines
+</code></pre>
+<p>This file is useful in Claude Code, Cursor, Windsurf, Copilot, Codex, and any agent that comes next year.</p>
+<h3 id="keep-a-lessons-learned-file">Keep a "Lessons Learned" File</h3>
+<p>Beyond project conventions, keep a running log of insights you've discovered working with AI agents on this project. Things like:</p>
+<ul><li>Prompts that worked particularly well</li>
+
+<li>Patterns where the agent consistently went wrong</li>
+
+<li>Tasks where you found the right level of granularity</li>
+</ul>
+<p>This becomes a knowledge asset you carry forward indefinitely.</p>
+<h3 id="start-new-tasks-with-a-fresh-session">Start New Tasks With a Fresh Session</h3>
+<p>One of the most common efficiency mistakes is continuing a long, rambling session into a new, unrelated task. By that point, the context window is full of irrelevant history, earlier instructions may have scrolled out, and the agent is working with a degraded picture.</p>
+<p>The discipline:&nbsp;<strong>one task, one session</strong>. Start fresh. The first message of a session should be context-rich (the agent doesn't know anything yet). Later messages in the same session can be terse.</p>
+<h2 id="part-4-how-coding-agents-differ--the-configuration-file-map">Part 4: How Coding Agents Differ — The Configuration File Map</h2>
+<p>This is where the agent-specific translation happens. The concepts are the same; the file names and structures differ. Here's a comprehensive reference table.</p>
+<h3 id="configuration--memory-files-across-agents">Configuration &amp; Memory Files Across Agents</h3>
+<figure class="wp-block-table" style="overflow:scroll"><table><thead><tr><th>Concept</th><th>Claude Code</th><th>Cursor</th><th>Windsurf (Codeium)</th><th>GitHub Copilot</th><th>Aider</th><th>Codex (OpenAI)</th></tr></thead><tbody><tr><td><strong>Project memory file</strong></td><td><code>CLAUDE.md</code>&nbsp;(root or&nbsp;<code>.claude/</code>)</td><td><code>.cursorrules</code></td><td><code>.windsurfrules</code></td><td><code>.github/copilot-instructions.md</code></td><td>Loaded via&nbsp;<code>--read</code>&nbsp;flag or&nbsp;<code>aider.conf.yml</code></td><td><code>AGENTS.md</code>&nbsp;(root or subdirectories)</td></tr><tr><td><strong>Global user memory</strong></td><td><code>~/.claude/CLAUDE.md</code></td><td>Cursor Settings → Rules for AI</td><td>Global Rules in Windsurf Settings</td><td>VS Code User Settings</td><td><code>~/.aider.conf.yml</code></td><td><code>~/.codex/instructions.md</code></td></tr><tr><td><strong>Agent settings file</strong></td><td><code>settings.json</code>&nbsp;(<code>.claude/settings.json</code>)</td><td><code>.cursor/settings.json</code></td><td>Windsurf Settings UI</td><td>VS Code&nbsp;<code>settings.json</code></td><td><code>aider.conf.yml</code></td><td><code>~/.codex/config.toml</code></td></tr><tr><td><strong>Custom commands</strong></td><td><code>.claude/commands/*.md</code></td><td>Slash commands via&nbsp;<code>cmdk</code></td><td>Custom prompts (saved in UI)</td><td>Prompt files (preview)</td><td>Scripted via&nbsp;<code>--message</code></td><td>Not native (via shell scripts)</td></tr><tr><td><strong>Hooks / Automation</strong></td><td><code>hooks</code>&nbsp;key in&nbsp;<code>settings.json</code></td><td>VS Code extension events</td><td>Cascade Flows</td><td>VS Code tasks / extensions</td><td>Shell hooks via config</td><td>Not native</td></tr><tr><td><strong>Ignore/exclude files</strong></td><td><code>.claudeignore</code></td><td><code>.cursorignore</code></td><td><code>.codeiumignore</code></td><td><code>.copilotignore</code></td><td><code>.aiderignore</code></td><td>Respects&nbsp;<code>.gitignore</code></td></tr><tr><td><strong>MCP / Tool config</strong></td><td><code>mcpServers</code>&nbsp;in&nbsp;<code>settings.json</code></td><td>MCP via&nbsp;<code>.cursor/mcp.json</code></td><td>MCP support in settings</td><td>Limited (extensions)</td><td>N/A (tool use via flags)</td><td>Not native</td></tr><tr><td><strong>Multi-agent / subagent</strong></td><td>Native (agent spawning via SDK)</td><td>Not native</td><td>Not native</td><td>Not native</td><td>Not native</td><td>Not native</td></tr><tr><td><strong>Memory persistence across sessions</strong></td><td>Yes (CLAUDE.md always in context)</td><td>Yes (.cursorrules always in context)</td><td>Yes (.windsurfrules always in context)</td><td>Yes (instructions file)</td><td>Yes (read files always included)</td><td>Yes (AGENTS.md always in context)</td></tr></tbody></table></figure>
+<h3 id="key-behavioral-differences-worth-knowing">Key Behavioral Differences Worth Knowing</h3>
+<figure class="wp-block-table"><table><thead><tr><th>Behavior</th><th>Claude Code</th><th>Cursor</th><th>Windsurf</th><th>GitHub Copilot</th><th>Codex (OpenAI)</th></tr></thead><tbody><tr><td><strong>Primary interface</strong></td><td>Terminal (CLI)</td><td>IDE (VS Code fork)</td><td>IDE (VS Code fork)</td><td>IDE extension (VS Code, JetBrains, etc.)</td><td>Terminal (CLI)</td></tr><tr><td><strong>Agentic file editing</strong></td><td>Yes — reads, writes, runs commands</td><td>Yes — with user approval</td><td>Yes — via Cascade</td><td>Limited — primarily suggestions</td><td>Yes — reads, writes, runs commands</td></tr><tr><td><strong>Runs terminal commands</strong></td><td>Yes</td><td>Yes (with permission)</td><td>Yes (Cascade)</td><td>Limited</td><td>Yes (isolated by default)</td></tr><tr><td><strong>Context: how files are included</strong></td><td>Explicit (<code>@file</code>) + automatic crawl</td><td><code>@file</code>&nbsp;/&nbsp;<code>@codebase</code></td><td><code>@file</code>&nbsp;/ automatic</td><td>Open files + workspace index</td><td>Auto-discovery + explicit file mentions</td></tr><tr><td><strong>Rules file format</strong></td><td>Markdown, supports&nbsp;<code>@import</code></td><td>Plain Markdown</td><td>Plain Markdown</td><td>Plain Markdown</td><td>Plain Markdown</td></tr><tr><td><strong>Rules file location flexibility</strong></td><td>Root,&nbsp;<code>.claude/</code>, subdirectories (scoped)</td><td>Root only</td><td>Root only</td><td><code>.github/</code>&nbsp;directory</td><td>Root and subdirectories (scoped)</td></tr><tr><td><strong>Model choice</strong></td><td>Configurable (Claude models)</td><td>Configurable (GPT-4, Claude, Gemini, etc.)</td><td>Configurable (multiple models)</td><td>GitHub-managed (GPT-4o, etc.)</td><td>Configurable (o3, o4-mini, GPT-4o, etc.)</td></tr></tbody></table></figure>
+<h3 id="the-rename-map-what-to-call-what-when-you-switch">The Rename Map: What to Call What When You Switch</h3>
+<p>If you're migrating from one agent to another, here's the rename map for your most important files:</p>
+<pre class="wp-block-code"><code>Moving FROM → TO            Rename this file
+─────────────────────────────────────────────────────
+Cursor → Claude Code        .cursorrules → CLAUDE.md
+Cursor → Windsurf           .cursorrules → .windsurfrules
+Cursor → Codex              .cursorrules → AGENTS.md
+Claude Code → Cursor        CLAUDE.md → .cursorrules
+Claude Code → Windsurf      CLAUDE.md → .windsurfrules
+Claude Code → Copilot       CLAUDE.md → .github/copilot-instructions.md
+Claude Code → Codex         CLAUDE.md → AGENTS.md
+Codex → Claude Code         AGENTS.md → CLAUDE.md
+Codex → Cursor              AGENTS.md → .cursorrules
+Windsurf → Cursor           .windsurfrules → .cursorrules
+Any → Any                   Keep a master copy (e.g., AI_CONTEXT.md)
+                            and symlink/copy to the agent-specific name
+</code></pre>
+<p><strong>Pro tip:</strong>&nbsp;Keep a canonical&nbsp;<code>AI_CONTEXT.md</code>&nbsp;in your repo that is your master source of truth. Then create the agent-specific files as copies (or symlinks on Unix). When you update your conventions, you update one file — not four.</p>
+<blockquote class="wp-block-quote"><p>For a practical walkthrough of this approach, see&nbsp;<a href="/sharing-ai-agent-configs-between-cursor-and-claude-with-symlinks/" target="_blank" rel="noopener nofollow" title="">Sharing AI Agent Configs Between Cursor and Claude with Symlinks</a>.</p>
+</blockquote>
+<h2 id="part-5-the-mental-model-that-makes-it-all-click">Part 5: The Mental Model That Makes It All Click</h2>
+<p>Here's the simplest mental model for all of this:</p>
+<blockquote class="wp-block-quote"><p><strong>Every coding agent is a smart intern who can only read what's on their desk.</strong></p>
+</blockquote>
+<p>Their desk is the&nbsp;<strong>context window</strong>. What you put on the desk — through rules files, open files, and conversation — is all they know. When the desk gets too full, older stuff falls off the edge. The intern doesn't know what fell off.</p>
+<p>Your&nbsp;<strong>rules file</strong>&nbsp;is the onboarding document you hand them on day one. It saves you from re-explaining yourself every morning.</p>
+<p><strong>Tokens</strong>&nbsp;are how long each piece of paper on the desk is. Some documents are dense (1,000 tokens per page), some are sparse. The desk has a finite surface area.</p>
+<p><strong>Commands</strong>&nbsp;are the shorthand phrases you and the intern have agreed on: "do a review" means the same 10-step process every time.</p>
+<p><strong>Hooks</strong>&nbsp;are the standing instructions pinned to the wall: "whenever you save a file, run the linter."</p>
+<p>And the&nbsp;<strong>model</strong>&nbsp;is the intern's actual intelligence — how well they reason, how much they know, how carefully they follow instructions. Different agents use different interns (models), which is why they feel different even when given identical instructions.</p>
+<p>The agent changes. The desk, the onboarding document, and the standing instructions — those are yours.</p>
+<h2 id="quick-reference-starting-a-new-project-with-any-coding-agent">Quick Reference: Starting a New Project with Any Coding Agent</h2>
+<ol><li><strong>Create your rules file first.</strong>&nbsp;Before writing a line of code, write 200–400 words explaining your stack, conventions, and working preferences.</li>
+
+<li><strong>Name it what the agent expects</strong>&nbsp;(see the rename map above), but keep a master copy named something neutral.</li>
+
+<li><strong>Add an ignore file.</strong>&nbsp;Tell the agent what NOT to read: build directories, generated files, massive lockfiles.</li>
+
+<li><strong>Keep sessions task-scoped.</strong>&nbsp;One task per session. Start each session with a brief context summary if the agent doesn't auto-load memory.</li>
+
+<li><strong>Invest in custom commands.</strong>&nbsp;If you find yourself typing the same prompt repeatedly, save it as a command.</li>
+
+<li><strong>Document what works.</strong>&nbsp;When a prompt pattern works well, write it down. It'll work in any agent.</li>
+</ol>
+<p><em>The best coding agent is the one that fits your workflow — and the best workflow is one that doesn't depend on any single agent. Build your knowledge layer in portable Markdown, understand the universal constraints, and you'll be effective anywhere.</em></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Documentation is a love letter that you write to your future self."-Damian Conway</div>

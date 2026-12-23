@@ -1,0 +1,11 @@
+[
+ {
+  "id": 2512,
+  "parent": 0,
+  "type": "pingback",
+  "author": "PlantUML With VSCode | Rushi's",
+  "url": "/plantuml-with-vscode/",
+  "date": "2020-02-20 16:09:01 -0800",
+  "html": "<p>[&#8230;] It is open source and has a rich library to generate diagrams for all your UML needs. Here are my thoughts on why PlantUML is awesome. I prefer VSCode as my default editor and installing PlantUML for VSCode [&#8230;]</p>"
+ }
+]

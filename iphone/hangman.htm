@@ -1,0 +1,80 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html manifest="cache-manifest.manifest">
+<!-- <html> -->
+<head>
+    <title>Rushi's HangMan</title>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+
+	<meta name="viewport" content="width=device-width; initial-scale=1.0; maximum-scale=1; user-scalable=0;" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+	<link rel="apple-touch-startup-image" href="img/phone_startup.png">
+	<link rel="apple-touch-icon" href="icon.png" />
+<script language="javascript" src="hangman.js"></script>
+<style>@import url("hangman.css");</style>
+</head>
+<body>
+<div id="total">
+<span id="ans"></span>
+<div id="top">
+<span id="blanks"></span><br>
+<span id="info"></span>
+</div>
+<input type="button" value="New Game" class="whiteButton"  id="New Game" onClick="newGame()" />
+<div id="alph">
+<input type="button" value="A"  class="whiteButton" id="A" onClick="checkChar(this)" />
+<input type="button" value="B"  class="whiteButton" id="B" onClick="checkChar(this)" />
+<input type="button" value="C"  class="whiteButton" id="C" onClick="checkChar(this)" />
+<input type="button" value="D"  class="whiteButton" id="D" onClick="checkChar(this)" />
+<input type="button" value="E"  class="whiteButton" id="E" onClick="checkChar(this)" />
+<input type="button" value="F"  class="whiteButton" id="F" onClick="checkChar(this)" />
+<input type="button" value="G"  class="whiteButton" id="G" onClick="checkChar(this)" />
+<input type="button" value="H"  class="whiteButton" id="H" onClick="checkChar(this)" />
+<input type="button" value="I"  class="whiteButton" id="I" onClick="checkChar(this)" />
+<input type="button" value="J"  class="whiteButton" id="J" onClick="checkChar(this)" />
+<input type="button" value="K"  class="whiteButton" id="K" onClick="checkChar(this)" />
+<input type="button" value="L"  class="whiteButton" id="L" onClick="checkChar(this)" />
+<input type="button" value="M"  class="whiteButton" id="M" onClick="checkChar(this)" />
+<input type="button" value="N"  class="whiteButton" id="N" onClick="checkChar(this)" />
+<input type="button" value="O"  class="whiteButton" id="O" onClick="checkChar(this)" />
+<input type="button" value="P"  class="whiteButton" id="P" onClick="checkChar(this)" />
+<input type="button" value="Q"  class="whiteButton" id="Q" onClick="checkChar(this)" />
+<input type="button" value="R"  class="whiteButton" id="R" onClick="checkChar(this)" />
+<input type="button" value="S"  class="whiteButton" id="S" onClick="checkChar(this)" />
+<input type="button" value="T"  class="whiteButton" id="T" onClick="checkChar(this)" />
+<input type="button" value="U"  class="whiteButton" id="U" onClick="checkChar(this)" />
+<input type="button" value="V"  class="whiteButton" id="V" onClick="checkChar(this)" />
+<input type="button" value="W"  class="whiteButton" id="W" onClick="checkChar(this)" />
+<input type="button" value="X"  class="whiteButton" id="X" onClick="checkChar(this)" />
+<input type="button" value="Y"  class="whiteButton" id="Y" onClick="checkChar(this)" />
+<input type="button" value="Z"  class="whiteButton" id="Z" onClick="checkChar(this)" />
+</div>
+</div>
+		<div id="install">
+			<p>
+				To install Hangman Game, tap the <span style="color: white; font-size: 20px; line-height: 20px">+</span> button and choose <span style="color: white">Add to Home Screen</span>.
+			</p>
+			<p>
+				It auto updates itself, so no need for you to check for recent versions ;-)
+			</p>
+			
+		</div>
+		
+		<div id="desktop">
+			<p>
+				Hangman is an iPhone web app. Please visit this page on an iPhone, iPod touch, or iPad to install Hangman.
+			</p>
+		</div>
+
+<script>osCheck();init();</script>
+<script type="text/javascript"> 
+var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
+document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));
+</script> 
+<script type="text/javascript"> 
+try {
+var pageTracker = _gat._getTracker("UA-11824443-1");
+pageTracker._trackPageview();
+} catch(err) {}</script> 
+</body>
+</html>

@@ -1,0 +1,30 @@
+---
+title: "irb Clear Screen"
+date: 2013-04-06 08:46:56 -0800
+categories: ["tech"]
+tags: ["_irbrc", "%userprofile%", "clear", "clear console", "clear screen", "cls", "console", "interactive ruby shell", "irb", "irb.rc", "irbrc"]
+wp_id: 1464
+render_with_liquid: false
+---
+<p>irb console doesn't need much time to get cluttered. Here is a quick command to clear the irb console. </p>
+<p>at the irb console type in the following:<br />
+<em>On Windows:</em></p>
+<pre><code class="language-bash">system('cls')</code></pre>
+<p><em>On Linux,Unix</em></p>
+<pre><code class="language-bash">system('clear')</code></pre>
+<p>irb uses an initialization file in which you can set commonly used options or execute any required Ruby statements. When irb is run, it will try to load an initialization file from one of the following sources in order: ~/.irbrc, .irbrc, irb.rc, _irbrc, and $irbrc.</p>
+<p>Within the initialization file you may run any arbitrary Ruby code. You can also set any of the configuration values that correspond to command-line arguments.</p>
+<p>Armed with the above information you can create a file named .irbrc in your home directory and place the following code inside it. Now you can just use <strong>cls</strong> as the command to clear the irb console.</p>
+<p><strong>on Windows<br />
+c:\users\yourusername\.irbrc<br />
+OR<br />
+%userprofile%/.irbrc</strong></p>
+<pre><code class="language-bash">def cls
+  system('cls')
+end</code></pre>
+<p><strong>on Linux/unix<br />
+~/.irbrc</strong></p>
+<pre><code class="language-bash">def cls
+  system('clear')
+end</code></pre>
+<p>Links: <a href="http://www.ruby-doc.org/docs/ProgrammingRuby/html/irb.html" target="_blank">Interactive Ruby Shell</a></p>

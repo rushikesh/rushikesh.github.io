@@ -1,0 +1,292 @@
+---
+title: "Vibium: The Next Generation of Browser Automation, Built for AI Agents"
+date: 2025-12-26 08:13:00 -0800
+categories: ["tech"]
+tags: ["AI agents", "AI coding assistants", "automation framework", "automation tools", "bidirectional communication", "browser automation", "browser control", "browser driver", "browser testing", "ci/cd", "Claude AI", "community-driven", "cross-platform", "DeepWalker", "developer experience", "developer tools", "Director.ai", "DOM manipulation", "DX", "end-to-end testing", "future-proofing", "Go programming", "headless browser", "independent software", "Jason Huggins", "java", "javascript", "JavaScript injection", "MCP", "microsoft", "Model Context Protocol", "network interception", "Nim", "npm package", "open source", "open standards", "Playwright", "production readiness", "proprietary protocol", "Puppeteer", "Python", "selenium", "Selenium migration", "SSO testing", "Stagehand", "standards-based development", "test automation", "test framework", "testing philosophy", "typescript", "vendor independence", "Vibium", "W3C standards", "web scraping", "web standards", "web testing", "WebDriver BiDi", "websocket"]
+wp_id: 3555
+render_with_liquid: false
+---
+<p><em>A deep dive into the new browser automation framework from the creator of Selenium</em></p>
+<h2 id="introduction">Introduction</h2>
+<p>In December 2025, the browser automation community witnessed a significant moment: Jason Huggins, the creator of Selenium (which he started 21 years ago), announced Vibium—a modern browser automation framework designed from the ground up with AI agents in mind. The announcement on Hacker News sparked a vibrant discussion about the future of browser automation, the evolution from Selenium to Playwright, and what comes next.</p>
+<p>This blog post synthesizes the key insights from that discussion, exploring Vibium's architecture, design philosophy, and its potential impact on the browser automation landscape.</p>
+<h2 id="the-genesis-from-selenium-to-vibium">The Genesis: From Selenium to Vibium</h2>
+<h3 id="the-selenium-legacy">The Selenium Legacy</h3>
+<p>Selenium, created in 2004, revolutionized browser automation and became the de facto standard for web testing. However, as Huggins himself noted in the discussion, "i started the selenium project 21 years ago. vibium is what i'd build if i started over today with ai agents in mind."</p>
+<p>The world has changed dramatically since Selenium's inception:</p>
+<ul><li>AI agents are now a primary use case for browser automation</li>
+
+<li>Web standards have evolved (WebDriver BiDi is now a W3C standard)</li>
+
+<li>Developer expectations have shifted toward better developer experience</li>
+
+<li>The ecosystem has fragmented between Selenium, Playwright, and Puppeteer</li>
+</ul>
+<h3 id="the-playwright-context">The Playwright Context</h3>
+<p>The discussion revealed an interesting dynamic: while Playwright has gained significant traction, especially in startup ecosystems, Selenium maintains a massive installed base globally. As Huggins put it: "playwright wins the first derivative, but selenium wins the 'area under the curve'."</p>
+<p>This observation highlights a critical gap: many Selenium users want a path forward that doesn't require completely abandoning their existing infrastructure. Vibium aims to bridge this gap.</p>
+<h2 id="vibiums-architecture-modern-by-design">Vibium's Architecture: Modern by Design</h2>
+<h3 id="go-binary-under-the-hood">Go Binary Under the Hood</h3>
+<p>Vibium uses a Go binary (internally called "clicker") that handles the low-level browser communication. This design choice provides several advantages:</p>
+<ol><li><strong>Performance</strong>: Go's compiled nature offers better performance than interpreted languages</li>
+
+<li><strong>Cross-platform</strong>: Single binary deployment across platforms</li>
+
+<li><strong>Simplicity</strong>: Developers never see the binary—it's abstracted away</li>
+</ol>
+<p>As Huggins explained: "go binary under the hood (handles browser, bidi, mcp) but devs never see it. just npm install vibium."</p>
+<h3 id="webdriver-bidi-betting-on-standards">WebDriver BiDi: Betting on Standards</h3>
+<p>One of Vibium's most significant architectural decisions is using WebDriver BiDi (Browser Automation Protocol), the W3C standard for browser automation. This contrasts with Playwright's proprietary protocol.</p>
+<p><strong>Why this matters:</strong></p>
+<ul><li><strong>Standards compliance</strong>: Built on open web standards, not proprietary protocols</li>
+
+<li><strong>Future-proofing</strong>: W3C standards provide long-term stability</li>
+
+<li><strong>Vendor independence</strong>: Not tied to a single company's roadmap</li>
+</ul>
+<p>Huggins explicitly stated: "most of the sf world has gone all-in on playwright; i'm betting on web standards."</p>
+<h3 id="mcp-integration-built-for-ai-agents">MCP Integration: Built for AI Agents</h3>
+<p>Vibium includes native support for the Model Context Protocol (MCP), enabling seamless integration with AI coding assistants like Claude. This is a first-class feature, not an afterthought.</p>
+<p>For Claude users, integration is straightforward:</p>
+<pre class="wp-block-code"><code>claude mcp add vibium -- npx -y vibium
+</code></pre>
+<h2 id="current-state-v1-and-whats-missing">Current State: v1 and What's Missing</h2>
+<h3 id="what-works-now">What Works Now</h3>
+<p>Vibium v1 ships with core functionality:</p>
+<ul><li>Basic browser automation (click, type, screenshot)</li>
+
+<li>WebDriver BiDi protocol support</li>
+
+<li>MCP integration for AI agents</li>
+
+<li>Simple installation:&nbsp;<code>npm install vibium</code></li>
+
+<li>Automatic browser installation on package install</li>
+</ul>
+<h3 id="whats-coming">What's Coming</h3>
+<p>The discussion revealed several features on the roadmap:</p>
+<ol><li><strong>JavaScript Injection</strong>: Not yet available, but planned</li>
+
+<li><strong>DOM Modification</strong>: Coming in future releases</li>
+
+<li><strong>Network Request Monitoring/Modification</strong>: High on the priority list</li>
+
+<li><strong>Multi-language Support</strong>: Python and Java bindings are planned</li>
+</ol>
+<p>One user noted: "I do those things in probably 95-99% of the time I reach for playwright mcp in claude." Huggins acknowledged this feedback, indicating these features are "definitely on the roadmap."</p>
+<h3 id="production-readiness">Production Readiness</h3>
+<p>Huggins was clear about the current state: "it's just v1. good for experimenting, not for production (yet!)."</p>
+<p>This transparency is refreshing and sets appropriate expectations for early adopters.</p>
+<h2 id="design-philosophy-the-just-clicking-use-case">Design Philosophy: The "Just Clicking" Use Case</h2>
+<h3 id="simplicity-first">Simplicity First</h3>
+<p>A recurring theme in the discussion was the value of simplicity. Huggins emphasized: "don't underestimate the 'just clicking' use case!"</p>
+<p>This philosophy reflects a fundamental understanding: many automation tasks don't require complex network interception or DOM manipulation. Sometimes, you just need to:</p>
+<ul><li>Click a button</li>
+
+<li>Fill a form</li>
+
+<li>Take a screenshot</li>
+
+<li>Navigate between pages</li>
+</ul>
+<h3 id="testing-philosophy-debate">Testing Philosophy Debate</h3>
+<p>The discussion revealed an interesting philosophical divide:</p>
+<p><strong>Network Interception as a Smell?</strong>&nbsp;One participant argued: "To me doing network interception in browser driven tests is a smell... I'm a big fan of testing exactly like a user. Users don't use network intercepts, timeouts, etc."</p>
+<p><strong>The Counter-Argument:</strong>&nbsp;Another user responded: "Almost nothing I do has to do with what users actually see though. It's all things like 'why didn't the SSO flow work'."</p>
+<p>This debate highlights that different use cases require different tools. Vibium's initial focus on simplicity doesn't preclude adding advanced features—it just prioritizes getting the basics right first.</p>
+<h2 id="the-microsoft-factor-independence-and-standards">The Microsoft Factor: Independence and Standards</h2>
+<h3 id="the-playwright-microsoft-connection">The Playwright-Microsoft Connection</h3>
+<p>A significant theme in the discussion was Microsoft's control over Playwright. Huggins was candid: "not being controlled by microsoft" is on the top 10 list of "why vibium and not playwright."</p>
+<p>He elaborated: "microsoft is already incredibly well-positioned to own the whole dev stack. from their investment in openai to vscode, github, and playwright... they are in a powerful position. i'm old enough to remember the last time ms had massive power over the stack (see: internet explorer 6)."</p>
+<h3 id="the-standards-based-alternative">The Standards-Based Alternative</h3>
+<p>Vibium's commitment to W3C standards provides an alternative path that isn't dependent on a single vendor's decisions. This resonates with developers concerned about vendor lock-in.</p>
+<h2 id="language-support-a-big-tent-approach">Language Support: A "Big Tent" Approach</h2>
+<h3 id="current-typescriptjavascript">Current: TypeScript/JavaScript</h3>
+<p>Vibium v1 ships with TypeScript/JavaScript support, reflecting current market trends. As Huggins noted: "i started with ts/js because that's what's extremely popular right now. (and i like js!)"</p>
+<h3 id="coming-python-java-and-more">Coming: Python, Java, and More</h3>
+<p>Vibium aims to be a "big tent" project, supporting multiple languages:</p>
+<ul><li><strong>Python</strong>: Coming soon</li>
+
+<li><strong>Java</strong>: Planned</li>
+
+<li><strong>Nim</strong>: A personal favorite of Huggins ("i f'ing love nim, we will be supporting nim, too. getting nim on the tiobe top 20 is on my bucket list.")</li>
+</ul>
+<p>This multi-language approach mirrors Selenium's evolution, which started as JS/Python but became most popular in Java circles.</p>
+<h2 id="the-selenium-migration-path">The Selenium Migration Path</h2>
+<h3 id="the-upgrade-challenge">The Upgrade Challenge</h3>
+<p>One of Vibium's key value propositions is providing an upgrade path for the massive Selenium installed base. Huggins explained: "part of the inbound interest i've been getting for vibium is from those selenium users who want some kind of bridge to the future, but didn't have an obvious path forward beyond 'dump selenium, adopt playwright'."</p>
+<h3 id="post-v1-plans">Post-v1 Plans</h3>
+<p>Huggins indicated that post-v1, Vibium will focus on: "giving that massive (and it truly is massive, i'm not bragging) installed base of selenium users an upgrade path to more agentic coding options."</p>
+<p>This suggests compatibility layers or migration tools that could help teams transition gradually rather than requiring a complete rewrite.</p>
+<h2 id="developer-experience-learning-from-playwright">Developer Experience: Learning from Playwright</h2>
+<h3 id="what-playwright-got-right">What Playwright Got Right</h3>
+<p>Huggins acknowledged Playwright's strengths: "playwright got a lot of things right. one of the big ones was a fast websockets+json way to drive the browser. (vibium is using the w3c standard equivalent - webdriver bidi). but they also raised the bar on usability and developer experience."</p>
+<p>He aims to match Playwright's developer experience: "i hope to get to the level of 'click, click, awesome' out-of-the-box experience that playwright did so well."</p>
+<h3 id="installation-simplicity">Installation Simplicity</h3>
+<p>Like Playwright, Vibium simplifies setup:</p>
+<ul><li><code>npm install vibium</code>&nbsp;automatically installs the needed browser</li>
+
+<li>No separate browser driver installation required</li>
+
+<li>Works out of the box</li>
+</ul>
+<h2 id="the-ai-agent-use-case">The AI Agent Use Case</h2>
+<h3 id="built-for-ai-from-day-one">Built for AI from Day One</h3>
+<p>Unlike Selenium (built before AI agents existed) or Playwright (adapted for AI use), Vibium was designed with AI agents as a primary use case from the start.</p>
+<p>This manifests in several ways:</p>
+<ol><li><strong>MCP Integration</strong>: Native support for Model Context Protocol</li>
+
+<li><strong>Simplified API</strong>: Easier for AI to generate correct code</li>
+
+<li><strong>Clear Error Messages</strong>: Better feedback for AI debugging</li>
+
+<li><strong>Agent-Friendly Patterns</strong>: API design optimized for AI code generation</li>
+</ol>
+<h3 id="the-vibecoded-approach">The "Vibecoded" Approach</h3>
+<p>One commenter quipped: "So it's vibecoded?" (referring to AI-assisted coding). Huggins confirmed: "it's named vibium for a reason."</p>
+<p>This suggests that Vibium itself is being developed with significant AI assistance, which could inform its design to be more AI-friendly.</p>
+<h2 id="community-and-development-model">Community and Development Model</h2>
+<h3 id="solo-development-for-now">Solo Development (For Now)</h3>
+<p>Currently, Vibium is primarily developed by Huggins with AI assistance: "right now, code-wise -- for the code you see in github at the moment -- it's just me and my ai pal, claude."</p>
+<p>However, he noted: "there's a growing cast of (human!) characters also helping with all the other things we need to do to run a successful project. patches and tokens welcome!"</p>
+<h3 id="open-source-commitment">Open Source Commitment</h3>
+<p>The project appears committed to open source, with contributions welcome. The question of whether it will remain community-driven or seek funding remains open, but the early signals suggest a community-first approach.</p>
+<h2 id="competitive-landscape">Competitive Landscape</h2>
+<h3 id="stagehand-and-directorai">Stagehand and Director.ai</h3>
+<p>The discussion mentioned related projects:</p>
+<ul><li><strong>Stagehand</strong>: Built by Browserbase, has a "compatible-ish API" with Playwright but built for automation, not testing</li>
+
+<li><strong>Director.ai</strong>: Uses Stagehand for AI natural language browser automation</li>
+</ul>
+<p>Huggins acknowledged: "stagehand is good stuff!" This suggests a collaborative rather than competitive relationship with the broader ecosystem.</p>
+<h3 id="deepwalker-mobile-first-alternative">DeepWalker: Mobile-First Alternative</h3>
+<p>One participant mentioned DeepWalker, a mobile-first automation tool for Android, suggesting that the future of AI agents might be mobile-focused. This highlights that browser automation is just one part of a broader automation landscape.</p>
+<h2 id="technical-deep-dive-webdriver-bidi">Technical Deep Dive: WebDriver BiDi</h2>
+<h3 id="what-is-webdriver-bidi">What is WebDriver BiDi?</h3>
+<p>WebDriver BiDi (Bidirectional) is the W3C standard protocol for browser automation. Unlike the classic WebDriver protocol (used by Selenium), BiDi supports:</p>
+<ul><li>Bidirectional communication (hence the name)</li>
+
+<li>Event-driven architecture</li>
+
+<li>Better performance through WebSocket connections</li>
+
+<li>Standardized across browsers</li>
+</ul>
+<h3 id="why-it-matters">Why It Matters</h3>
+<p>Huggins chose BiDi over Playwright's proprietary protocol because:</p>
+<ol><li><strong>Standards-based</strong>: Not dependent on a single vendor</li>
+
+<li><strong>Future-proof</strong>: W3C standards provide long-term stability</li>
+
+<li><strong>Performance</strong>: WebSocket-based communication is fast</li>
+
+<li><strong>Interoperability</strong>: Works across different browser implementations</li>
+</ol>
+<h2 id="use-cases-and-limitations">Use Cases and Limitations</h2>
+<h3 id="what-vibium-excels-at-currently">What Vibium Excels At (Currently)</h3>
+<ol><li><strong>Simple automation tasks</strong>: Clicking, typing, navigation</li>
+
+<li><strong>AI agent integration</strong>: Native MCP support</li>
+
+<li><strong>Quick prototyping</strong>: Easy setup and simple API</li>
+
+<li><strong>Standards-based automation</strong>: For teams prioritizing W3C compliance</li>
+</ol>
+<h3 id="current-limitations">Current Limitations</h3>
+<ol><li><strong>Network interception</strong>: Not yet available (highly requested)</li>
+
+<li><strong>DOM manipulation</strong>: Coming in future releases</li>
+
+<li><strong>JavaScript injection</strong>: On the roadmap</li>
+
+<li><strong>Production readiness</strong>: v1 is for experimentation, not production</li>
+</ol>
+<h3 id="the-network-request-debate">The Network Request Debate</h3>
+<p>The discussion revealed a significant divide:</p>
+<ul><li><strong>Testing purists</strong>: Prefer testing like users, avoiding network interception</li>
+
+<li><strong>Debugging practitioners</strong>: Need network monitoring to debug issues like SSO failures</li>
+</ul>
+<p>Vibium's roadmap suggests it will support both philosophies, with network request features coming soon.</p>
+<h2 id="the-road-ahead">The Road Ahead</h2>
+<h3 id="short-term-v1">Short Term (v1+)</h3>
+<ol><li><strong>Core feature completion</strong>: Network monitoring, DOM manipulation, JS injection</li>
+
+<li><strong>Python bindings</strong>: Expand language support</li>
+
+<li><strong>Documentation</strong>: Match Playwright's excellent docs</li>
+
+<li><strong>Stability improvements</strong>: Move toward production readiness</li>
+</ol>
+<h3 id="medium-term">Medium Term</h3>
+<ol><li><strong>Java bindings</strong>: Tap into the massive Java/Selenium ecosystem</li>
+
+<li><strong>Selenium compatibility layer</strong>: Help migration from Selenium</li>
+
+<li><strong>Advanced features</strong>: Match Playwright's feature set</li>
+
+<li><strong>Community growth</strong>: Build contributor base</li>
+</ol>
+<h3 id="long-term-vision">Long Term Vision</h3>
+<ol><li><strong>Multi-language support</strong>: Including niche languages like Nim</li>
+
+<li><strong>AI-first features</strong>: Capabilities unique to AI agent use cases</li>
+
+<li><strong>Ecosystem tools</strong>: Testing frameworks, CI/CD integrations</li>
+
+<li><strong>Industry adoption</strong>: Become a viable alternative to Playwright</li>
+</ol>
+<h2 id="conclusion-a-new-chapter-in-browser-automation">Conclusion: A New Chapter in Browser Automation</h2>
+<p>Vibium represents more than just another browser automation tool. It's a statement about:</p>
+<ul><li><strong>Standards over proprietary solutions</strong>: Betting on W3C WebDriver BiDi</li>
+
+<li><strong>AI-first design</strong>: Built for the age of AI agents</li>
+
+<li><strong>Vendor independence</strong>: Not controlled by a single corporation</li>
+
+<li><strong>Developer experience</strong>: Learning from Playwright's successes</li>
+
+<li><strong>Migration paths</strong>: Helping the massive Selenium user base evolve</li>
+</ul>
+<h3 id="key-takeaways">Key Takeaways</h3>
+<ol><li><strong>Vibium is v1</strong>: Good for experimentation, not production yet</li>
+
+<li><strong>Standards-based</strong>: Uses W3C WebDriver BiDi, not proprietary protocols</li>
+
+<li><strong>AI-native</strong>: Designed for AI agents from day one</li>
+
+<li><strong>Multi-language</strong>: Will support TS/JS, Python, Java, and more</li>
+
+<li><strong>Community-driven</strong>: Open source with growing contributor base</li>
+
+<li><strong>Selenium bridge</strong>: Aims to provide upgrade path for Selenium users</li>
+</ol>
+<h3 id="should-you-try-vibium">Should You Try Vibium?</h3>
+<p><strong>Yes, if you:</strong></p>
+<ul><li>Want to experiment with AI agent browser automation</li>
+
+<li>Prefer standards-based solutions</li>
+
+<li>Are concerned about vendor lock-in</li>
+
+<li>Want to support an independent alternative</li>
+
+<li>Are building new automation projects</li>
+</ul>
+<p><strong>Wait, if you:</strong></p>
+<ul><li>Need production-ready stability</li>
+
+<li>Require network interception immediately</li>
+
+<li>Need advanced DOM manipulation</li>
+
+<li>Are heavily invested in Playwright with no migration needs</li>
+</ul>
+<h3 id="the-bigger-picture">The Bigger Picture</h3>
+<p>The browser automation landscape is evolving. Selenium established the foundation. Playwright raised the bar for developer experience. Vibium aims to combine the best of both while adding AI-native capabilities and standards-based architecture.</p>
+<p>As Huggins noted: "i realize vibium can't win just as the 'not microsoft' option; it will also need to win on the merits."</p>
+<p>The coming months will reveal whether Vibium can deliver on its ambitious vision. But one thing is clear: having the creator of Selenium return to build the next generation of browser automation is a significant moment for the community.</p>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<p><em>This blog post is based on the Hacker News discussion about Vibium:&nbsp;<a href="https://news.ycombinator.com/item?id=46377597">Show HN: Vibium – Browser automation for AI and humans, by Selenium's creator</a></em></p>
+<p><em>For more information about Vibium, visit:&nbsp;<a href="https://github.com/VibiumDev/vibium">https://github.com/VibiumDev/vibium</a></em></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Always evaluate new tools, new ways of thinking, and stay relevant—change is the only constant."-Rushi</div>

@@ -1,0 +1,33 @@
+---
+title: "Yarn: A new package manager for JavaScript"
+date: 2016-10-11 08:25:56 -0800
+categories: ["javascript", "tech"]
+tags: ["bower", "javascript", "js", "modules", "npm", "package manager", "yarn"]
+wp_id: 2801
+render_with_liquid: false
+---
+<p><strong><a href="https://yarnpkg.com/" target="_blank">Yarn</a> is a new package manager for JavaScript from Facebook</strong>. Yarn replaces the existing workflow for the npm client or other package managers while remaining compatible with the npm registry. It has the same feature set as existing workflows while operating faster, more securely, and more reliably.<br />
+<a href="https://yarnpkg.com/" target="_blank"><img loading="lazy" src="/wp-content/uploads/2016/10/yarn.png" alt="yarn" width="484" height="216" class="aligncenter size-full wp-image-2802" /></a><br />
+Yarn is able to parallelize operations, which maximizes resource utilization and makes the install process faster. On some Facebook projects, Yarn reduced the install process by an order of magnitude, from several minutes to just seconds. Yarn also uses a mutex to ensure that multiple running CLI instances don't collide and pollute each other.</p>
+<p>Yarn has additional features to further simplify the dependency management workflow.</p>
+<p><strong>npm,bower</strong><br />
+Compatibility with both the npm and bower workflows and supports mixing registries.</p>
+<p><strong>licenses</strong><br />
+Ability to restrict licenses of installed modules and a means for outputting license information.</p>
+<p><strong>API</strong><br />
+Exposes a stable public JS API with logging abstracted for consumption via build tools.</p>
+<p><strong>Offline Mode</strong><br />
+If you've installed a package before, you can install it again without any internet connection.</p>
+<p><strong>Deterministic</strong><br />
+The same dependencies will be installed the same exact way across every machine regardless of install order.</p>
+<p><strong>Network Performance</strong><br />
+Yarn efficiently queues up requests and avoids request waterfalls in order to maximize network utilization.</p>
+<p><strong>Multiple Registries</strong><br />
+Install any package from either npm or Bower and keep your package workflow the same.</p>
+<p><strong>Network Resilience</strong><br />
+A single request failing won't cause an install to fail. Requests are retried upon failure.</p>
+<p><strong>Flat Mode</strong><br />
+Resolve mismatching versions of dependencies to a single version to avoid creating duplicates.</p>
+<p><strong>CLI</strong><br />
+Readable, minimal, pretty CLI output.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“There is always something more to learn and understand.”<br /> -Rushi</div>

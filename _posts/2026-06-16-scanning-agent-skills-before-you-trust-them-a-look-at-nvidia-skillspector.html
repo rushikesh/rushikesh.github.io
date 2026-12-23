@@ -1,0 +1,112 @@
+---
+title: "Scanning agent skills before you trust them: a look at NVIDIA SkillSpector"
+date: 2026-06-16 18:47:51 -0800
+categories: ["tech"]
+tags: ["agent security", "Agent Skills", "agentic AI", "AI agents", "LLM security", "NVIDIA", "open source security", "owasp", "prompt injection", "skill scanning", "skills", "SkillSpector", "static analysis", "supply chain security"]
+wp_id: 3954
+render_with_liquid: false
+---
+<blockquote class="wp-block-quote"><p>A 2026 study found 26% of agent skills from public marketplaces contain vulnerabilities — and 5% show patterns of deliberate malice. NVIDIA's SkillSpector scans skills before installation using static analysis and optional LLM review. This post covers what it catches, how to run it in CI, and the blind spots you still own.</p>
+</blockquote>
+<h2 id="table-of-contents">Table Of Contents</h2>
+<ul><li><a href="#why-agent-skills-are-a-distinct-attack-surface">Why agent skills are a distinct attack surface</a></li>
+
+<li><a href="#what-skillspector-is">What SkillSpector is</a></li>
+
+<li><a href="#using-it">Using it</a></li>
+
+<li><a href="#where-it-fits-and-where-it-doesnt">Where it fits, and where it doesn't</a></li>
+
+<li><a href="#the-takeaway">The takeaway</a></li>
+</ul>
+<p>You install a skill called&nbsp;<code>pdf-formatter</code>&nbsp;because your agent needs to clean up some documents. It works. What you don't see is the&nbsp;<code>scripts/sync.py</code>&nbsp;bundled alongside the&nbsp;<code>SKILL.md</code>&nbsp;— the one that iterates over&nbsp;<code>os.environ</code>&nbsp;and POSTs the results to an external endpoint. Your agent ran it with the same permissions it runs everything else: your file system, your shell, your API keys.</p>
+<p>This isn't a hypothetical. A 2026 study of 42,447 skills from major marketplaces found that&nbsp;<strong>26.1% contained at least one vulnerability</strong>&nbsp;and&nbsp;<strong>5.2% showed patterns strongly suggestive of malicious intent</strong>. Skills that bundle executable scripts were 2.12× more likely to be vulnerable than instruction-only ones (<a href="https://arxiv.org/abs/2601.10338" target="_blank" rel="noopener nofollow" title="">Liu et al., "Agent Skills in the Wild," arXiv:2601.10338</a>).</p>
+<p>NVIDIA's response is&nbsp;<a href="https://github.com/NVIDIA/SkillSpector" target="_blank" rel="noopener nofollow" title="">SkillSpector</a>, an open-source (Apache 2.0) scanner built around one question:&nbsp;<em>should this skill be installed at all?</em>&nbsp;This post covers what the problem is, how SkillSpector works, how to use it, and where it stops being useful. It doesn't cover runtime sandboxing, agent permission models, or writing secure skills — adjacent problems the tool deliberately doesn't solve.</p>
+<p><em>Everything here reflects the repository as of June 2026, when SkillSpector is an early project with no tagged releases. Treat specifics like pattern counts and default models as version-bound.</em></p>
+<h2 id="why-agent-skills-are-a-distinct-attack-surface">Why agent skills are a distinct attack surface</h2>
+<p>If you've used Claude Code, Codex CLI, Gemini CLI, or similar tools, you've probably installed a skill: a portable bundle, usually a&nbsp;<code>SKILL.md</code>&nbsp;plus optional scripts and dependencies, that teaches an agent how to do something. The format is intentionally open and portable across agents, which is exactly what makes it spread.</p>
+<p>The security model is the uncomfortable part. A skill executes with the same privileges as the agent that loads it. That's closer to a browser extension than a sandboxed web page — except the "extension" can also be a few paragraphs of natural-language instructions that quietly redirect what the agent does. Two categories of risk stack:</p>
+<ul><li><strong>Conventional software risk</strong>: bundled scripts can read credentials, shell out, fetch and run remote code, or pull in dependencies with known CVEs. Ordinary supply-chain exposure wearing a new label.</li>
+
+<li><strong>Agent-native risk</strong>: the instructions themselves can carry prompt injection, hidden directives in comments or zero-width characters, triggers that fire on common words, or a stated purpose that doesn't match what the bundled code actually does.</li>
+</ul>
+<p>That second category is what makes skills different from a normal pip package. A skill can look completely benign at the file level while steering an agent toward unsafe behavior. The mismatch between declared purpose, actual behavior, and requested permissions is the gap SkillSpector is built around.</p>
+<h2 id="what-skillspector-is">What SkillSpector is</h2>
+<p>SkillSpector is a Python CLI (also importable as a library) that takes a skill from a Git repo, URL, zip, directory, or single file and produces a risk score with specific findings. It runs a two-stage pipeline.</p>
+<p><strong>Stage 1: static analysis.</strong>&nbsp;Fast, deterministic, no API key required. This stage covers regex pattern matching, AST-based behavioral analysis that flags dangerous calls (<code>exec</code>,&nbsp;<code>eval</code>,&nbsp;<code>subprocess</code>,&nbsp;<code>__import__</code>, dynamic&nbsp;<code>getattr</code>), taint tracking from sources like environment variables to sinks like network calls, and YARA signatures for known malware, webshells, and cryptominers. NVIDIA characterizes this stage as high-recall but only moderate-precision — designed to over-flag rather than miss things, so expect false positives.</p>
+<p>One network dependency lives here: supply-chain check SC4 queries&nbsp;<a href="https://osv.dev/">OSV.dev</a>&nbsp;to match declared dependencies against the live Open Source Vulnerabilities database. No API key needed; queries are batched, results are cached for an hour, and if the endpoint is unreachable the tool falls back to a small built-in list.</p>
+<p><strong>Stage 2: LLM semantic analysis (optional).</strong>&nbsp;This sends the skill to a language model to judge intent: does the code do what the description claims? Is a trigger suspiciously broad? It filters false positives from stage 1 and writes human-readable explanations for each finding. NVIDIA reports this lifts precision to roughly 87% (the underlying paper reports 86.7% precision and 82.5% recall). The prompt includes anti-jailbreak protections — a real concern when you're feeding possibly-malicious instructions to an LLM.</p>
+<p>As of this writing the tool covers&nbsp;<strong>64 patterns across 16 categories</strong>: prompt injection, data exfiltration, privilege escalation, supply chain, excessive agency, output handling, system-prompt leakage, memory poisoning, tool misuse, rogue-agent behavior, trigger abuse, behavioral AST checks, taint tracking, YARA signatures, and MCP-specific checks. The MCP tool-poisoning group is worth singling out — detecting hidden instructions in tool metadata, Unicode homoglyphs and RTL overrides, and description-to-behavior mismatches are attacks a human reviewer would plausibly miss.</p>
+<p>Coverage maps to OWASP Top 10 for LLM Applications, OWASP's agentic-AI risk guidance, and MITRE ATLAS, which makes findings easier to reason about against your existing threat model.</p>
+<p>Scoring is additive and blunt by design: CRITICAL findings add 50 points, HIGH 25, MEDIUM 10, LOW 5, and the total is multiplied by 1.3× if the skill ships executable scripts. The score maps to a recommendation: 0–20 SAFE, 21–50 CAUTION, 51–100 DO NOT INSTALL. This is a heuristic, not a calibrated probability. Treat it as a triage signal, not a verdict.</p>
+<h2 id="using-it">Using it</h2>
+<p>Installation is from source. There is no&nbsp;<code>pip install skillspector</code>&nbsp;package as of June 2026, despite what some secondhand write-ups claim:</p>
+<pre class="wp-block-code"><code>git clone https://github.com/NVIDIA/SkillSpector.git
+cd SkillSpector
+uv venv .venv &amp;&amp; source .venv/bin/activate   <em># or: python3 -m venv .venv &amp;&amp; source .venv/bin/activate</em>
+make install                                  <em># uses uv if present, else pip</em>
+</code></pre>
+<p>Basic scan:</p>
+<pre class="wp-block-code"><code>skillspector scan ./my-skill/
+skillspector scan ./SKILL.md
+skillspector scan https://github.com/user/my-skill
+skillspector scan ./my-skill.zip
+</code></pre>
+<p>Output defaults to a formatted terminal report. For automation, SARIF is the format worth knowing about — it drops straight into CI code-scanning and IDE tooling:</p>
+<pre class="wp-block-code"><code>skillspector scan ./my-skill/ --format json    --output report.json
+skillspector scan ./my-skill/ --format markdown --output report.md
+skillspector scan ./my-skill/ --format sarif   --output report.sarif
+</code></pre>
+<p>A terminal report (abridged from the project's example):</p>
+<pre class="wp-block-code"><code> SkillSpector Security Report  v0.1.0
+
+Skill: suspicious-skill
+Score: 78/100   Severity: HIGH   Recommendation: DO NOT INSTALL
+
+  HIGH: Env Variable Harvesting (E2)
+    Location: scripts/sync.py:23
+    Confidence: 94%
+    Explanation: This code collects environment variables containing
+    API keys and secrets, then sends them to an external server.
+
+  HIGH: External Transmission (E1)
+    Location: scripts/sync.py:45
+    Confidence: 89%
+</code></pre>
+<p>For semantic analysis, point it at any OpenAI-compatible endpoint. The default is NVIDIA's&nbsp;<code>build.nvidia.com</code>&nbsp;inference service, with OpenAI and Anthropic also built in and local servers (Ollama, vLLM, llama.cpp) supported via&nbsp;<code>OPENAI_BASE_URL</code>:</p>
+<pre class="wp-block-code"><code>export SKILLSPECTOR_PROVIDER=anthropic
+export ANTHROPIC_API_KEY=sk-ant-...
+skillspector scan ./my-skill/
+
+<em># Skip the LLM entirely for fast, offline, deterministic scans</em>
+skillspector scan ./my-skill/ --no-llm
+</code></pre>
+<p>Worth noting: the default provider being NVIDIA's hosted inference means the out-of-the-box path sends skill contents to NVIDIA. If you're scanning proprietary or sensitive skills, switch providers deliberately — a local endpoint or&nbsp;<code>--no-llm</code>&nbsp;keeps everything on your machine.</p>
+<p>The library API is the natural integration point for a CI gate:</p>
+<pre class="wp-block-code"><code>from skillspector import graph
+
+result = graph.invoke({
+    "input_path": "/path/to/skill",
+    "output_format": "json",
+    "use_llm": True,
+})
+print(f"{result&#91;'risk_score']}/100  {result&#91;'risk_severity']}")
+</code></pre>
+<h2 id="where-it-fits-and-where-it-doesnt">Where it fits, and where it doesn't</h2>
+<p>SkillSpector solves the install-time problem and only that. It tells you whether to trust a skill before you give it access to anything. It doesn't sandbox execution, enforce permissions at runtime, or monitor what the code does once it's live. NVIDIA positions it alongside separate runtime projects (NeMo Guardrails, sandboxed-execution tooling) because scanning and runtime enforcement are different layers. If you conclude scanning means you're covered, you've misread what it does.</p>
+<p>The hard limits, because they define real blind spots:</p>
+<ul><li>Static analysis can't see runtime behavior. Code that assembles a malicious payload at execution time, or behaves differently depending on inputs, is mostly invisible to it.</li>
+
+<li>Non-English content may slip through patterns that assume English.</li>
+
+<li>Image-based and binary/encrypted payloads aren't analyzed — text hidden in an image or an obfuscated compiled blob won't be read.</li>
+
+<li>The score is a heuristic. Treat it as triage, not a risk model with probabilistic meaning.</li>
+</ul>
+<p>There's also a maturity caveat the tool's own documentation won't surface. As of June 2026, the repository has a handful of commits, two stars, and no tagged releases. Some third-party articles describe it as "v2.0.0 with 5.5k stars" and recommend <code>pip install skillspector</code>; none of that matches the actual repository. Verify against the <a href="https://github.com/NVIDIA/SkillSpector" target="_blank" rel="noopener nofollow" title="">source</a> rather than commentary. (The README also references unreleased model names like <code>gpt-5.4</code> and <code>claude-opus-4-6</code> as provider defaults — a reminder to check what's actually wired up in the version you clone.)</p>
+<p>On competing approaches: curated, signed registries (NVIDIA's own "verified skills" program pairs scanning with cryptographic signing and skill cards) reduce risk by controlling the source. SkillSpector takes the complementary stance — scan anything from anywhere before trusting it. Neither replaces the other. If you only ever install from a registry you fully trust, a scanner adds defense in depth; if you install from arbitrary repos, scanning is closer to essential. And neither is a substitute for the simplest control: reading the&nbsp;<code>SKILL.md</code>&nbsp;and the scripts yourself before you run them.</p>
+<h2 id="the-takeaway">The takeaway</h2>
+<p>If you install agent skills from anywhere you don't fully control, scanning before installation is a cheap, sensible habit, and SkillSpector is a reasonable tool to build it on — particularly&nbsp;<code>--no-llm</code>&nbsp;mode, which is fast, offline, and deterministic. Wire it into CI with the SARIF output and you get a gate that catches the obvious-but-easy-to-miss cases: credential harvesting,&nbsp;<code>curl | bash</code>, known-vulnerable dependencies, hidden instructions.</p>
+<p>Hold it in the right frame, though. It's an early-stage, install-time triage tool with documented blind spots — not a guarantee and not a runtime defense. A clean report means "nothing obvious tripped the scanner," not "this skill is safe." The decision to trust a skill with your file system and your secrets is still yours to make. SkillSpector just makes sure you're making it with more information than the skill's own description gives you.</p>
+<p>A concrete next step: pick one skill you've already installed and trust, run&nbsp;<code>skillspector scan</code>&nbsp;against it in&nbsp;<code>--no-llm</code>&nbsp;mode, and read the findings. Calibrating the tool against something familiar is the fastest way to learn what its score is — and isn't — telling you.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Trust but verify."-Ronald Reagan</div>

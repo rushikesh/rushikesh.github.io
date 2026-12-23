@@ -1,0 +1,84 @@
+---
+title: "Ollama vs. llama.cpp: a technical deep dive for developers"
+date: 2026-05-27 04:21:42 -0800
+categories: ["tech"]
+tags: ["developer tools", "edge deployment", "GGUF", "inference", "llama.cpp", "LLM performance", "Local LLM", "multimodal", "ollama", "on-device AI", "open source", "OpenAI API", "quantization", "self-hosted AI"]
+wp_id: 3903
+render_with_liquid: false
+---
+<p>Running LLMs locally has become a normal part of how developers work. Two tools dominate this space:&nbsp;<strong>llama.cpp</strong>&nbsp;and&nbsp;<strong>Ollama</strong>. They look like competitors, but the relationship is more direct — Ollama is built on top of llama.cpp. This post covers the technical differences, where each performs better, and when to use one versus the other.</p>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#1-the-relationship-engine-vs-chassis">1. The relationship: engine vs. chassis</a></li>
+
+<li><a href="#2-model-format-gguf-explained">2. Model format: GGUF explained</a></li>
+
+<li><a href="#3-technical-comparison">3. Technical comparison</a></li>
+
+<li><a href="#4-api-compatibility">4. API compatibility</a></li>
+
+<li><a href="#5-performance--efficiency">5. Performance &amp; efficiency</a></li>
+
+<li><a href="#6-multimodal-support">6. Multimodal support</a></li>
+
+<li><a href="#7-which-one-should-you-use">7. Which one should you use?</a></li>
+
+<li><a href="#8-ecosystem--community">8. Ecosystem &amp; community</a></li>
+
+<li><a href="#9-the-verdict">9. The verdict</a></li>
+</ul>
+<h2 id="1-the-relationship-engine-vs-chassis">1. The relationship: engine vs. chassis</h2>
+<p>Think of&nbsp;<strong>llama.cpp</strong>&nbsp;as the engine and&nbsp;<strong>Ollama</strong>&nbsp;as the car built around it.</p>
+<ul><li><strong>llama.cpp</strong>&nbsp;is a C++ library by Georgi Gerganov. It handles the actual LLM math — quantized weight loading, matrix operations, KV cache management — in a single binary with no runtime dependencies. It uses the GGUF file format and runs on everything from a Raspberry Pi to a datacenter GPU.</li>
+
+<li><strong>Ollama</strong>&nbsp;wraps llama.cpp in a management layer: model downloads, versioning, memory scheduling, and an HTTP API. The workflow resembles Docker — pull a named model, run it, get an endpoint.</li>
+</ul>
+<blockquote class="wp-block-quote"><p>Ollama is an independent open-source project, not affiliated with the llama.cpp repo.</p>
+</blockquote>
+<h2 id="2-model-format-gguf-explained">2. Model format: GGUF explained</h2>
+<p>Both tools use&nbsp;<strong>GGUF</strong>&nbsp;(GPT-Generated Unified Format), which replaced the older GGML format. A GGUF file bundles model weights, the tokenizer vocabulary, and metadata into one portable file.</p>
+<p>GGUF supports multiple&nbsp;<strong>quantization levels</strong>, trading accuracy for lower memory use and faster inference:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Quantization</th><th>Bits per weight</th><th>Use case</th></tr></thead><tbody><tr><td>Q8_0</td><td>8-bit</td><td>High accuracy, larger VRAM</td></tr><tr><td>Q4_K_M</td><td>~4-bit</td><td>Best general-purpose balance</td></tr><tr><td>Q2_K</td><td>~2-bit</td><td>Extreme memory constraint</td></tr><tr><td>IQ1_M</td><td>~1.58-bit</td><td>Experimental, minimum footprint</td></tr></tbody></table></figure>
+<p>With Ollama, model downloads are GGUF files fetched from Ollama's registry and managed automatically. With llama.cpp, you download&nbsp;<code>.gguf</code>&nbsp;files yourself — usually from Hugging Face — and choose the quantization variant directly.</p>
+<h2 id="3-technical-comparison">3. Technical comparison</h2>
+<figure class="wp-block-table"><table><thead><tr><th>Feature</th><th>llama.cpp</th><th>Ollama</th></tr></thead><tbody><tr><td><strong>Primary goal</strong></td><td>Peak performance &amp; portability</td><td>Developer experience &amp; simplicity</td></tr><tr><td><strong>Interface</strong></td><td>CLI flags, C++ API, Python bindings</td><td>REST API, CLI (Docker-style), SDKs</td></tr><tr><td><strong>Model management</strong></td><td>Manual (download .gguf files)</td><td>Automatic (<code>ollama pull llama3</code>)</td></tr><tr><td><strong>Resource control</strong></td><td>Granular (VRAM layers, threads, KV cache)</td><td>Automated (intelligent defaults)</td></tr><tr><td><strong>Hardware support</strong></td><td>Extreme (Pi, Android, Apple Silicon, CUDA, NPU)</td><td>Broad (CUDA, Metal, ROCm, CPU)</td></tr><tr><td><strong>Customization</strong></td><td>Native LoRA/quantization, sampling params</td><td>Modelfile-based (system prompts, parameters)</td></tr><tr><td><strong>Concurrency</strong></td><td>Manual batching configuration</td><td>Built-in multi-request queue management</td></tr><tr><td><strong>Multimodal</strong></td><td>Supported (LLaVA, Qwen-VL, etc.)</td><td>Supported (bundled in model package)</td></tr></tbody></table></figure>
+<h2 id="4-api-compatibility">4. API compatibility</h2>
+<p>Both tools expose OpenAI-compatible HTTP endpoints. Any client that targets the OpenAI API works against either with a URL change.</p>
+<p><strong>llama.cpp server:</strong></p>
+<pre class="wp-block-code"><code>./llama-server -m model.gguf --port 8080
+<em># http://localhost:8080/v1/chat/completions</em>
+</code></pre>
+<p><strong>Ollama:</strong></p>
+<pre class="wp-block-code"><code>ollama serve
+<em># http://localhost:11434/v1/chat/completions  (OpenAI-compatible)</em>
+<em># http://localhost:11434/api/chat             (Ollama native)</em>
+</code></pre>
+<p>The difference is operational: Ollama's server is persistent and handles model loading, unloading, and request queuing automatically. With llama.cpp you run one process per model and manage the lifecycle yourself — more control, more work.</p>
+<h2 id="5-performance--efficiency">5. Performance &amp; efficiency</h2>
+<p>Ollama's wrapper adds overhead. In raw benchmarks, llama.cpp consistently edges out Ollama in tokens per second and memory use for an equivalent model and quantization level.</p>
+<ul><li><strong>Throughput:</strong>&nbsp;llama.cpp lets you tune context window size and batch parameters aggressively. Ollama handles concurrent requests well without manual configuration, but exposes fewer knobs.</li>
+
+<li><strong>Time-to-first-token:</strong>&nbsp;Ollama keeps models warm between requests, so repeated calls are faster. With llama.cpp, you manage model persistence yourself.</li>
+
+<li><strong>Idle cost:</strong>&nbsp;Ollama runs as a background service and uses resources even when nothing is running. llama.cpp only uses resources when the binary executes.</li>
+
+<li><strong>KV cache:</strong>&nbsp;Both expose KV cache tuning, but llama.cpp goes further —&nbsp;<code>--ctx-size</code>&nbsp;for cache size,&nbsp;<code>--flash-attn</code>&nbsp;for flash attention — which matters when you're working with long contexts.</li>
+
+<li><strong>Edge:</strong>&nbsp;On a Raspberry Pi or embedded device, llama.cpp is the right choice. No runtime dependencies and a small binary footprint.</li>
+</ul>
+<h2 id="6-multimodal-support">6. Multimodal support</h2>
+<p>Both support multimodal models (image + text inputs), but setup differs.</p>
+<ul><li><strong>llama.cpp:</strong>&nbsp;Pass a multimodal projector file at startup with&nbsp;<code>--mmproj</code>. Supported architectures include LLaVA, BakLLaVA, and Qwen-VL.</li>
+
+<li><strong>Ollama:</strong>&nbsp;Pull a multimodal model (<code>ollama pull llava</code>) and pass images via the&nbsp;<code>images</code>&nbsp;field in the API. The projector is bundled in the model package — nothing to manage separately.</li>
+</ul>
+<h2 id="7-which-one-should-you-use">7. Which one should you use?</h2>
+<p><strong>Use Ollama</strong>&nbsp;if you want to be productive in the next hour.&nbsp;<code>ollama pull llama3</code>&nbsp;and you have a local endpoint. Switching models is one command instead of a Hugging Face search. Your team gets a consistent environment via a versioned Modelfile. Tool-calling for agents works out of the box.</p>
+<p><strong>Use llama.cpp</strong>&nbsp;if you're hitting a wall with what Ollama lets you control. Maybe you need IQ1_M quantization because you're running on 4 GB of RAM. Maybe you're linking directly into a Swift app for iOS. Maybe you want to tune the KV cache manually or test a sampling strategy Ollama hasn't exposed. It's also the right choice for embedded or air-gapped deployments — no background service, no network calls, just a binary.</p>
+<h2 id="8-ecosystem--community">8. Ecosystem &amp; community</h2>
+<figure class="wp-block-table"><table><thead><tr><th></th><th>llama.cpp</th><th>Ollama</th></tr></thead><tbody><tr><td><strong>License</strong></td><td>MIT</td><td>MIT</td></tr><tr><td><strong>Primary language</strong></td><td>C/C++</td><td>Go (server), C++ (engine)</td></tr><tr><td><strong>Model registry</strong></td><td>Hugging Face (manual)</td><td>Ollama Library (curated)</td></tr><tr><td><strong>Python SDK</strong></td><td><code>llama-cpp-python</code></td><td>Official&nbsp;<code>ollama</code>&nbsp;package</td></tr><tr><td><strong>JavaScript SDK</strong></td><td>Community bindings</td><td>Official&nbsp;<code>ollama</code>&nbsp;npm package</td></tr><tr><td><strong>Notable integrations</strong></td><td>LangChain, LlamaIndex, LM Studio, Jan.ai</td><td>LangChain, LlamaIndex, Open WebUI, Dify</td></tr></tbody></table></figure>
+<p>Ollama's bet was that most developers just wanted&nbsp;<code>docker pull</code>&nbsp;for models, and it was right. The ecosystem grew around it quickly. llama.cpp is the engine underneath most of that — LM Studio, Jan.ai, and Ollama itself all depend on it, so performance improvements in llama.cpp benefit everything built on top.</p>
+<h2 id="9-the-verdict">9. The verdict</h2>
+<p>Ollama is where most people should start and probably stay. It has tool-calling, GPU scheduling that works without tuning, and an integration ecosystem that keeps growing. llama.cpp is what you reach for when you've hit the edge of what Ollama exposes — unusual hardware, specific quantizations, latency budgets you can't clear, or embedded deployment.</p>
+<blockquote class="wp-block-quote"><p>Start with Ollama. If you hit a wall, go deeper.</p>
+</blockquote>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Make it work, make it right, make it fast."-Kent Beck</div>

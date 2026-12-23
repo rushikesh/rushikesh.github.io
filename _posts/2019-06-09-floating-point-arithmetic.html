@@ -1,0 +1,23 @@
+---
+title: "Floating Point Arithmetic"
+date: 2019-06-09 19:53:02 -0800
+categories: ["tech"]
+tags: ["0.1+0.2", "Floating Point Arithmetic", "IEEE754", "stackoverflow"]
+wp_id: 3280
+render_with_liquid: false
+---
+<p>Open up your browser, and press F12, in most browsers it should give you a developer console(if not goto settings and then look for developer console). Type in the following:</p>
+<pre><code class="language-javascript">0.1+0.2==0.3
+false</code></pre>
+<p><img loading="lazy" src="/wp-content/uploads/2019/06/really.gif" alt="really" width="300" height="291" class="aligncenter size-medium wp-image-3284" /><br />
+The summation of 0.1 and 0.2 does not equal 0.3, that seems absurd to many who are noobs at programming. For someone who knows just enough about this concept will quickly say that the programming language is implementing a <a href="https://standards.ieee.org/standard/754-2008.html" rel="noopener" target="_blank">IEEE-754 Floating point Arithmetic</a>.<br />
+Many a teacher(books,person,online training.etc..) often say that discussing further into this topic is not in the scope of their current curriculum and often give a <a href="https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html" rel="noopener" target="_blank">online resource like this</a> to go and do a more thorough understanding by the student themselves. I can somewhat agree to that argument, but the onus is on the teacher to atleast ease out the initial understanding of the concept by giving a more relatable and simple explanation, which can serve as a stepping stone for a more formal mathematical proof.<br />
+<img loading="lazy" src="/wp-content/uploads/2019/06/tellme.gif" alt="tellme" width="201" height="200" class="aligncenter size-full wp-image-3286" /><br />
+Here is one such explanation taken from <a href="https://0.30000000000000004.com/" rel="noopener" target="_blank">this website</a>:<br />
+<em><br />
+When you have a base 10 system, it can only express fractions that use a prime factor of the base. The prime factors of 10 are 2 and 5. So 1/2, 1/4, 1/5, 1/8, and 1/10 can all be expressed cleanly because the denominators all use prime factors of 10. In contrast, 1/3, 1/6, and 1/7 are all repeating decimals because their denominators use a prime factor of 3 or 7. In binary (or base 2), the only prime factor is 2. So you can only express fractions cleanly which only contain 2 as a prime factor. In binary, 1/2, 1/4, 1/8 would all be expressed cleanly as decimals. While, 1/5 or 1/10 would be repeating decimals. So 0.1 and 0.2 (1/10 and 1/5) while clean decimals in a base 10 system, are repeating decimals in the base 2 system the computer is operating in. When you do math on these repeating decimals, you end up with leftovers which carry over when you convert the computer's base 2 (binary) number into a more human readable base 10 number.</em></p>
+<p><img loading="lazy" src="/wp-content/uploads/2019/06/nowyouknow.gif" alt="nowyouknow" width="300" height="167" class="aligncenter size-medium wp-image-3287" /></p>
+<p>There are quite a few answers covering <a href="https://stackoverflow.com/questions/588004/is-floating-point-math-broken/588014" rel="noopener" target="_blank">this topic on stackoverflow</a> which will serve you well, irrespective of your current understanding on this topic.</p>
+<p>Type in the following in the developer console to goto an appropriately named fun & informative website for Floating Point Arithmetic:</p>
+<pre><code class="language-javascript">window.location=`https://${0.1+0.2}.com`</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Any fool can know. The point is to understand.”<br /> -Albert Einstein</div>

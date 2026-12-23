@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rushikesh Samaiahgare – Resume</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --navy: #1a365d;
+      --blue: #2b6cb0;
+      --blue-lt: #ebf4ff;
+      --text: #2d3748;
+      --muted: #718096;
+      --border: #e2e8f0;
+      --bg: #f7fafc;
+      --white: #ffffff;
+      --accent: #3182ce;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* ── PAGE WRAPPER ── */
+    .page {
+      max-width: 960px;
+      margin: 32px auto;
+      background: var(--white);
+      border-radius: 8px;
+      box-shadow: 0 2px 16px rgba(0, 0, 0, .10);
+      overflow: hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 36px 40px 30px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -.5px;
+      margin-bottom: 4px;
+    }
+
+    header .tagline {
+      font-size: .95rem;
+      color: #90cdf4;
+      margin-bottom: 20px;
+      font-weight: 400;
+    }
+
+    .contact-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 28px;
+      font-size: .83rem;
+    }
+
+    .contact-grid a {
+      color: #bee3f8;
+    }
+
+    .contact-grid span {
+      color: #bee3f8;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .contact-item .icon {
+      opacity: .7;
+      font-size: .9rem;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .body {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 600px;
+    }
+
+    /* ── SIDEBAR ── */
+    aside {
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      padding: 28px 24px;
+    }
+
+    /* ── MAIN CONTENT ── */
+    main {
+      padding: 28px 36px;
+    }
+
+    /* ── SECTION HEADERS ── */
+    .section-title {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--navy);
+      border-bottom: 2px solid var(--blue);
+      padding-bottom: 5px;
+      margin-bottom: 14px;
+      margin-top: 26px;
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
+    }
+
+    /* ── SKILLS ── */
+    .skill-category {
+      margin-bottom: 14px;
+    }
+
+    .skill-label {
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 5px;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tag {
+      background: var(--blue-lt);
+      color: var(--blue);
+      font-size: .74rem;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    /* ── EDUCATION ── */
+    .edu-item {
+      margin-bottom: 12px;
+    }
+
+    .edu-title {
+      font-weight: 600;
+      font-size: .85rem;
+      color: var(--navy);
+    }
+
+    .edu-sub {
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .edu-date {
+      font-size: .78rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* ── SUMMARY ── */
+    .summary-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .summary-list li {
+      position: relative;
+      padding-left: 14px;
+      margin-bottom: 6px;
+      font-size: .87rem;
+      color: var(--text);
+    }
+
+    .summary-list li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: .75rem;
+      top: 2px;
+    }
+
+    /* ── EXPERIENCE ── */
+    .job {
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+    }
+
+    .job:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    .job-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 2px;
+    }
+
+    .employer {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .job-date {
+      font-size: .78rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .job-role {
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .project-block {
+      margin-bottom: 10px;
+    }
+
+    .project-name {
+      font-size: .83rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .project-desc {
+      font-size: .81rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .resp-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .resp-list li {
+      position: relative;
+      padding-left: 14px;
+      margin-bottom: 4px;
+      font-size: .82rem;
+    }
+
+    .resp-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    .env-block {
+      background: var(--bg);
+      border-left: 3px solid var(--blue);
+      padding: 6px 10px;
+      margin-top: 10px;
+      font-size: .77rem;
+      color: var(--muted);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .env-block strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .page {
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .body {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      header {
+        padding: 24px 20px 20px;
+      }
+
+      main {
+        padding: 20px;
+      }
+
+      aside {
+        padding: 20px;
+      }
+
+      header h1 {
+        font-size: 1.5rem;
+      }
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      body {
+        background: white;
+        font-size: 11px;
+      }
+
+      .page {
+        margin: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+
+      .job {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- HEADER -->
+    <header>
+      <h1>Rushikesh Samaiahgare</h1>
+      <p class="tagline">Senior Staff Software Architect &nbsp;·&nbsp; 18+ Years Experience</p>
+      <div class="contact-grid">
+        <div class="contact-item">
+          <span class="icon">✉</span>
+          <a href="mailto:srushikesh@gmail.com">srushikesh@gmail.com</a>
+        </div>
+        <div class="contact-item">
+          <span class="icon">🌐</span>
+          <a href="http://www.rushis.com" target="_blank">www.rushis.com</a>
+        </div>
+        <div class="contact-item">
+          <span class="icon">💼</span>
+          <a href="/legacy-portfolio/" target="_blank">rushikesh.github.io/legacy-portfolio</a>
+        </div>
+        <div class="contact-item">
+          <span class="icon">in</span>
+          <a href="https://www.linkedin.com/in/srushikesh/" target="_blank">linkedin.com/in/srushikesh</a>
+        </div>
+        <div class="contact-item">
+          <span class="icon">🍎</span>
+          <a href="https://apps.apple.com/us/developer/rushikesh-samaiahgare/id1799713662" target="_blank">Apps on the
+            App Store</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="body">
+
+      <!-- SIDEBAR -->
+      <aside>
+
+        <div class="section-title">Technical Skills</div>
+
+        <div class="skill-category">
+          <div class="skill-label">Languages</div>
+          <div class="skill-tags">
+            <span class="tag">Java</span><span class="tag">TypeScript</span><span class="tag">JavaScript</span>
+            <span class="tag">Python</span><span class="tag">Groovy</span><span class="tag">HTML5</span>
+            <span class="tag">CSS3</span><span class="tag">PHP</span><span class="tag">PL/SQL</span>
+            <span class="tag">Shell</span><span class="tag">XML</span>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <div class="skill-label">Cloud</div>
+          <div class="skill-tags">
+            <span class="tag">AWS EC2</span><span class="tag">S3</span><span class="tag">RDS</span>
+            <span class="tag">Glue</span><span class="tag">Athena</span><span class="tag">GCP</span>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <div class="skill-label">Frontend / JS</div>
+          <div class="skill-tags">
+            <span class="tag">ReactJS</span><span class="tag">ReactNative</span>
+            <span class="tag">Angular</span><span class="tag">AngularJS</span>
+            <span class="tag">NodeJS</span><span class="tag">ExpressJS</span>
+            <span class="tag">Vite</span><span class="tag">Webpack</span>
+            <span class="tag">ESLint</span><span class="tag">Prettier</span>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <div class="skill-label">Java / Backend</div>
+          <div class="skill-tags">
+            <span class="tag">Spring Boot</span><span class="tag">JEE</span>
+            <span class="tag">Hibernate</span><span class="tag">JPA</span>
+            <span class="tag">JAX-RS</span><span class="tag">JAX-WS</span>
+            <span class="tag">Kafka</span><span class="tag">Fastify</span>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <div class="skill-label">Databases</div>
+          <div class="skill-tags">
+            <span class="tag">PostgreSQL</span><span class="tag">MySQL</span>
+            <span class="tag">Oracle</span><span class="tag">SQL Server</span>
+            <span class="tag">MongoDB</span><span class="tag">Redis</span>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <div class="skill-label">Testing</div>
+          <div class="skill-tags">
+            <span class="tag">JUnit</span><span class="tag">Mockito</span>
+            <span class="tag">Vitest</span><span class="tag">Jest</span>
+            <span class="tag">Jasmine</span><span class="tag">Cypress</span>
+            <span class="tag">Selenium</span><span class="tag">JMeter</span>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <div class="skill-label">DevOps / Tooling</div>
+          <div class="skill-tags">
+            <span class="tag">Docker</span><span class="tag">Jenkins</span>
+            <span class="tag">Git</span><span class="tag">Maven</span>
+            <span class="tag">SonarQube</span><span class="tag">Veracode</span>
+            <span class="tag">DataDog</span>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <div class="skill-label">Mobile</div>
+          <div class="skill-tags">
+            <span class="tag">ReactNative</span><span class="tag">Kony Studio</span>
+            <span class="tag">Cordova</span><span class="tag">PhoneGap</span>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <div class="skill-label">Security</div>
+          <div class="skill-tags">
+            <span class="tag">OWASP Top 10</span><span class="tag">CWE</span>
+            <span class="tag">PII / PCI</span><span class="tag">IAM</span>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <div class="skill-label">Methodology</div>
+          <div class="skill-tags">
+            <span class="tag">Scrum</span><span class="tag">Kanban</span>
+            <span class="tag">Microservices</span><span class="tag">SOA</span>
+            <span class="tag">Event-Driven</span>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <div class="skill-label">AI Tools</div>
+          <div class="skill-tags">
+            <span class="tag">Claude</span><span class="tag">Cursor</span>
+          </div>
+        </div>
+
+        <!-- EDUCATION -->
+        <div class="section-title">Education</div>
+
+        <div class="edu-item">
+          <div class="edu-title">M.S. Computer Information Systems</div>
+          <div class="edu-sub">University of Houston Clear Lake</div>
+          <div class="edu-date">Aug 2005 – Dec 2007</div>
+        </div>
+
+        <div class="edu-item">
+          <div class="edu-title">B.Tech Computer Science</div>
+          <div class="edu-sub">MGIT, India</div>
+          <div class="edu-date">Nov 2000 – Apr 2004</div>
+        </div>
+
+        <div class="edu-item">
+          <div class="edu-title">Machine Learning – Stanford / Coursera</div>
+          <div class="edu-date">Oct 2015 – Jan 2016</div>
+        </div>
+
+        <div class="edu-item">
+          <div class="edu-title">Sun Certified Java Developer</div>
+          <div class="edu-sub">Java Web Component Developer</div>
+          <div class="edu-date">May 2007</div>
+        </div>
+
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main>
+
+        <!-- SUMMARY -->
+        <div class="section-title">Professional Summary</div>
+        <ul class="summary-list">
+          <li>Seasoned <strong>Enterprise Architect</strong> with 18+ years delivering high-performing solutions across
+            Aviation, Financial, Healthcare, and Insurance industries.</li>
+          <li>17+ years of full software development lifecycle experience — design, specification, development, testing,
+            and release management.</li>
+          <li>Deep expertise in cloud platforms (<strong>AWS, GCP, Azure</strong>) for building scalable and secure web
+            applications.</li>
+          <li>Strong background in <strong>Microservices, Event-Driven, and SOA</strong> architectural styles.</li>
+          <li>Proven record of delivering <strong>secure software</strong> using OWASP Top 10 and CWE guidelines; solid
+            understanding of PII and PCI compliance.</li>
+          <li>Hands-on experience with modern frontend stacks: <strong>ReactJS, Angular, NodeJS</strong>; mobile with
+            <strong>ReactNative</strong>; backend with <strong>Spring Boot</strong> and Python.
+          </li>
+          <li>Hands-on practitioner of <strong>AI-assisted software development</strong> — using Claude and Cursor daily
+            to accelerate architecture design, code generation, and code review across regulated healthcare software.
+          </li>
+          <li>Championing AI adoption at the engineering-team level: establishing <strong>prompt engineering
+              standards</strong>, evaluating LLM tooling, and embedding AI workflows into CI/CD pipelines to measurably
+            reduce development cycle times.</li>
+          <li>Applied <strong>NLP and Machine Learning</strong> in production — delivering an NLP-powered iPad chatbot
+            for FedEx pilots and integrating Babylon Health AI APIs into Prudential's Pulse wellness app, serving users
+            across 11 languages in Asia and Africa.</li>
+          <li>Completed <strong>Machine Learning certification (Stanford / Coursera)</strong>; grounded understanding of
+            model training, evaluation, and practical deployment trade-offs.</li>
+          <li>Experience evaluating and integrating <strong>third-party AI/ML APIs and LLM services</strong> into
+            enterprise platforms — balancing capability, data privacy, and compliance constraints (HIPAA, PII, SaMD
+            regulations).</li>
+          <li>15+ years maintaining production WordPress sites backed by MySQL, PHP, and Linux.</li>
+        </ul>
+
+        <!-- EXPERIENCE -->
+        <div class="section-title">Professional Experience</div>
+
+        <!-- BrightInsight -->
+        <div class="job">
+          <div class="job-header">
+            <span class="employer">BrightInsight</span>
+            <span class="job-date">Feb 2022 – Present</span>
+          </div>
+          <div class="job-role">Senior Staff Software Architect</div>
+
+          <div class="project-block">
+            <div class="project-name">Disease Management Solution</div>
+            <div class="project-desc">
+              SaaS platform enabling biopharma and medtech companies to configure and deploy Software as a Medical
+              Device (SaMD) digital solutions — including a Patient App, Analytics Dashboards, and Healthcare Provider
+              interfaces — built on Google Cloud (GCP).
+            </div>
+          </div>
+
+          <ul class="resp-list">
+            <li>Leading architectural decisions for the company's core platform with frontend/mobile specialization.
+            </li>
+            <li>Driving adoption of AI-driven modern development practices (Claude, Cursor) across engineering teams.
+            </li>
+            <li>Collaborating with CTO, VPs, Directors, and senior IC leaders to deliver high-quality regulated
+              software.</li>
+            <li>Building software platforms from the ground up — creating standards, guidelines, and development
+              methods.</li>
+            <li>Ensuring software designs are correct, efficient, safe, robust, and ready for regulatory review.</li>
+            <li>Leading complex software programs with multiple simultaneous projects; mentoring engineers.</li>
+            <li>Evaluating and adopting development tools, platform infrastructure, and cloud services.</li>
+          </ul>
+
+          <div class="env-block">
+            <strong>Stack:</strong> Java 17, TypeScript, JavaScript (ES6+), NodeJS, Fastify, Spring Boot, ReactJS,
+            ReactNative, Vite, Vitest, pdfJS, PostgreSQL, Maven, Jenkins CI, SonarQube, Mockito, JMeter, DataDog, GCP,
+            Claude, Cursor
+          </div>
+        </div>
+
+        <!-- AccoliteDigital USA -->
+        <div class="job">
+          <div class="job-header">
+            <span class="employer">AccoliteDigital – USA</span>
+            <span class="job-date">Nov 2018 – Feb 2022</span>
+          </div>
+          <div class="job-role">Senior Solutions Architect</div>
+
+          <div class="project-block">
+            <div class="project-name">iPad ChatBot for FedEx Pilots</div>
+            <div class="project-desc">NLP/ML-powered app eliminating the need for pilots to use multiple applications to
+              access flight schedules, book sleep pods, and more.</div>
+          </div>
+          <div class="project-block">
+            <div class="project-name">FedEx Integrated Event Capture (IEC)</div>
+            <div class="project-desc">Scalable system to capture, analyze, and provide analytics on flight operation
+              irregularities identified by Crew Scheduling.</div>
+          </div>
+          <div class="project-block">
+            <div class="project-name">InSite – Pilot Operational Report</div>
+            <div class="project-desc">Operational grievance reporting platform used by 6,000+ FedEx pilots; led from
+              inception through delivery and enhancements.</div>
+          </div>
+          <div class="project-block">
+            <div class="project-name">Fatigue Risk Management System (FRMS)</div>
+            <div class="project-desc">Suite of web and iPad products allowing airlines (FedEx, American, United, Delta,
+              Air Canada, Atlas Air) to analyze, track, and manage safe flying environments.</div>
+          </div>
+
+          <ul class="resp-list">
+            <li>End-to-end solution delivery for FRMS across major North American airlines.</li>
+            <li>Provided NLP solutions, POCs for prospective projects, and pre-sales support.</li>
+            <li>Built iPad app using ReactJS, ReactNative, and Redux from ideation to delivery.</li>
+            <li>Created automation framework using Selenium WebDriver.</li>
+            <li>Designed and maintained REST APIs for data analytics use cases across airlines.</li>
+          </ul>
+
+          <div class="env-block">
+            <strong>Stack:</strong> Java 17, Python, Spring Boot, Flask, ReactJS, ReactNative, Kafka, Jest, Jasmine,
+            MySQL, Oracle, SQL Server, Maven, Jenkins CI, SonarQube, DataDog, AWS (S3, Glue, Athena)
+          </div>
+        </div>
+
+        <!-- AccoliteDigital India -->
+        <div class="job">
+          <div class="job-header">
+            <span class="employer">AccoliteDigital – India</span>
+            <span class="job-date">Dec 2015 – Nov 2018</span>
+          </div>
+          <div class="job-role">Architect &amp; Technical Delivery Manager</div>
+
+          <div class="project-block">
+            <div class="project-name">JumpSeat (FedEx Corporation)</div>
+            <div class="project-desc">Critical FAA-compliance app managing auxiliary seat assignments for jump seat
+              riders; saves significant time and cost for FedEx operations.</div>
+          </div>
+          <div class="project-block">
+            <div class="project-name">Pulse App (Prudential)</div>
+            <div class="project-desc">AI-powered health and wellness app (Babylon Health APIs) available in 11 languages
+              across Asia and Africa, combining symptom checking with financial planning advice.</div>
+          </div>
+
+          <ul class="resp-list">
+            <li>Played a pivotal role in bringing Prudential's Pulse mobile application to market.</li>
+            <li>Owned end-to-end delivery — ideation, architecture, estimation, and production release.</li>
+            <li>Led multiple teams of 10 engineers across Java, ML, NLP, Spring, JavaScript, Angular, React.</li>
+            <li>Delivered technical talks and training on in-demand languages, frameworks, and libraries.</li>
+            <li>Provided expert guidance on secure coding, deployment strategy, and software architecture.</li>
+          </ul>
+
+          <div class="env-block">
+            <strong>Stack:</strong> Java 8, AngularJS, ReactJS, ReactNative, Jasmine, jQuery, MySQL, Maven, Jenkins CI,
+            SonarQube, Mockito, JMeter
+          </div>
+        </div>
+
+        <!-- ProKarma -->
+        <div class="job">
+          <div class="job-header">
+            <span class="employer">ProKarma – India</span>
+            <span class="job-date">July 2014 – Dec 2015</span>
+          </div>
+          <div class="job-role">Solutions Architect</div>
+
+          <div class="project-block">
+            <div class="project-name">T-Mobile POS / API Gateway</div>
+            <div class="project-desc">Introduced an enterprise API Gateway governing access to SOA systems — federating
+              heterogeneous services and enforcing security, throttling, transformation, and monitoring policies.</div>
+          </div>
+          <div class="project-block">
+            <div class="project-name">T-Mobile SSO (Single Sign-On)</div>
+            <div class="project-desc">MEAN-stack SPA providing OAuth-based sign-in and user management.</div>
+          </div>
+          <div class="project-block">
+            <div class="project-name">Union Pacific Rail Road (UPRR)</div>
+            <div class="project-desc">Responsive web application modernization for the largest US railroad network
+              (31,800 route-miles, 23 states).</div>
+          </div>
+
+          <ul class="resp-list">
+            <li>Created reusable Angular components (Ricola3) for UPRR; led the Web Technologies Centre of Excellence
+              (COE).</li>
+            <li>Steered multiple enterprise teams across Java, Spring, NodeJS, AngularJS, and modern web stacks.</li>
+            <li>Led requirements gathering, UML modeling, effort estimation, and release planning.</li>
+            <li>Provided training and guidance on web technologies organization-wide at ProKarma.</li>
+          </ul>
+
+          <div class="env-block">
+            <strong>Stack:</strong> Java 8, NodeJS, MongoDB, AngularJS, Express, Jasmine, MySQL, Maven, Jenkins CI,
+            SonarQube, Mockito
+          </div>
+        </div>
+
+        <!-- Kony Solutions -->
+        <div class="job">
+          <div class="job-header">
+            <span class="employer">Kony Solutions – India</span>
+            <span class="job-date">May 2013 – July 2014</span>
+          </div>
+          <div class="job-role">Technical Lead &amp; Member, Technical Architecture Group</div>
+
+          <div class="project-block">
+            <div class="project-name">Solutions Workbench, Table as a Service, JSHint &amp; Jasmine Tooling</div>
+            <div class="project-desc">Configuration management tool for Kony Apps (JPA/Hibernate/Spring/jQuery); mobile
+              database sync service; static code analysis and TDD enablement for headless CI execution of Kony apps.
+            </div>
+          </div>
+
+          <ul class="resp-list">
+            <li>Built Java/JEE/Spring/REST software components for internal Kony product teams.</li>
+            <li>Created mobile software components using Kony Studio.</li>
+            <li>Involved in the technical interview process; conducted performance testing with JMeter and SoapUI.</li>
+            <li>Deployed on Amazon EC2 Medium and Microsoft Azure Medium instances.</li>
+          </ul>
+
+          <div class="env-block">
+            <strong>Stack:</strong> Java 6, Spring 3.2, JPA, Hibernate, jQuery, MySQL, Maven, Jenkins CI, SonarQube,
+            Tomcat
+          </div>
+        </div>
+
+        <!-- Vensoft -->
+        <div class="job">
+          <div class="job-header">
+            <span class="employer">Vensoft LLC – DE, USA</span>
+            <span class="job-date">Jun 2011 – Apr 2013</span>
+          </div>
+          <div class="job-role">Senior Java Developer</div>
+
+          <div class="project-block">
+            <div class="project-name">Emergency Department Tracking Board (Siemens, PA)</div>
+            <div class="project-desc">Real-time ED census board enabling triage nurses to manage patient flow and bed
+              status using Siemens Soarian platform.</div>
+          </div>
+          <div class="project-block">
+            <div class="project-name">New@Once (De Lage Landen, PA) &nbsp;·&nbsp; Automated Claims Adjustment (HealthNow
+              NY) &nbsp;·&nbsp; Inventory Management (AIG, NC) &nbsp;·&nbsp; Quoting &amp; Renewals (BCBS Texas)</div>
+            <div class="project-desc">Enterprise J2EE applications across finance, insurance, and healthcare verticals.
+            </div>
+          </div>
+
+          <ul class="resp-list">
+            <li>Developed presentation layer using JSP, custom JavaScript, HTML, and CSS with MVC design patterns.</li>
+            <li>Built Value Objects and Data Access Objects against SQL Server and Oracle databases.</li>
+            <li>Deployed on IBM WebSphere Application Server 6.0; followed Scrum methodology throughout.</li>
+          </ul>
+
+          <div class="env-block">
+            <strong>Stack:</strong> Java 5–7, Spring 3.0, ExtJS, DWR, Hibernate, DB2, Oracle 10g, IBM WebSphere, Tomcat,
+            ClearCase, Ant
+          </div>
+        </div>
+
+        <!-- GHG Corporation -->
+        <div class="job">
+          <div class="job-header">
+            <span class="employer">GHG Corporation – Houston, TX, USA</span>
+            <span class="job-date">Jan 2007 – Jul 2007</span>
+          </div>
+          <div class="job-role">Java Developer</div>
+          <div class="project-block">
+            <div class="project-name">eHRMS (Electronic Human Resource Management Software)</div>
+            <div class="project-desc">Web-based HR system enabling employees to self-manage benefits selection (medical,
+              dental, and others) via browser, replacing a manual paper-form process.</div>
+          </div>
+          <div class="env-block">
+            <strong>Stack:</strong> Java 1.4, Swing, J2EE (JSP, Servlets, JDBC), Struts, SQL Server 2000, IBM WebSphere
+          </div>
+        </div>
+
+        <!-- Brigade Corporation -->
+        <div class="job">
+          <div class="job-header">
+            <span class="employer">Brigade Corporation – Hyderabad, India</span>
+            <span class="job-date">Aug 2004 – Jul 2005</span>
+          </div>
+          <div class="job-role">Developer</div>
+          <div class="project-block">
+            <div class="project-name">BPO Support Knowledge Tool</div>
+            <div class="project-desc">Heuristic knowledge database helping customer support representatives resolve
+              issues faster by auto-tracking email correspondence.</div>
+          </div>
+          <div class="env-block">
+            <strong>Stack:</strong> J2SE 1.4, J2EE 1.3 (JSP, JDBC, Servlets), Struts 1.2, JavaMail, SQL Server, JRUN 4
+          </div>
+        </div>
+
+        <!-- Avantel Softech -->
+        <div class="job">
+          <div class="job-header">
+            <span class="employer">Avantel Softech Ltd – Hyderabad, India</span>
+            <span class="job-date">Jan 2004 – May 2004</span>
+          </div>
+          <div class="job-role">Jr. Developer</div>
+          <div class="project-block">
+            <div class="project-name">PMS (Project Management System) – Capstone Project</div>
+            <div class="project-desc">Web-based project tracking system allowing global monitoring of work assignments
+              and completion status across Avantel and its subsidiaries.</div>
+          </div>
+          <div class="env-block">
+            <strong>Stack:</strong> Java 1.4, J2EE (JSP, Servlets, JDBC), Struts, JavaScript, Oracle 9i, BEA Weblogic
+          </div>
+        </div>
+
+      </main>
+    </div><!-- .body -->
+  </div><!-- .page -->
+</body>
+
+</html>

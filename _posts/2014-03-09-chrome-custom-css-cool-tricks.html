@@ -1,0 +1,31 @@
+---
+title: "Chrome Custom css Cool Tricks"
+date: 2014-03-09 18:35:06 -0800
+categories: ["tech"]
+tags: ["2d", "3d", "cascading style sheets", "Chrome", "chromium", "css", "custom.css", "transforms", "tricks"]
+wp_id: 1786
+render_with_liquid: false
+---
+<p>--------------------------------------<br />
+<strong>Since this post, Chrome has changed it's settings, head over to the following url to get a detailed run down on steps you need to create your custom css:<br />
+<a href="http://stackoverflow.com/questions/21207474/custom-css-stop-to-work-in-32-0-1700-76-m-google-chrome-update" target="_blank">http://stackoverflow.com/questions/21207474/custom-css-stop-to-work-in-32-0-1700-76-m-google-chrome-update</a></strong><br />
+--------------------------------------<br />
+<a href="https://www.google.com/intl/en/chrome/browser/" target="_blank">Chrome browser</a> is one of the best browsers around and definitely one of the coolest to play with. The tricks in this blog post apply to both Chrome and its open-source big brother <a href="http://www.chromium.org/Home" target="_blank">Chromium</a>.<br />
+In the address bar, type <strong>about://version</strong> or <strong>chrome://version</strong><br />
+This will display a webpage not surprisingly about which version of chrome you use and all such information.<br />
+Copy the <strong>profile path</strong> and open it up in your file browser, navigate to <strong>User StyleSheets</strong> folder, open up the <strong>Custom.css</strong> in your favorite text editor and type in any valid css code and save it. The results are instantly shown on your browser for all the webpages opened in all the tabs. <strong>The specificity of the css applied in this file supercedes everything, so be careful.</strong> You can apply any of the new CSS3 2D,3D transforms.</p>
+<p>Tricks:<br />
+This code will rotate your webpage by 5 degrees</p>
+<pre><code class="language-css">body{
+	-webkit-transform:rotate(5deg);
+}</code></pre>
+<p><img loading="lazy" src="/wp-content/uploads/2014/03/Screenshot-from-2014-03-10-075644-300x180.png" alt="" title="Screenshot from 2014-03-10 07:56:44" width="300" height="180" class="aligncenter size-medium wp-image-1791" /><br />
+Here is a more subtle trick that makes all the images on the webpage a mirror image of the original:</p>
+<pre><code class="language-css">img{
+	-webkit-transform:scale(-1,1);
+}</code></pre>
+<p><img loading="lazy" src="/wp-content/uploads/2014/03/googleflipped-300x101.png" alt="" title="googleflipped" width="300" height="101" class="aligncenter size-medium wp-image-1790" /></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; height: 100%; width: 100%; font-style: italic; display: block;">
+“I spend a fair amount of time on my computer, but I don't hack into anything. I have to open the manual and follow instructions.”<br />
+-Jason Ritter
+</div>

@@ -1,0 +1,76 @@
+---
+title: "The Simple Guide to Running Qwen 3.5 9B Locally with Ollama"
+date: 2026-03-04 10:42:31 -0800
+categories: ["tech"]
+tags: ["artificial intelligence", "Local LLM", "machine learning", "ollama", "open source", "privacy", "Qwen 3.5", "Self-Hosted`", "tutorial"]
+wp_id: 3632
+render_with_liquid: false
+---
+<p>Privacy is becoming a luxury in the AI world. If you're tired of sending your data to the cloud every time you ask a question, running a model locally is the answer. Today, we're looking at&nbsp;<strong>Qwen 3.5 9B</strong>—a powerhouse model from Alibaba—and how to get it running on your own machine using&nbsp;<strong>Ollama</strong>.</p>
+<p>Whether you're a developer looking for an API or someone who just wants a private chatbot, this guide should help.</p>
+<h2 id="why-qwen-35-9b">Why Qwen 3.5 9B?</h2>
+<p>Qwen 3.5 9B is a "sweet spot" model. At 9 billion parameters, it's small enough to run on most modern consumer hardware but smart enough to handle complex coding, reasoning, and creative writing tasks.</p>
+<p><strong>Key Highlights:</strong></p>
+<ul><li><strong>Performance:</strong>&nbsp;Punches way above its weight class, often rivaling much larger models.</li>
+
+<li><strong>Multilingual:</strong>&nbsp;Excellent support for various languages beyond just English.</li>
+
+<li><strong>Efficiency:</strong>&nbsp;Runs smoothly on laptops with 16GB of RAM or a decent GPU.</li>
+</ul>
+<h2 id="step-1-install-ollama">Step 1: Install Ollama</h2>
+<p>Ollama is the easiest way to run local AI. It handles all the messy technical bits (like GPU drivers and model weights) so you don't have to.</p>
+<h3 id="for-non-tech-users">For Non-Tech Users:</h3>
+<ol><li>Go to&nbsp;<a href="https://ollama.com/" target="_blank" rel="noopener nofollow" title="">ollama.com</a>.</li>
+
+<li>Download the installer for your OS (Windows, Mac, or Linux).</li>
+
+<li>Run the installer and follow the prompts.</li>
+</ol>
+<h3 id="for-tech-users">For Tech Users:</h3>
+<p>If you're on a Mac or Linux, you can use the terminal:</p>
+<p><strong>Mac (Homebrew):</strong></p>
+<pre class="wp-block-code"><code>brew install ollama
+</code></pre>
+<p><strong>Linux:</strong></p>
+<pre class="wp-block-code"><code>curl -fsSL https://ollama.com/install.sh | sh
+</code></pre>
+<h2 id="step-2-run-qwen-35-9b">Step 2: Run Qwen 3.5 9B</h2>
+<p>Once Ollama is installed, getting the model is a single command. Open your terminal (or Command Prompt on Windows) and type:</p>
+<pre class="wp-block-code"><code>ollama run qwen3.5:9b
+</code></pre>
+<p><strong>What happens next?</strong></p>
+<ul><li>Ollama will download the model (about 6.6GB).</li>
+
+<li>Once finished, you'll see a prompt:&nbsp;<code>&gt;&gt;&gt;</code>.</li>
+
+<li><strong>Start chatting!</strong>&nbsp;You can ask it to write code, summarize text, or just say hello.</li>
+</ul>
+<figure class="wp-block-image size-large"><a href="/wp-content/uploads/2026/03/image.png"><img loading="lazy" src="/wp-content/uploads/2026/03/image-1024x377.png" alt="" class="wp-image-3633"/></a></figure>
+<h2 id="step-3-using-your-new-local-ai">Step 3: Using Your New Local AI</h2>
+<h3 id="for-the-casual-user">For the Casual User</h3>
+<p>You can just keep the terminal open and chat whenever you want. To exit, type&nbsp;<code>/exit</code>. To start again later, just run the same&nbsp;<code>ollama run qwen3.5:9b</code>&nbsp;command—it won't need to download again.</p>
+<h3 id="for-the-developer-the-tech-stuff">For the Developer (The "Tech" Stuff)</h3>
+<p>Ollama automatically runs a local API server at&nbsp;<code>http://localhost:11434</code>. You can integrate Qwen into your own apps using simple&nbsp;<code>curl</code>&nbsp;commands or the Ollama Python/JS libraries.</p>
+<p><strong>Example API Call:</strong></p>
+<pre class="wp-block-code"><code>curl http://localhost:11434/api/chat -d '{
+  "model": "qwen3.5:9b",
+  "messages": &#91;
+    { "role": "user", "content": "Explain quantum physics like I am five." }
+  ],
+  "stream": false
+}'
+</code></pre>
+<h2 id="system-requirements">System Requirements</h2>
+<p>To have a smooth experience with the 9B model, here is what you'll need:</p>
+<ul><li><strong>RAM:</strong>&nbsp;16GB is recommended. 8GB might work but will be slow.</li>
+
+<li><strong>GPU:</strong>&nbsp;If you have an NVIDIA card (8GB+ VRAM) or an Apple Silicon Mac (M1/M2/M3), it will be lightning fast.</li>
+
+<li><strong>Disk Space:</strong>&nbsp;About 10-15GB of free space for the model and overhead.</li>
+</ul>
+<h2 id="final-thoughts">Final Thoughts</h2>
+<p>Running Qwen 3.5 9B locally isn't just for "techies" anymore. With Ollama, it's as simple as downloading an app and running a command. You get 100% privacy, no subscription fees, and a world-class AI right on your desk.</p>
+<p>Give it a spin and see how it compares to the big cloud models!</p>
+<h2 id="further-reading">Further Reading</h2>
+<p>If you're interested in running other models like DeepSeek, check out this detailed guide:&nbsp;<a href="/running-deepseek-locally-on-your-desktop-laptop-with-ollama/" target="_blank" rel="noopener" title="">Running DeepSeek Locally on your desktop/laptop with Ollama</a></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Say Aye to AI ;)"-Rushi</div>

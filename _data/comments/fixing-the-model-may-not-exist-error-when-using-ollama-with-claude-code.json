@@ -1,0 +1,11 @@
+[
+ {
+  "id": 4999,
+  "parent": 0,
+  "type": "comment",
+  "author": "EmBee",
+  "url": "",
+  "date": "2026-04-29 05:59:47 -0800",
+  "html": "<p>Thank you so much for publishing this article. This helped me resolve my issue that I've been facing for a few days now. I tried using liteLLM and that didn't work. I had a previous Makefile from a different article that didn't work, or at least never mentioned the 'ollama create ...' command.<br />\nI ran all your steps and now I can finally use Claude code with qwen3-coder when I reach my Claude limits.</p>"
+ }
+]

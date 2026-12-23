@@ -1,0 +1,54 @@
+body {
+    background: rgb(0,0,0);
+	margin:50px 0px; padding:0px;
+	text-align:center;
+	background: rgb(197,204,211) url(img/pinstripes.png);
+}
+#blanks input{
+border: none;
+border-bottom-style: solid;
+border-color: blue;
+text-align:center;
+background: rgb(197,204,211) url(img/pinstripes.png);
+font-size: 15px;
+color: red;
+font-weight:bold
+}
+#top{
+position: relative;
+height: 130px;
+top: 20px;
+align: center;
+}
+#alph{
+position: relative;
+height: 200px;
+align: center;
+}
+#alph input{
+width: 50px;
+padding: 5px;
+color: blue;
+}
+.whiteButton,
+.grayButton {
+    display: inline;
+    border-width: 0 6px;
+    padding: 5px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: inherit;
+    color: inherit;
+	background: none;
+}
+
+.whiteButton {
+    -webkit-border-image: url(img/whiteButton.png) 0 6 0 6;
+    <!--text-shadow: rgba(255, 255, 255, 0.7) 0 1px 0;-->
+}
+
+.grayButton {
+    -webkit-border-image: url(img/grayButton.png) 0 6 0 6;
+    color: #FFFFFF;
+}

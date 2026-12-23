@@ -1,0 +1,32 @@
+---
+title: "After You Install SublimeText"
+date: 2013-02-15 19:52:24 -0800
+categories: ["tech"]
+tags: ["bold_folder_labels", "editor", "highlight_line", "highlight_modified_tabs", "package", "package control", "setting-user", "settings", "settings-default", "sublimetext", "sublimetext2", "text editor", "wbond", "word_wrap"]
+wp_id: 1382
+render_with_liquid: false
+---
+<p><a href="http://www.sublimetext.com/" target="_blank"><strong>SublimeText</strong></a> is one of the nifty text editors out there thats available for OS X, Windows and Linux. Although a great text editor as it is, the usefulness can be greatly enhanced by adding plugins and tweaking certain settings. Here is what I recommend for the things to do soon after installing SublimeText.</p>
+<p>Install <a href="http://wbond.net/sublime_packages/package_control" target="_blank"><strong>Sublime Package Control</strong></a>. It is a full-featured package manager that helps discovering, installing, updating and removing packages for Sublime Text 2. It features an automatic upgrader and supports GitHub, BitBucket and a full channel/repository system.</p>
+<p>The following changes to Settings-User purely boils down to your liking. I found the following settings to be a must.<br />
+In the menu goto <strong>Preferences -> Settings-User</strong><br />
+Here add the following :</p>
+<pre><code class="language-ruby">    // Makes tabs with modified files more visible, default is false
+    "highlight_modified_tabs": true,
+
+    // If enabled, will highlight any line with a caret, default is false
+    "highlight_line": true,
+
+    // Show folders in the side bar in bold, default is false
+    "bold_folder_labels": true,   
+
+    // Disables horizontal scrolling if enabled.
+    // May be set to true, false, or "auto", where it will be disabled for
+    // source code, and otherwise enabled. Default is auto
+    "word_wrap": "true",</code></pre>
+<p>There are tens of other preferences that you can customize. Just look in to <strong>Preferences -> Settings-Default</strong> and make the necessary change in <strong>Preferences -> Settings-User</strong><br />
+SublimeText has got a lot of faithful and engaging userbase. No matter what your gripe about this text editor, chances are they are already resolved or have a workaround. Just google it.</p>
+<div style="border: 2px solid grey; height: 100%; width: 100%; font-style: italic; display: block;" id="quoteOfthePost">
+"If you are a programmer, you ought to be using a Text Editor."<br />
+-Rushi
+</div>

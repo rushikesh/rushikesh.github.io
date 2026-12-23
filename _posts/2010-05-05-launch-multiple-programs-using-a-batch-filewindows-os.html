@@ -1,0 +1,36 @@
+---
+title: "Launch Multiple Programs Using a Batch File(Windows OS)"
+date: 2010-05-05 00:09:38 -0800
+categories: ["tech"]
+tags: ["autostart", "bat", "batch", "cmd", "launch", "startup", "Windows"]
+wp_id: 2990
+render_with_liquid: false
+---
+<p>Every computer user has a set of programs that they invariably use pretty much everyday. For a software developer such programs are many and often need to be present at their beck and call. Adding to this use case, usually the programs are heavy, often needing few minutes to get going once they are invoked. Typically I never would want to restart my system, however ever so often you need to reboot,shutdown your Windows OS. It could be because </p>
+<ul>
+<li>you just installed a software which requires a reboot</li>
+<li>the system had to run some updates and need to reboot</li>
+<li>You simply shutdown the system for reasons best known to you</li>
+</ul>
+<p>Here is a simple solution to get all your programs up and running whenever you come back after such shutdowns/reboots.</p>
+<p>Open your favorite text editor or notepad, create a new document and save it as <strong>MyFavPrograms.bat</strong>.<br />
+The idea is to change directory into the location where your executable file is and then start the program.<br />
+Example:</p>
+<pre><code class="language-batchfile">@echo off
+
+cd "C:\eclipse"
+start eclipse.exe
+
+cd "C:\Program Files (x86)\VideoLAN\VLC\"
+start vlc.exe
+
+cd "C:\Program Files\Internet Explorer\"
+start iexplore.exe</code></pre>
+<p>Now double click on this batch file to open up all your favorite programs.</p>
+<p>If you want them to be started every time your systems starts up, do the following:</p>
+<ul>
+<li>click start menu -> All Programs</li>
+<li>Look for Startup folder.</li>
+<li>Right Click and open the folder.</li>
+<li>Copy the batch file (or shortcut) into this folder</li>
+</ul>

@@ -1,0 +1,11 @@
+[
+ {
+  "id": 1718,
+  "parent": 0,
+  "type": "pingback",
+  "author": "semver and npm | Rushi's",
+  "url": "/semver-and-npm/",
+  "date": "2015-10-12 00:37:26 -0800",
+  "html": "<p>[...] npmjs has a cool semver calculator for all the node modules, this should help you in not only looking up all the version numbers of a given module, but also having visual clues for various semver notations. Here is my post on Semantic Versioning Simplified [...]</p>"
+ }
+]

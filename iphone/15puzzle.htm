@@ -1,0 +1,353 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML>
+<HEAD>
+<TITLE>15 Puzzle</TITLE>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+
+	<meta name="viewport" content="width=device-width; initial-scale=1.0; maximum-scale=1; user-scalable=0;" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+	<link rel="apple-touch-startup-image" href="img/phone_startup.png">
+	<link rel="apple-touch-icon-precomposed" href="img/15puzzIcon.png" />
+	
+<style>
+body{
+margin: 0px;
+background: #333366
+}
+
+table{
+	text-align:center;
+	cell-padding: 5px;
+}
+
+table{
+	border-spacing: 10px;
+}
+
+td
+{
+	-webkit-border-radius: 10px;
+	background-color:#99ccff;
+	height: 25%;
+	width: 25%;
+	font-size:40px;
+}
+
+#count{
+	display: inline;
+	font-size: 20px;
+	float: right;
+}
+
+.ng{
+	position: relative;
+	left: 80px;
+	color: #2554C7;
+	background-color:#fff;
+	font-size: 15px;
+	border: 1px solid #43C6DB;
+	-webkit-border-radius: 5px;
+	padding: 2px;
+}
+
+.infoBtn{
+	position: relative;
+	left: 2px;
+	color: #2554C7;
+	background-color:#fff;
+	font-size: 15px;
+	border: 1px solid #43C6DB;
+	-webkit-border-radius: 5px;
+	padding: 2px;
+}
+
+#mainBar{
+opacity: .5;
+background-color: #3399ff;
+    border-bottom: 1px solid #666;
+    color: #222;
+    display: block;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 10px 0;
+	width: 100%;
+}
+
+#info{
+display: none;
+}
+
+#win{
+position: relative;
+background-color: #3399ff;
+display: block;
+text-align: center;
+}
+
+#infoTxt{
+position: relative;
+text-align: center;
+color: #3399ff;
+}
+
+#install, #desktop{
+position: relative;
+text-align: center;
+color: #3399ff;
+}
+
+</style>
+<script type="text/javascript">
+
+var val = new Array();
+var nbrMoves = 0;
+var gmOver = false;
+var isNewGame = false;
+
+function osCheck(){
+		if (navigator.appVersion.indexOf('iPhone OS ') < 0 && navigator.appVersion.indexOf('iPad') < 0)
+		{
+			document.getElementById('desktop').style.display = 'block';
+			document.getElementById('total').style.display = 'none';
+			document.getElementById('install').style.display = 'none';
+		}
+		else if (!window.navigator.standalone && navigator.appVersion.indexOf('iPad') < 0)
+			{
+				document.getElementById('install').style.display = 'block';
+				document.getElementById('desktop').style.display = 'none';
+				document.getElementById('total').style.display = 'none';
+				
+			}
+			else {
+				document.getElementById('install').style.display = 'none';
+				document.getElementById('desktop').style.display = 'none';
+				document.getElementById('total').style.display = 'block';
+		}
+}
+
+function scramble(){
+	val = new Array();
+	isNewGame = true;
+	nbrMoves = 0;
+	gmOver = false;
+	document.getElementById('win').style.display = 'none';
+	updateCount();
+	for(var i=1;i<17;i++){
+		var d = document.getElementById(''+i);
+		var rand = getRand();
+		val.push(rand);
+		//if num is 16 make it blank
+		if(rand == 16){
+			rand = ''
+		}
+		d.innerHTML = rand;
+	}
+}
+
+function getRand(){
+	var rand = (Math.floor(Math.random()*17));
+	var chk = checkForUnique(rand);
+	if(chk || rand==0){
+		return getRand();
+	}else{
+		return rand;
+	}
+}
+
+function checkForUnique(num){
+	var len = val.length;
+	var rtnVal = false;
+	for(i=0;i<len;i++){
+		if(num == val[i]){
+			rtnVal = true;
+		}
+	}
+		return rtnVal;
+}
+
+function move(me){
+	if(!isNewGame){
+		document.getElementById('win').innerHTML = 'Please press NewGame button to start playing';
+		document.getElementById('win').style.display = 'block';
+		return;
+	}
+	if(gmOver){
+		return;
+	}
+	var curr = new Number(me.id);
+	var top = curr-4;
+	var bottom = curr+4;
+	var left = curr-1;
+	var right = curr+1;
+	//alert('top='+top+',bottom='+bottom+',left='+left+',right='+right);
+	if(document.getElementById(''+top) && document.getElementById(''+top).innerHTML == ''){
+			document.getElementById(''+top).innerHTML = document.getElementById(''+curr).innerHTML;
+			document.getElementById(''+curr).innerHTML = '';
+			nbrMoves++;
+	}else if(document.getElementById(''+bottom) && document.getElementById(''+bottom).innerHTML == ''){
+			document.getElementById(''+bottom).innerHTML = document.getElementById(''+curr).innerHTML;
+			document.getElementById(''+curr).innerHTML = '';
+			nbrMoves++;
+	}else if(document.getElementById(''+left) && document.getElementById(''+left).innerHTML == ''){
+			document.getElementById(''+left).innerHTML = document.getElementById(''+curr).innerHTML;
+			document.getElementById(''+curr).innerHTML = '';
+			nbrMoves++;
+	}else if(document.getElementById(''+right) && document.getElementById(''+right).innerHTML == ''){
+			document.getElementById(''+right).innerHTML = document.getElementById(''+curr).innerHTML;
+			document.getElementById(''+curr).innerHTML = '';
+			nbrMoves++;
+	}
+	updateCount();
+	chkGameOver();
+}
+
+function updateCount(){
+document.getElementById('count').innerHTML = 'Moves:'+nbrMoves;
+}
+
+function chkGameOver(){
+	var chk = true;
+	for(i=1;i<16;i++){
+		if(document.getElementById(''+i).innerHTML != i){
+			chk = false;
+		}
+	}
+	if(chk && nbrMoves!=0){
+		document.getElementById('win').innerHTML = 'Congratulations!!<br>You took '+nbrMoves+' moves to solve the puzzle';
+		document.getElementById('win').style.display = 'block';
+		gmOver = true;
+		isNewGame = false;
+	}
+}
+
+function infoGame(){
+var info = document.getElementsByClassName('infoBtn')[0];
+if(info.innerHTML == 'Back to Game'){
+	document.getElementById('game').style.display = 'block';
+	document.getElementsByClassName('ng')[0].style.display = 'inline';
+	document.getElementById('info').style.display = 'none';
+	document.getElementById('count').style.display = 'inline';
+	info.innerHTML = 'About';
+	return;
+}
+
+if(info.innerHTML == 'About'){
+	document.getElementById('game').style.display = 'none';
+	document.getElementsByClassName('ng')[0].style.display = 'none';
+	document.getElementById('info').style.display = 'block';
+	document.getElementById('count').style.display = 'none';
+	info.innerHTML = 'Back to Game';
+	return;
+}
+
+}
+
+</script>
+</HEAD>
+
+<BODY>
+<div id="total">
+<div id="mainBar">
+	<span class="infoBtn" onClick="infoGame();">About</span>
+	<span class="ng" onClick="scramble();">NewGame</span>
+	<div id="count"></div>
+</div>
+
+<div id="game">
+	<div id="win"></div>
+
+	<table width="80%" height="80%" align="center">
+		<tr>
+			<td id="1" onClick="move(this)">1</td>
+			<td id="2" onClick="move(this)">2</td>
+			<td id="3" onClick="move(this)">3</td>
+			<td id="4" onClick="move(this)">4</td>
+		</tr>
+		<tr>
+			<td id="5" onClick="move(this)">5</td>
+			<td id="6" onClick="move(this)">6</td>
+			<td id="7" onClick="move(this)">7</td>
+			<td id="8" onClick="move(this)">8</td>
+		</tr>
+		<tr>
+			<td id="9" onClick="move(this)">9</td>
+			<td id="10" onClick="move(this)">10</td>
+			<td id="11" onClick="move(this)">11</td>
+			<td id="12" onClick="move(this)">12</td>
+		</tr>
+		<tr>
+			<td id="13" onClick="move(this)">13</td>
+			<td id="14" onClick="move(this)">14</td>
+			<td id="15" onClick="move(this)">15</td>
+			<td id="16" onClick="move(this)"></td>
+		</tr>
+	</table>
+</div>
+
+<div id="info">
+	<div id="infoTxt">
+		Author: Rushi<br>
+		Version: 1.0<br>
+		Website: www.rushis.com<br>
+
+		15 Puzzle is a sliding puzzle game that consists of a frame of numbered square tiles in random order with one tile missing.The object of
+		the puzzle is to place the tiles in order (see diagram) by making sliding moves that use the empty space.
+	</div>
+		<table width="20%" height="20%" align="center">
+			<tr>
+				<td>1</td>
+				<td>2</td>
+				<td>3</td>
+				<td>4</td>
+			</tr>
+			<tr>
+				<td>5</td>
+				<td>6</td>
+				<td>7</td>
+				<td>8</td>
+			</tr>
+			<tr>
+				<td>9</td>
+				<td>10</td>
+				<td>11</td>
+				<td>12</td>
+			</tr>
+			<tr>
+				<td>13</td>
+				<td>14</td>
+				<td>15</td>
+				<td></td>
+			</tr>
+		</table>
+
+</div>
+</div>
+		<div id="install">
+			<p>
+				To install 15 Puzzle Game, tap the <span style="color: white; font-size: 20px; line-height: 20px">+</span> button and choose <span style="color: white">Add to Home Screen</span>.
+			</p>
+			<p>
+				It auto updates itself, so no need for you to check for recent versions ;-)
+			</p>
+			
+		</div>
+		
+		<div id="desktop">
+			<p>
+				15 Puzzle game is an iPhone web app. Please visit this page on an iPhone, iPod touch, or iPad to install 15Puzzle.
+			</p>
+		</div>
+<script  type="text/javascript">osCheck();</script>
+<script type="text/javascript"> 
+var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
+document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));
+</script> 
+<script type="text/javascript"> 
+try {
+var pageTracker = _gat._getTracker("UA-11824443-1");
+pageTracker._trackPageview();
+} catch(err) {}
+</script> 		
+</BODY>
+</HTML>

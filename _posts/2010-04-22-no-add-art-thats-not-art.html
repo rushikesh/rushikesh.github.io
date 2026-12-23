@@ -1,0 +1,28 @@
+---
+title: "No ADD-Art, that's not Art"
+date: 2010-04-22 18:31:47 -0800
+categories: ["tech"]
+tags: ["Add-Art", "art", "firefox", "greasemonkey", "javascript", "plugin"]
+wp_id: 684
+render_with_liquid: false
+---
+<p><a href="http://add-art.org/" target="_blank">Add-Art</a> is a <a href="http://www.mozilla.com/firefox/" target="_blank">firefox</a> plugin that would replace banner ad's with some art. However lately, it's become an embarrassment to see such images being called as art, see Image below.</p>
+<p>
+<img loading="lazy" src="/wp-content/uploads/2010/04/addArt-300x181.png" alt="addArt" title="addArt" width="550" height="350" class="alignleft size-medium wp-image-685" />
+</p>
+<p> I keep checking<a href="http://www.cricinfo.com/" target="_blank"> Cricinfo </a>at work to stay abreast with the scores, hence I had to do something about this. The good old <a href="http://userscripts.org/about/installing"  target="_blank">GreaseMonkey </a>came to the rescue, and with the following simple script, we can avoid Add-Art's so called art images.</p>
+<pre><code class="language-javascript">//
+// ==UserScript==
+// @name          Remove Add Art Images
+// @namespace     Rushi
+// @description   Remove Add Art Images
+// @include       *.*
+// ==/UserScript==
+var allDivs = document.getElementsByTagName('div');
+for(var i=0;i&lt;allDivs.length;i++){
+	if(allDivs[i].title == 'Replaced by Add-Art'){
+		allDivs[i].style.visibility='hidden';
+	}
+}</code></pre>
+<p>Here is the screenshot after enabling the GreaseMonkey Script:<br />
+<img loading="lazy" src="/wp-content/uploads/2010/04/addArt_removed-300x181.png" alt="addArt_removed" title="addArt_removed" width="550" height="350" class="alignleft size-medium wp-image-687" /></p>

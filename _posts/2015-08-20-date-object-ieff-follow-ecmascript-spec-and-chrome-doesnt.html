@@ -1,0 +1,21 @@
+---
+title: "Date Object IE,FF follow ECMAScript Spec and Chrome Doesn't"
+date: 2015-08-20 21:52:06 -0800
+categories: ["tech"]
+tags: ["Chrome", "date", "date object", "firefox", "IE", "internet explorer", "new Date"]
+wp_id: 2510
+render_with_liquid: false
+---
+<p>In the developer console of any of your browser type </p>
+<pre><code class="language-bash">new Date('01/01/01')</code></pre>
+<p>The correct answer should be (ignore the timezone, you might get a different one)</p>
+<pre><code class="language-bash">Tue Jan 01 1901 00:00:00 GMT-0600 (Central Standard Time)</code></pre>
+<p>Strangely chrome gives the following answer</p>
+<pre><code class="language-bash">Mon Jan 01 2001 00:00:00 GMT-0600 (Central Standard Time)</code></pre>
+<p>The initial reaction of any developer is that chrome is correct and IE is wrong, however according the ECMAScript spec<br />
+<a href="http://www.ecma-international.org/ecma-262/6.0/index.html#sec-date.utc" target="_blank">http://www.ecma-international.org/ecma-262/6.0/index.html#sec-date.utc</a></p>
+<pre><code class="language-bash">If y is not NaN and 0 ≤ ToInteger(y) ≤ 99, let yr be 1900+ToInteger(y); otherwise, let yr be y.</code></pre>
+<p>So the lesson I learnt from this experience is not to take the side of any browser before doing the due investigation.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Even today Browsers are consistently inconsistent”<br />
+-Rushi
+</div>

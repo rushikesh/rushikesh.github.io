@@ -1,0 +1,89 @@
+---
+title: "MCP Is Not a REST Wrapper"
+date: 2026-04-23 09:23:05 -0800
+categories: ["tech"]
+tags: ["AI agents", "CLI", "developer tools", "Enterprise AI", "FHIR EHR claims", "finance", "healthcare", "integrations", "LLMs", "MCP", "Model Context Protocol", "observability governance audit", "REST APIs", "skills", "System Design", "tooling architecture", "workflows"]
+wp_id: 3815
+render_with_liquid: false
+---
+<p>"Most people are using MCP wrong," said MCP's co-creator, David Soria Parra.</p>
+<p>I agree. Because I made the same mistake.</p>
+<p>Engineers would do the obvious thing: wrap each REST endpoint as an MCP tool and shove them into a custom registry.</p>
+<p>The result? Zero value over just calling the APIs directly.</p>
+<p>Worse than zero, honestly. We added latency, an extra hop, and now had a registry to maintain. The agent didn't behave any smarter. It just had a fancier way to call /v1/customers.</p>
+<p>So I wrote MCP off completely. Filed it under "hype cycle, will pass."</p>
+<p>Then David took the stage at @aiDotEngineer and reframed the whole thing.</p>
+<p>MCP isn't dead because of Skills or CLIs. We were just using it wrong.</p>
+<p>His mental model: the best agents work across 4 layers.</p>
+<ul><li>User interfaces: chat UI, IDE, internal tools, Slack</li>
+
+<li>Agent harness: runs the LLM, decides when to use tools</li>
+
+<li>Connectivity: Skills, MCP, CLI</li>
+
+<li>Backends: APIs, databases, internal systems, file systems</li>
+</ul>
+<p>The connectivity layer has 3 legs. Each is good at a different thing.</p>
+<ol><li>Skills (domain knowledge)</li>
+</ol>
+<p>A skill is just a markdown file, or a small set of files, that teaches the model how to think about a problem. How your team writes SQL. Your incident response playbook. The shape of your warehouse schema. The naming conventions in your codebase.</p>
+<p>They're:</p>
+<ul><li>Reusable across agents</li>
+
+<li>Lightweight (no servers, no auth, no infra)</li>
+
+<li>Easy to update (it's a git commit)</li>
+</ul>
+<p>Skills are the cheapest way to make an agent feel like it knows your business.</p>
+<ol start="2"><li>CLI / computer use (cheap local execution)</li>
+</ol>
+<p>If your agent is writing code, you don't need MCP for git, grep, ripgrep, pytest, npm. The model already knows how to use these tools. Give it a sandbox and let it run commands.</p>
+<p>CLI wins on:</p>
+<ul><li>Latency (no network round trip per tool call)</li>
+
+<li>Token cost (one bash command beats five typed tool calls)</li>
+
+<li>Composability (pipes, scripts, your existing tooling)</li>
+</ul>
+<p>This is why coding agents have largely converged on shell access plus a sandbox. There's no schema to maintain because the OS already has one.</p>
+<ol start="3"><li>MCP (rich semantics)</li>
+</ol>
+<p>MCP earns its keep where the other two don't. Specifically:</p>
+<ul><li>Typed tools with strict schemas</li>
+
+<li>Resources (read-only data the agent can pull on demand)</li>
+
+<li>Long-running tasks (ETL jobs, deploys, migrations)</li>
+
+<li>Auth, scoping, audit trails</li>
+
+<li>Governance (who can call what, when, with what limits)</li>
+
+<li>Platform independence (one server, many clients)</li>
+</ul>
+<p>The boring enterprise stuff. The stuff that actually matters once you're past a demo.</p>
+<p>So where did engineers go wrong?</p>
+<p>The mistake wasn't using MCP. It was treating MCP like a REST wrapper.</p>
+<p>If your MCP tool is&nbsp;<code>get_customer(id)</code>&nbsp;and underneath it's just&nbsp;<code>GET /api/customers/{id}</code>, you've built an expensive proxy. The model gains nothing it didn't have from a plain HTTP call. You've moved the same problem to a new place and added a server to babysit.</p>
+<p>MCP servers should be products.</p>
+<p>Design them the way you'd design an internal app for a teammate. Start from user journeys, not endpoints.</p>
+<p>Wrong question: "What FHIR resources does our EHR expose?" Right question: "What does finance need to close the books, and what does clinical ops need from the chart each day?"</p>
+<p>The answers look like:</p>
+<ul><li>Reconcile last month's failed treasury payments against the general ledger</li>
+
+<li>Produce the CFO pack with consolidated books and variance commentary</li>
+
+<li>Approve a prior authorization for a high-cost procedure with the right policy checks</li>
+
+<li>Investigate why claim denials spiked for a given payer this quarter</li>
+</ul>
+<p>Each of those is one tool from the agent's perspective. Underneath, it's orchestrating 5 to 15 API calls, applying business logic, handling edge cases, and writing to an audit log. The MCP server owns the domain. The agent doesn't have to.</p>
+<p>This also fixes the context problem. If you expose 80 tools as one-to-one wrappers, the model spends most of its budget figuring out which one to call. Five well-designed tools that map to actual workflows are cheaper to reason about and easier to evaluate.</p>
+<p>Design around domains, not vendors:</p>
+<ul><li>finance-mcp (owns billing, AR, payment processors, and the GL)</li>
+
+<li>healthcare-mcp (owns EHR read/write, claims, eligibility, and prior auth workflows)</li>
+</ul>
+<p>Use resources for the read-heavy stuff: the patient roster, the payer remittance file, and the management reporting pack configuration. Use tasks for the long-running stuff: the reconciliation, the month-end close, the claims backfill. Stop thinking in CRUD.</p>
+<p>This is how you actually build production agents.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"If it feels a wrapper over something and not giving any more advantage, ditch it"-Rushi</div>

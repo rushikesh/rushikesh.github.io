@@ -1,0 +1,50 @@
+---
+title: "AngularJS Parsers"
+date: 2015-10-27 21:43:57 -0800
+categories: ["tech"]
+tags: ["$parsers", "$render", "$setViewValue", "$viewValue", "angularjs"]
+wp_id: 2562
+render_with_liquid: false
+---
+<p>In AngularJS parsers are used to sanitize / convert the $viewValue. $parsers are array of functions to execute, as a pipeline, whenever the control reads value from the DOM. The functions are called in array order, each passing its return value through to the next. The last return value is forwarded to the $validators collection.</p>
+<p>Let's take a scenario where the user is not allowed to type any other character in the input except numbers.<br />
+<a href="http://plnkr.co/edit/7MThAWS4BoSdoB7S2dqZ?p=preview" target="_blank"><strong>View it in Plunker</strong></a></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en" ng-app="myApp"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;AngularJS Form Example&lt;/title&gt;
+    &lt;script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/angularjs/1.3.15/angular.min.js"&gt;&lt;/script&gt;
+    &lt;script&gt;
+angular.module('myApp', []).directive('numbersOnly', function(){
+   return {
+     require: 'ngModel',
+     link: function(scope, element, attrs, modelCtrl) {
+       modelCtrl.$parsers.push(function (inputValue) {
+           if (inputValue === undefined){ 
+             return '' ;
+             
+           }
+           var transformedInput = inputValue.replace(/[^0-9]/g, ''); 
+           if (transformedInput!=inputValue) {
+              modelCtrl.$setViewValue(transformedInput);
+              modelCtrl.$render();
+           }         
+
+           return transformedInput;         
+       });
+     }
+   };
+});
+    &lt;/script&gt;
+  &lt;/head&gt;
+
+  &lt;body&gt;
+    &lt;h1&gt;Will restrict the input to only numbers&lt;/h1&gt;
+    &lt;input type="text" numbers-only name="num" ng-model="num" /&gt;
+  &lt;/body&gt; 
+
+&lt;/html&gt;</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Keep learning.”<br />
+-Rushi
+</div>

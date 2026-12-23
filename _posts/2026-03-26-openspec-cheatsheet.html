@@ -1,0 +1,44 @@
+---
+title: "OpenSpec Cheatsheet"
+date: 2026-03-26 10:14:02 -0800
+categories: ["tech"]
+tags: ["ai assistants", "ai coding", "cheatsheet", "CLI tools", "code specifications", "developer tools", "Here's a comma-separated list of tags for this post: openspec", "SDD", "software development workflow", "Spec-Driven Development", "Vibe Coding"]
+wp_id: 3716
+render_with_liquid: false
+---
+<p><a href="https://github.com/Fission-AI/OpenSpec/" target="_blank" rel="noopener nofollow" title="">OpenSpec</a> is a spec-driven development (SDD) framework designed to align humans and AI coding assistants by creating reviewable specifications before any code is written. It acts as "version control for intent," helping to prevent "vibe coding" and maintain consistency.</p>
+<h3 id="1-setup--installation">1. Setup &amp; Installation</h3>
+<p>Get started by installing the CLI globally and initializing your project:</p>
+<ul><li>Install:&nbsp;<code>npm install -g @fission-ai/openspec@latest</code></li>
+
+<li>Initialize:&nbsp;<code>openspec init</code>&nbsp;(Prompts you to select your AI tool, e.g., Claude Code, Cursor, Copilot)</li>
+
+<li>Update:&nbsp;<code>openspec update</code>&nbsp;(Regenerates tool configs after a CLI upgrade)</li>
+</ul>
+<h3 id="2-core-workflow-commands-opsx">2. Core Workflow Commands (/opsx)</h3>
+<p>These slash commands are used within your AI assistant to manage the lifecycle of a feature or change.</p>
+<figure class="wp-block-table"><table><thead><tr><th>Command</th><th>Action</th><th>Description</th></tr></thead><tbody><tr><td><code>/opsx:propose</code></td><td>Plan</td><td>Creates a new change folder with a&nbsp;<code>proposal.md</code>,&nbsp;<code>specs</code>, and&nbsp;<code>tasks.md</code>.</td></tr><tr><td><code>/opsx:apply</code></td><td>Build</td><td>Executes the tasks in the approved proposal and writes the actual code.</td></tr><tr><td><code>/opsx:verify</code></td><td>Check</td><td>Validates that the implementation matches the requirements and specs.</td></tr><tr><td><code>/opsx:archive</code></td><td>Merge</td><td>Records completion and merges delta specs into the project's main specs.</td></tr></tbody></table></figure>
+<h3 id="3-essential-cli-commands">3. Essential CLI Commands</h3>
+<p>Run these in your terminal to manage the state of your project:</p>
+<ul><li><strong>List Changes</strong>:&nbsp;<code>openspec list</code>&nbsp;(Shows all active and archived changes).</li>
+
+<li><strong>Validate</strong>:&nbsp;<code>openspec validate &lt;change-id&gt; --strict</code>&nbsp;(Checks for structural or requirement issues).</li>
+
+<li><strong>Show Specs</strong>:&nbsp;<code>openspec list --specs</code>&nbsp;(Displays current project specifications).</li>
+</ul>
+<h3 id="4-file-structure">4. File Structure</h3>
+<p>The openspec/ directory organizes your project's technical "source of truth":</p>
+<ul><li><code>project.md</code>: High-level details about the project, tech stack, and conventions.</li>
+
+<li><code>AGENTS.md</code>: A managed hand-off file for various AI assistants.</li>
+
+<li><code>changes/</code>: Contains subfolders for each feature, including its&nbsp;<code>proposal.md</code>,&nbsp;<code>design.md</code>, and&nbsp;<code>tasks.md</code>.</li>
+</ul>
+<h3 id="5-pro-tips-for-success">5. Pro-Tips for Success</h3>
+<ul><li><strong>Verb-Led IDs</strong>: Use&nbsp;<code>kebab-case</code>&nbsp;and verb-led IDs for changes (e.g.,&nbsp;<code>add-dark-mode</code>,&nbsp;<code>update-auth-api</code>).</li>
+
+<li><strong>Deltas Matter</strong>: Focus on "Delta Specs" to describe exactly what is changing, rather than rewriting the entire spec from scratch.</li>
+
+<li><strong>Customization</strong>: Edit&nbsp;<code>openspec/config.yaml</code>&nbsp;to inject custom project rules or specific tech stack context for the AI to follow.</li>
+</ul>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Don't vibe code it — spec it first, then let AI build it right."-Rushi</div>

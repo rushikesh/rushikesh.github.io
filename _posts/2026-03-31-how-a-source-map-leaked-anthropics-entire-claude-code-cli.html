@@ -1,0 +1,56 @@
+---
+title: "How a source map leaked Anthropic's entire Claude Code CLI"
+date: 2026-03-31 06:15:38 -0800
+categories: ["tech"]
+tags: ["AI coding agents", "AI Engineering", "anthropic", "build configuration", "bun", "Claude Code", "CLI tools", "devtools", "feature flags", "multi-agent architecture", "npm", "open source", "source code leak", "source maps", "typescript"]
+wp_id: 3734
+render_with_liquid: false
+---
+<blockquote class="wp-block-quote"><p>512,000+ lines of Anthropic's Claude Code CLI leaked from a source map left in their public npm package. 1,900 TypeScript files exposing multi-agent orchestration, 40 permission-gated tools, and unreleased feature flags. Not a hack. A build config nobody checked.</p>
+</blockquote>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#what-got-exposed">What got exposed</a></li>
+
+<li><a href="#why-this-matters">Why this matters</a></li>
+
+<li><a href="#how-the-leak-happened">How the leak happened</a></li>
+
+<li><a href="#resources">Resources</a></li>
+</ul>
+<p>Anthropic's Claude Code CLI, all 512,000+ lines of it, got exposed to the public. Not through a hack. Not through a whistleblower. Through a&nbsp;<code>.map</code>&nbsp;file left in a public npm package.</p>
+<p>A 60MB source map, bundled into the published package by default because that's what Bun's bundler does. Nobody on the team caught it before release. The most sophisticated AI coding tool on the market, undone by a build config.</p>
+<h2 id="what-got-exposed">What got exposed</h2>
+<p>Around 1,900 TypeScript files covering the full internals of Claude Code:</p>
+<ul><li><strong>Multi-agent swarm architecture</strong>&nbsp;for orchestrating parallel AI agents</li>
+
+<li><strong>40 permission-gated tools</strong>&nbsp;with granular access controls</li>
+
+<li><strong>IDE bridge integrations</strong>&nbsp;for editor communication</li>
+
+<li><strong>Persistent memory systems</strong>&nbsp;for maintaining context across sessions</li>
+
+<li>Feature flags for unreleased capabilities:&nbsp;<code>VOICE_MODE</code>,&nbsp;<code>DAEMON</code>,&nbsp;<code>AGENT_TRIGGERS</code>,&nbsp;<code>BRIDGE_MODE</code></li>
+</ul>
+<p>To be clear, no model weights leaked. This is the application layer, the scaffolding around the model. But that scaffolding turns out to be very interesting.</p>
+<h2 id="why-this-matters">Why this matters</h2>
+<p>Those feature flags are basically Anthropic's internal roadmap. Voice mode, background daemons, event-driven agent triggers. These are capabilities that haven't been announced yet, sitting right there in the flag registry.</p>
+<p>For anyone who's wondered what separates a toy AI wrapper from a production-grade coding agent, the answer is now public. It's not magic. It's careful prompt engineering combined with smart tool chaining, layered on top of a well-designed permission system. The "secret sauce" is really just good software engineering.</p>
+<p>The tool registry patterns, multi-agent orchestration, permission gates, and context management strategies in this codebase amount to a free masterclass in production AI engineering. Open-source Claude Code clones will almost certainly start appearing within days.</p>
+<h2 id="how-the-leak-happened">How the leak happened</h2>
+<p>Bun's bundler generates source maps by default. When the Claude Code team packaged their CLI for npm, the source map rode along with it. Anyone who installed the package could reconstruct the original TypeScript source.</p>
+<p>This is a governance failure more than a technical one. Code review, CI/CD checks, package audits: somewhere in that pipeline, a step was missing. A&nbsp;<code>.npmignore</code>&nbsp;rule or a build flag would have prevented this entirely.</p>
+<h2 id="resources">Resources</h2>
+<p>The exposed source has already been mirrored, analyzed, and dissected by the community:</p>
+<ul><li><a href="https://github.com/instructkr/claude-code" target="_blank" rel="noopener nofollow" title="">instructkr/claude-code</a>&nbsp;- The primary repository tracking the exposed source. The&nbsp;<code>src/</code>&nbsp;tree is now dedicated to a Python porting effort, with the original TypeScript snapshot as background context.</li>
+
+<li><a href="https://github.com/Leonxlnx/claude-code-system-prompts" target="_blank" rel="noopener nofollow" title="">claude-code-system-prompts</a>&nbsp;- Analysis of hidden features extracted from the 1,809 source files, including 89 feature flags, unreleased autonomous agents, companion pets, anti-distillation systems, and more.</li>
+
+<li><a href="https://aired.sh/p/Zlm4dmW4ED" target="_blank" rel="noopener nofollow" title="">aired.sh analysis</a>&nbsp;- Code-level coverage of the internals.</li>
+
+<li><a href="https://deepwiki.com/instructkr/claude-code" target="_blank" rel="noopener nofollow" title="">DeepWiki documentation</a>&nbsp;- Auto-generated wiki from the repository.</li>
+
+<li><a href="https://gitdiagram.com/instructkr/claude-code" target="_blank" rel="noopener nofollow" title="">GitDiagram visualization</a>&nbsp;- Visual architecture diagram of the codebase.</li>
+
+<li><a href="https://www.markdown.engineering/learn-claude-code" target="_blank" rel="noopener nofollow" title="">50-lesson architecture course</a>&nbsp;- Community-built course covering every system with Mermaid diagrams, code snippets, and interactive quizzes.</li>
+</ul>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Anthropic taking the maxim 'Move fast and break things' quite literally."-Rushi</div>

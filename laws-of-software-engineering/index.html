@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Laws of Software Engineering — Cheat Sheet</title>
+  <style>
+    :root {
+      --bg: #fafaf7;
+      --surface: #ffffff;
+      --ink: #1a1a1a;
+      --ink-muted: #5a5a5a;
+      --ink-soft: #8a8a8a;
+      --accent: #2d4a7c;
+      --accent-soft: #e8eef8;
+      --border: #e5e5e0;
+      --tag-bg: #f0f0eb;
+      --tag-ink: #4a4a4a;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+      --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    header.page {
+      padding: 32px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .page-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0 0 0;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    .controls {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type=search] {
+      flex: 1 1 260px;
+      min-width: 180px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+      transition: border 0.12s ease;
+    }
+
+    input[type=search]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button.reset {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.12s ease;
+    }
+
+    button.reset:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--tag-bg);
+      color: var(--tag-ink);
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+
+    .tag-chip:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag-chip.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .stats {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 4px 24px 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 16px 14px;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.15s ease, transform 0.15s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .num {
+      background: var(--accent);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      letter-spacing: -0.02em;
+    }
+
+    .ch {
+      font-size: 11px;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .name {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .quote {
+      font-style: italic;
+      color: var(--ink-muted);
+      margin: 0 0 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      border-left: 2px solid var(--border);
+      padding-left: 10px;
+    }
+
+    .plain {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .example {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .example .label {
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .card-tags {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding-top: 6px;
+    }
+
+    .card-tag {
+      font-size: 11px;
+      color: var(--tag-ink);
+      background: var(--tag-bg);
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    .card-tag:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .empty {
+      padding: 60px 20px;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 15px;
+      grid-column: 1 / -1;
+    }
+
+    footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 22px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      header.page {
+        padding: 22px 16px 12px;
+      }
+
+      .controls,
+      main,
+      .stats,
+      footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+
+    /* ── Dark mode ── */
+    [data-theme="dark"] {
+      --bg: #111111;
+      --surface: #1c1c1c;
+      --ink: #e2e2e2;
+      --ink-muted: #9a9a9a;
+      --ink-soft: #555555;
+      --accent: #6b9ae8;
+      --accent-soft: #1a2b4a;
+      --border: #2e2e2e;
+      --tag-bg: #272727;
+      --tag-ink: #b8b8b8;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ── Theme toggle ── */
+    .theme-toggle {
+      flex: 0 0 auto;
+      margin-top: 3px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .theme-toggle:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Tag section ── */
+    .tag-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tag-toggle {
+      align-self: flex-start;
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+
+    .tag-toggle:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tag-toggle-arrow {
+      display: inline-block;
+      transition: transform 0.2s ease;
+      font-size: 10px;
+    }
+
+    .tag-bar.hidden {
+      display: none;
+    }
+
+    /* ── Back to top ── */
+    .back-to-top {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .back-to-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .back-to-top:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+
+<body>
+  <header class="page">
+    <div class="page-inner">
+      <div>
+        <h1>The Laws of Software Engineering</h1>
+        <p class="subtitle">A searchable cheat sheet of 88 timeless principles. Click a tag to filter.</p>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">☾ Dark</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="row">
+      <input type="search" id="search" placeholder="Search laws, descriptions, examples…" autocomplete="off">
+      <select id="chapter">
+        <option value="">All chapters</option>
+        <option value="1">1 · People, Teams &amp; Organizations</option>
+        <option value="2">2 · Time, Estimation &amp; Productivity</option>
+        <option value="3">3 · Code Quality &amp; Craft</option>
+        <option value="4">4 · Architecture &amp; Design</option>
+        <option value="5">5 · Distributed Systems &amp; Performance</option>
+        <option value="6">6 · Testing, Debugging &amp; Bugs</option>
+        <option value="7">7 · Software Evolution &amp; Change</option>
+        <option value="8">8 · Cognitive Biases &amp; Mental Models</option>
+        <option value="9">9 · UX &amp; Human Factors</option>
+      </select>
+      <button class="reset" id="reset">Reset</button>
+    </div>
+    <div class="tag-section">
+      <button class="tag-toggle" id="tagToggle">
+        <span class="tag-toggle-arrow">▼</span> Tags
+      </button>
+      <div class="tag-bar" id="tagBar"></div>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <main>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <button class="back-to-top" id="backToTop" title="Back to top" aria-label="Back to top">↑</button>
+
+  <footer>
+    Companion to <em><a href="https://www.rushis.com/the-laws-of-software-engineering/">The Laws of Software
+        Engineering</a></em> — 88 laws across 9 chapters. Built for offline browsing. No tracking, no network calls.
+  </footer>
+
+  <script>
+    const CHAPTERS = {
+      1: "People, Teams & Organizations",
+      2: "Time, Estimation & Productivity",
+      3: "Code Quality & Craft",
+      4: "Architecture & Design",
+      5: "Distributed Systems & Performance",
+      6: "Testing, Debugging & Bugs",
+      7: "Software Evolution & Change",
+      8: "Cognitive Biases & Mental Models",
+      9: "UX & Human Factors"
+    };
+
+    const LAWS = [
+      {
+        n: 1, c: 1, name: "Conway's Law", tags: ["architecture", "teams", "organization", "communication"],
+        quote: "Organizations design systems that mirror their own communication structure.",
+        plain: "Software ends up looking like the org chart of the company that built it.",
+        ex: "Three teams (frontend, backend, DB) almost always ship a three-tier app — even when something simpler would do."
+      },
+      {
+        n: 2, c: 1, name: "Brooks's Law", tags: ["teams", "project-management", "productivity"],
+        quote: "Adding manpower to a late software project makes it later.",
+        plain: "Throwing more people at a late project slows it further — veterans must stop to onboard newcomers.",
+        ex: "A 4-person team has 6 communication links; a 10-person team has 45. Each new hire adds more coordination than capacity."
+      },
+      {
+        n: 3, c: 1, name: "Dunbar's Number", tags: ["teams", "organization", "social"],
+        quote: "There is a cognitive limit of about 150 stable relationships one person can maintain.",
+        plain: "Humans can really know about 150 other humans; beyond that, things get tribal.",
+        ex: "Amazon's 'two-pizza team' rule is Dunbar in disguise — keep groups small enough that everyone genuinely knows each other."
+      },
+      {
+        n: 4, c: 1, name: "The Ringelmann Effect", tags: ["teams", "productivity", "organization"],
+        quote: "Individual productivity decreases as group size increases.",
+        plain: "Bigger teams loaf. People disengage when responsibility is diluted.",
+        ex: "'Someone should fix this' = nobody does. Always assign work to a named person, not a group."
+      },
+      {
+        n: 5, c: 1, name: "Price's Law", tags: ["teams", "productivity", "power-law"],
+        quote: "The square root of the total number of participants does 50% of the work.",
+        plain: "In any creative group, a small minority delivers most of the output.",
+        ex: "On a 25-person engineering team, the top ~5 ICs ship the bulk of the roadmap."
+      },
+      {
+        n: 6, c: 1, name: "Putt's Law", tags: ["management", "organization", "humor"],
+        quote: "Those who understand technology don't manage it, and those who manage it don't understand it.",
+        plain: "Technical depth and management authority rarely live in the same person.",
+        ex: "A non-technical director mandates a rewrite in a trendy language they read about, ignoring the team's protests."
+      },
+      {
+        n: 7, c: 1, name: "Peter Principle", tags: ["management", "organization", "careers"],
+        quote: "In a hierarchy, every employee tends to rise to their level of incompetence.",
+        plain: "People keep getting promoted while they're good — and stop when they aren't.",
+        ex: "A 10x engineer is promoted to manage a team. Coaching turns out to be a different skill set entirely."
+      },
+      {
+        n: 8, c: 1, name: "Bus Factor", tags: ["teams", "risk", "knowledge-management"],
+        quote: "The minimum number of team members whose loss would put the project in serious trouble.",
+        plain: "How many people would have to leave before the project collapses? If '1', you have a problem.",
+        ex: "Only one engineer knows how production deploys actually work. They go on vacation; releases freeze for two weeks."
+      },
+      {
+        n: 9, c: 1, name: "Dilbert Principle", tags: ["management", "organization", "humor"],
+        quote: "Companies tend to promote incompetent employees to management to limit the damage they can do.",
+        plain: "A cynical cousin of the Peter Principle: promote them out of doing real work.",
+        ex: "A struggling coder is given a 'leadership' title with no real responsibility — protecting both the codebase and HR."
+      },
+      {
+        n: 10, c: 1, name: "Joy's Law", tags: ["teams", "hiring", "humility"],
+        quote: "No matter who you are, most of the smartest people work for someone else.",
+        plain: "No team has a monopoly on talent. The best ideas are constantly being thought of outside your walls.",
+        ex: "Companies that resist open source 'because we have the best engineers' end up reinventing wheels — usually worse."
+      },
+
+      {
+        n: 11, c: 2, name: "Parkinson's Law", tags: ["productivity", "project-management", "time"],
+        quote: "Work expands to fill the time available for its completion.",
+        plain: "Give yourself two weeks for a task and it will take two weeks. Give yourself two days and it fits.",
+        ex: "Hackathon teams ship MVPs in 24 hours that they'd previously claimed needed six months. Constraints create focus."
+      },
+      {
+        n: 12, c: 2, name: "Parkinson's Law of Triviality (Bikeshedding)", tags: ["productivity", "meetings", "decision-making"],
+        quote: "Time spent on any agenda item is in inverse proportion to the importance involved.",
+        plain: "Trivial decisions soak up all the debate; the big ones get rubber-stamped.",
+        ex: "90-minute argument over class naming (UserManager vs. UserService). Major architecture decision: rubber-stamped in Slack."
+      },
+      {
+        n: 13, c: 2, name: "The Ninety-Ninety Rule", tags: ["productivity", "estimation", "humor"],
+        quote: "The first 90% of the code accounts for the first 90% of dev time; the remaining 10% accounts for the other 90%.",
+        plain: "Software is 'almost done' for far longer than it's actually done.",
+        ex: "The 'demo-ready' prototype looks finished — but error handling, security, and accessibility take another month."
+      },
+      {
+        n: 14, c: 2, name: "Hofstadter's Law", tags: ["estimation", "productivity", "time"],
+        quote: "It always takes longer than you expect, even when you take into account Hofstadter's Law.",
+        plain: "Even when you pad your estimates, you'll still be late. Estimation is humbling and recursive.",
+        ex: "'I'll have my side project done this weekend.' Six months later, it's still on a feature branch."
+      },
+      {
+        n: 15, c: 2, name: "Goodhart's Law", tags: ["metrics", "management", "incentives"],
+        quote: "When a measure becomes a target, it ceases to be a good measure.",
+        plain: "Once you judge people by a metric, they game it — and the metric stops reflecting reality.",
+        ex: "Reward lines of code, get longer worse code. Penalize bug counts, watch bugs get hidden."
+      },
+      {
+        n: 16, c: 2, name: "Gilb's Law", tags: ["metrics", "measurement", "improvement"],
+        quote: "Anything you need to quantify can be measured in some way better than not measuring it.",
+        plain: "A rough imperfect measurement beats a vague untested feeling.",
+        ex: "A monthly 1-question happiness survey is crude but enormously more useful than guessing."
+      },
+      {
+        n: 17, c: 2, name: "Pareto Principle (80/20 Rule)", tags: ["productivity", "prioritization", "power-law"],
+        quote: "80% of the problems result from 20% of the causes.",
+        plain: "A small slice of inputs creates most of the output — good or bad. Focus there.",
+        ex: "A few slow queries usually cause most of the database load. Optimize them first."
+      },
+      {
+        n: 18, c: 2, name: "Eagleson's Law", tags: ["productivity", "craft", "humor"],
+        quote: "Any code of your own that you haven't looked at for six or more months might as well have been written by someone else.",
+        plain: "Your future self is a stranger.",
+        ex: "You stare at your own commit message — 'fix edge case in parser' — and have no idea what edge case, what parser, or why."
+      },
+      {
+        n: 19, c: 2, name: "Stein's Law", tags: ["mental-model", "economics", "technical-debt"],
+        quote: "If something cannot go on forever, it will stop.",
+        plain: "Unsustainable trends will end — either on your terms or theirs.",
+        ex: "Build times growing 30s every sprint. Compounded, it'll be a 90-minute build in a year. The trend will stop — productively or painfully."
+      },
+
+      {
+        n: 20, c: 3, name: "The Boy Scout Rule", tags: ["code-quality", "maintenance", "craft"],
+        quote: "Leave the code better than you found it.",
+        plain: "Tiny improvements compound. Every PR should leave a file slightly cleaner.",
+        ex: "While fixing a bug you spot a confusingly named variable. Rename it. Two extra lines, much happier next reader."
+      },
+      {
+        n: 21, c: 3, name: "YAGNI (You Aren't Gonna Need It)", tags: ["code-quality", "design", "simplicity"],
+        quote: "Don't add functionality until it is necessary.",
+        plain: "Build only what you need now. The 'might need someday' feature usually never gets used.",
+        ex: "A simple constant becomes a config flag, then env var, then UI toggle — for a setting nobody has ever changed."
+      },
+      {
+        n: 22, c: 3, name: "Broken Windows Theory", tags: ["code-quality", "maintenance", "culture"],
+        quote: "Don't leave broken windows (bad designs, wrong decisions, or poor code) unrepaired.",
+        plain: "Visible decay normalizes more decay. Quality culture is built by what you tolerate.",
+        ex: "One flaky test gets ignored. Soon the whole suite is 'mostly green' and real failures slip through."
+      },
+      {
+        n: 23, c: 3, name: "Technical Debt", tags: ["code-quality", "maintenance", "metaphor"],
+        quote: "Technical Debt is everything that slows us down when developing software.",
+        plain: "Shortcuts today are loans from your future self. A little is fine; unpaid interest crushes you.",
+        ex: "The 'we'll refactor it later' module — two years later, every change takes three times as long as it should."
+      },
+      {
+        n: 24, c: 3, name: "DRY (Don't Repeat Yourself)", tags: ["code-quality", "design", "principles"],
+        quote: "Every piece of knowledge must have a single, unambiguous, authoritative representation.",
+        plain: "Don't have two places where the same fact lives — they'll eventually disagree.",
+        ex: "Tax logic in both frontend and backend. One quietly falls behind. Customers get over- or under-charged."
+      },
+      {
+        n: 25, c: 3, name: "KISS (Keep It Simple, Stupid)", tags: ["code-quality", "design", "simplicity"],
+        quote: "Designs and systems should be as simple as possible.",
+        plain: "Smart-looking complexity is usually a sign you don't understand the problem yet.",
+        ex: "A simple cron job beats spinning up a distributed scheduler for a job that runs once a night."
+      },
+      {
+        n: 26, c: 3, name: "SOLID Principles", tags: ["code-quality", "object-oriented", "principles"],
+        quote: "Five guidelines that make OO code more maintainable and scalable.",
+        plain: "Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion.",
+        ex: "Want a new payment method? You should add a new class — not modify the existing payments engine (Open/Closed)."
+      },
+      {
+        n: 27, c: 3, name: "Law of Demeter", tags: ["code-quality", "object-oriented", "coupling"],
+        quote: "An object should only interact with its immediate friends, not strangers.",
+        plain: "Don't reach through chains of objects (a.getB().getC().doSomething()).",
+        ex: "order.getCustomer().getAddress().getZip() breaks every time the customer or address structure changes. Add order.getCustomerZip()."
+      },
+      {
+        n: 28, c: 3, name: "Principle of Least Astonishment", tags: ["code-quality", "ux", "design"],
+        quote: "Software and interfaces should behave in a way that least surprises users and other developers.",
+        plain: "Things should do what people expect. A getUser() function should not also write to the database.",
+        ex: "If 90% of your API returns JSON errors but one endpoint returns plaintext, every integrator wastes an afternoon."
+      },
+      {
+        n: 29, c: 3, name: "Chesterton's Fence", tags: ["code-quality", "legacy-code", "mental-model"],
+        quote: "Don't remove a fence until you know why it was put there.",
+        plain: "If code looks pointless, the safe assumption is you don't yet understand why it exists.",
+        ex: "Removing a mysterious sleep(50) works in dev — and breaks a fragile race condition in production once a week."
+      },
+      {
+        n: 30, c: 3, name: "Rule of Three (Refactoring)", tags: ["code-quality", "refactoring", "design"],
+        quote: "The third time you see the same pattern, it's time to refactor.",
+        plain: "Once is fine. Twice may be coincidence. Three times is a real pattern.",
+        ex: "Two slightly different formatCurrency calls? Leave them. A third one? Now extract — and the real abstraction becomes obvious."
+      },
+      {
+        n: 31, c: 3, name: "Wheeler's Law", tags: ["code-quality", "architecture", "design"],
+        quote: "All problems in CS can be solved by another level of indirection — except too many levels of indirection.",
+        plain: "Layers solve almost everything. Too many layers create a new problem.",
+        ex: "A class instantiates a factory that builds a strategy that wraps a service that delegates to a handler. Adding a field requires editing six files."
+      },
+      {
+        n: 32, c: 3, name: "Greenspun's Tenth Rule", tags: ["code-quality", "humor", "language-design"],
+        quote: "Any sufficiently complicated C/Fortran program contains an ad hoc, bug-ridden, slow implementation of half of Common Lisp.",
+        plain: "Big systems eventually grow their own malformed config languages, plugin systems, and macro systems.",
+        ex: "YAML that became Turing-complete. What started as simple config now has loops, conditionals, and templates."
+      },
+      {
+        n: 33, c: 3, name: "Separation of Concerns", tags: ["code-quality", "design", "principles"],
+        quote: "Each module or layer should address one concern, and only that concern.",
+        plain: "Mixing business logic, persistence, and UI into one component makes everything brittle.",
+        ex: "A 1,000-line controller mixing auth, validation, business logic, and DB calls. Every change risks breaking unrelated features."
+      },
+      {
+        n: 34, c: 3, name: "Composition Over Inheritance", tags: ["code-quality", "object-oriented", "design"],
+        quote: "Favor composing objects from smaller pieces over deep inheritance hierarchies.",
+        plain: "Deep class trees are rigid. Composing behavior from focused parts is more flexible.",
+        ex: "Animal → Mammal → Dog → ServiceDog → GuideDog… until you need a dog that's also a robot. Composition handles it; inheritance contorts."
+      },
+      {
+        n: 35, c: 3, name: "Convention Over Configuration", tags: ["code-quality", "design", "frameworks"],
+        quote: "A framework should provide sensible defaults; configuration is required only when you deviate.",
+        plain: "Don't make developers spell out every detail. Assume something reasonable.",
+        ex: "Drop a controller in app/controllers/users_controller.rb in Rails — it Just Works without configuration."
+      },
+      {
+        n: 36, c: 3, name: "Fail Fast", tags: ["code-quality", "reliability", "design"],
+        quote: "When something goes wrong, fail loudly and immediately rather than silently corrupting state.",
+        plain: "Errors that surface immediately are easier to debug than errors that quietly mutate data.",
+        ex: "A function that throws on invalid input at call time is a friend. One that returns a default and crashes deep in the call stack is an enemy."
+      },
+      {
+        n: 37, c: 3, name: "Worse Is Better (Gabriel)", tags: ["code-quality", "philosophy", "design"],
+        quote: "A simpler design that is shipped and adopted often beats a more elegant design that isn't.",
+        plain: "Sometimes 'good enough now' beats 'perfect later'.",
+        ex: "JavaScript: rushed in 10 days, full of quirks, runs everything on the planet."
+      },
+
+      {
+        n: 38, c: 4, name: "Premature Optimization", tags: ["architecture", "performance", "design"],
+        quote: "Premature optimization is the root of all evil.",
+        plain: "Don't make code complex to make it fast until you have proof that it's slow.",
+        ex: "Hours spent shaving microseconds off a function that runs twice a day. The bottleneck was elsewhere."
+      },
+      {
+        n: 39, c: 4, name: "Hyrum's Law", tags: ["architecture", "apis", "compatibility"],
+        quote: "With a sufficient number of API users, all observable behaviors of your system will be depended on by somebody.",
+        plain: "Once enough people use your API, every quirk — even bugs — becomes part of the contract.",
+        ex: "A library 'happens' to return JSON keys in insertion order. v2 sorts them. Everyone breaks."
+      },
+      {
+        n: 40, c: 4, name: "Gall's Law", tags: ["architecture", "design", "evolution"],
+        quote: "A complex system that works is invariably found to have evolved from a simple system that worked.",
+        plain: "You can't design a complex working system from scratch. They grow.",
+        ex: "Most 'rebuild it from scratch' projects fail. The few that succeed look suspiciously like incremental migrations."
+      },
+      {
+        n: 41, c: 4, name: "The Law of Leaky Abstractions", tags: ["architecture", "design", "abstraction"],
+        quote: "All non-trivial abstractions, to some degree, are leaky.",
+        plain: "Every abstraction hides details — until it doesn't. Eventually you have to know what's underneath.",
+        ex: "ORMs hide the database — until they generate a query that takes 30 seconds and you have to read the SQL."
+      },
+      {
+        n: 42, c: 4, name: "Tesler's Law (Conservation of Complexity)", tags: ["architecture", "design", "ux"],
+        quote: "Every application has an inherent amount of irreducible complexity that can only be shifted, not eliminated.",
+        plain: "You can move complexity around — onto users, devs, or operators — but you can't make it disappear.",
+        ex: "Date and time zones. Either your code handles every weird case, or your users are forced to."
+      },
+      {
+        n: 43, c: 4, name: "Second-System Effect", tags: ["architecture", "design", "over-engineering"],
+        quote: "Small, successful systems tend to be followed by overengineered, bloated replacements.",
+        plain: "v2 piles on every feature ever wanted. It usually takes years and may never ship.",
+        ex: "A simple internal library is replaced by a 'platform' that does everything and pleases no one."
+      },
+      {
+        n: 44, c: 4, name: "Zawinski's Law", tags: ["architecture", "feature-creep", "humor"],
+        quote: "Every program attempts to expand until it can read mail.",
+        plain: "Successful software accretes features over time, often well beyond its original purpose.",
+        ex: "Slack started as team chat. Now it does video, voice, polls, workflow automation, and email-like channels."
+      },
+      {
+        n: 45, c: 4, name: "Postel's Law", tags: ["architecture", "apis", "protocols"],
+        quote: "Be conservative in what you do, be liberal in what you accept from others.",
+        plain: "When you receive data, be forgiving. When you send data, be strict.",
+        ex: "Browsers accept all kinds of malformed HTML and try to render it. That tolerance helped the web grow."
+      },
+      {
+        n: 46, c: 4, name: "End-to-End Principle (Saltzer)", tags: ["architecture", "distributed-systems", "design"],
+        quote: "Application-specific functions should reside at the endpoints of a system, not in the middle.",
+        plain: "Smart endpoints, dumb pipes. The middle of the network should stay simple.",
+        ex: "End-to-end encryption: don't trust ISPs, CDNs, or mailboxes — encrypt at sender, decrypt at receiver."
+      },
+      {
+        n: 47, c: 4, name: "Principle of Least Privilege", tags: ["architecture", "security", "design"],
+        quote: "Every component should have only the permissions it strictly needs to do its job — and no more.",
+        plain: "Less access = less damage when something gets compromised.",
+        ex: "A reporting service connects with read-only DB credentials. Even if hijacked, the attacker can't modify data."
+      },
+      {
+        n: 48, c: 4, name: "GIGO (Garbage In, Garbage Out)", tags: ["architecture", "data", "quality"],
+        quote: "A computer cannot produce good output from bad input.",
+        plain: "Bad data in = bad results out. No model, dashboard, or AI can fix that.",
+        ex: "A beautiful executive dashboard pulls from a feed where 30% of records have null categories. Every chart is silently wrong."
+      },
+
+      {
+        n: 49, c: 5, name: "CAP Theorem", tags: ["distributed-systems", "architecture", "databases"],
+        quote: "A distributed system can guarantee only two of: consistency, availability, and partition tolerance.",
+        plain: "During a network partition, you must choose between consistent answers or any answer at all.",
+        ex: "Banking: better to show 'unavailable' than two different balances. Social feed: better stale than empty."
+      },
+      {
+        n: 50, c: 5, name: "Fallacies of Distributed Computing", tags: ["distributed-systems", "architecture", "networking"],
+        quote: "A set of eight false assumptions that new distributed system designers often make.",
+        plain: "Don't assume the network is reliable, fast, infinite, secure, stable, single-admin, free, or homogeneous.",
+        ex: "A simple httpClient.get(url) works in dev. In prod, it sometimes times out, sometimes returns half a response, sometimes loops."
+      },
+      {
+        n: 51, c: 5, name: "Amdahl's Law", tags: ["performance", "parallelism", "scalability"],
+        quote: "The speedup from parallelization is limited by the fraction of work that cannot be parallelized.",
+        plain: "The serial part of your program sets a ceiling on how fast more cores can make it.",
+        ex: "Even if 95% of a job parallelizes perfectly, max theoretical speedup is 20× — no matter how many cores."
+      },
+      {
+        n: 52, c: 5, name: "Gustafson's Law", tags: ["performance", "parallelism", "scalability"],
+        quote: "It is possible to achieve significant speedup in parallel processing by increasing the problem size.",
+        plain: "Adding cores doesn't help fixed workloads forever. But it does let you tackle bigger workloads in the same time.",
+        ex: "A weather model that used to predict 1 day in 1 hour now predicts 7 days in 1 hour with more processors."
+      },
+      {
+        n: 53, c: 5, name: "Metcalfe's Law", tags: ["networks", "growth", "business"],
+        quote: "The value of a network is proportional to the square of the number of users.",
+        plain: "Each new user makes the network more valuable for everyone already there.",
+        ex: "A network of 10 has 45 possible connections; one of 100 has 4,950."
+      },
+      {
+        n: 54, c: 5, name: "Reed's Law", tags: ["networks", "growth", "business"],
+        quote: "The utility of large networks, particularly social networks, scales exponentially with the size of the network.",
+        plain: "Networks that allow group formation grow value as 2^n — even faster than Metcalfe's n².",
+        ex: "Slack channels. Facebook groups. Discord servers. The platform's value comes from the niche communities only its scale can host."
+      },
+      {
+        n: 55, c: 5, name: "Moore's Law", tags: ["hardware", "performance", "forecasting"],
+        quote: "The number of transistors on an integrated circuit doubles approximately every two years.",
+        plain: "Compute roughly doubled every couple of years for half a century — though that pace is slowing.",
+        ex: "What was a supercomputer in 1995 lives in your pocket today."
+      },
+      {
+        n: 56, c: 5, name: "Wirth's Law", tags: ["performance", "culture", "humor"],
+        quote: "Software is getting slower more rapidly than hardware is becoming faster.",
+        plain: "Every hardware speedup gets eaten by bigger frameworks, more layers, more features.",
+        ex: "A simple text editor in 1990 launched instantly. A modern Electron-based one with vastly more compute takes seconds."
+      },
+
+      {
+        n: 57, c: 6, name: "Murphy's Law / Sod's Law", tags: ["testing", "reliability", "humor"],
+        quote: "Anything that can go wrong will go wrong.",
+        plain: "If a failure is possible, given enough time and traffic, it will happen.",
+        ex: "The 'this will never happen' branch executes for the first time — in production, on Black Friday."
+      },
+      {
+        n: 58, c: 6, name: "Linus's Law", tags: ["testing", "bugs", "open-source"],
+        quote: "Given enough eyeballs, all bugs are shallow.",
+        plain: "When many engaged people read your code, even subtle bugs get spotted quickly.",
+        ex: "Bug bounty programs consistently find vulnerabilities that internal teams missed."
+      },
+      {
+        n: 59, c: 6, name: "Kernighan's Law", tags: ["testing", "debugging", "craft"],
+        quote: "Debugging is twice as hard as writing the code in the first place.",
+        plain: "Clever code uses your full intelligence; debugging it requires more than that.",
+        ex: "A 90-character regex feels great to write. A year later, no one — including its author — can fix the bug it has."
+      },
+      {
+        n: 60, c: 6, name: "Testing Pyramid", tags: ["testing", "architecture", "practices"],
+        quote: "Many fast unit tests, fewer integration tests, only a small number of UI tests.",
+        plain: "Most tests should be small, fast, and isolated. Few should drive the actual UI.",
+        ex: "800 unit tests in 30 sec, 80 integration tests in 5 min, 10 UI tests in 15 min — failures are easy to localize."
+      },
+      {
+        n: 61, c: 6, name: "Pesticide Paradox", tags: ["testing", "quality-assurance", "bugs"],
+        quote: "Repeatedly running the same tests becomes less effective over time.",
+        plain: "Bugs adapt. Once your suite catches the bugs it knows about, new ones slip through unchanged tests.",
+        ex: "100% test pass rate for months. Then a customer reports a bug — in a code path no test ever exercised."
+      },
+
+      {
+        n: 62, c: 7, name: "Lehman's Laws of Software Evolution", tags: ["evolution", "maintenance", "architecture"],
+        quote: "Software that reflects the real world must evolve, and that evolution has predictable limits.",
+        plain: "Used software must keep changing — the world it models keeps changing. Complexity grows unless actively reduced.",
+        ex: "Tax software ships annual updates. Stop, and the product dies."
+      },
+      {
+        n: 63, c: 7, name: "Sturgeon's Law", tags: ["quality", "culture", "humor"],
+        quote: "90% of everything is crap.",
+        plain: "Most of anything — code, books, frameworks, talks — is mediocre. Only a small fraction stands out.",
+        ex: "Tens of millions of GitHub repos exist; only a tiny fraction are well-maintained, useful, and documented."
+      },
+      {
+        n: 64, c: 7, name: "Law of Unintended Consequences", tags: ["change-management", "risk", "architecture"],
+        quote: "Whenever you change a complex system, expect surprise.",
+        plain: "A change in one place can produce strange, unrelated-seeming effects somewhere else.",
+        ex: "Bumping a timeout from 3s to 5s causes thread-pool exhaustion under peak load — a totally unexpected bottleneck."
+      },
+      {
+        n: 65, c: 7, name: "The Hype Cycle & Amara's Law", tags: ["technology", "forecasting", "culture"],
+        quote: "We tend to overestimate the effect of a technology in the short run and underestimate the impact in the long run.",
+        plain: "Technologies follow: hype peak → disillusionment → quiet maturity → real impact. People only watch the first two stages.",
+        ex: "The internet, 1999: sky-high then crash. 25 years later: reshaped almost every industry on earth."
+      },
+      {
+        n: 66, c: 7, name: "The Lindy Effect", tags: ["technology", "forecasting", "longevity"],
+        quote: "The longer something has been in use, the more likely it is to continue being used.",
+        plain: "Things that have already lasted tend to last longer. New things haven't been tested by time yet.",
+        ex: "Unix (1970s), SQL (1970s), email and HTTP — declared dead for decades; still load-bearing for the entire economy."
+      },
+      {
+        n: 67, c: 7, name: "Atwood's Law", tags: ["culture", "language-design", "humor"],
+        quote: "Any application that can be written in JavaScript will eventually be written in JavaScript.",
+        plain: "Whatever can be JS, eventually is.",
+        ex: "VS Code, Slack, Discord, Spotify desktop apps — all Electron, all JavaScript runtimes in disguise."
+      },
+      {
+        n: 68, c: 7, name: "Stroustrup's Law", tags: ["culture", "language-design", "humor"],
+        quote: "There are only two kinds of languages: the ones people complain about and the ones nobody uses.",
+        plain: "Popularity attracts criticism. Don't confuse 'people complain about it' with 'it's bad'.",
+        ex: "JavaScript, Java, PHP, C++ — all endlessly criticized, all run trillions of dollars of business."
+      },
+      {
+        n: 69, c: 7, name: "Wadler's Law", tags: ["culture", "language-design", "humor"],
+        quote: "Time spent debating a language feature is roughly proportional to 2^(its triviality).",
+        plain: "Syntax debates dominate semantics debates dominate pragmatics debates.",
+        ex: "Tabs vs. spaces — a war that has consumed thousands of engineering hours."
+      },
+      {
+        n: 70, c: 7, name: "Naur's \"Programming as Theory Building\"", tags: ["evolution", "knowledge-management", "philosophy"],
+        quote: "The real value of a program lies in the engineers' shared theory of it, not in the source code.",
+        plain: "The team's mental model is the asset. Lose the people, lose the system — even if the code remains.",
+        ex: "A team is laid off; their replacements inherit the codebase but not the theory. Within months, every change has unexpected side effects."
+      },
+      {
+        n: 71, c: 7, name: "Cargo Cult Programming", tags: ["culture", "anti-pattern", "mental-model"],
+        quote: "Imitating the form of working code without understanding its substance produces non-working code.",
+        plain: "Don't copy patterns, configs, or commands you can't explain.",
+        ex: "Adopting Kubernetes, microservices, and event sourcing because 'Netflix does it' — without the scale that justified those choices."
+      },
+
+      {
+        n: 72, c: 8, name: "Dunning-Kruger Effect", tags: ["cognitive-bias", "learning", "self-awareness"],
+        quote: "The less you know about something, the more confident you tend to be.",
+        plain: "Beginners overestimate their skill because they lack the knowledge to see what they don't know.",
+        ex: "The week-one Kubernetes evangelist who declares it the answer to all infrastructure problems. Veterans have seen the dragons."
+      },
+      {
+        n: 73, c: 8, name: "Hanlon's Razor", tags: ["cognitive-bias", "mental-model", "culture"],
+        quote: "Never attribute to malice that which is adequately explained by stupidity or carelessness.",
+        plain: "When something annoying happens, assume oversight, not evil intent.",
+        ex: "A teammate didn't bump the version number. They forgot. They didn't sabotage you."
+      },
+      {
+        n: 74, c: 8, name: "Occam's Razor", tags: ["cognitive-bias", "mental-model", "debugging"],
+        quote: "The simplest explanation is often the most accurate one.",
+        plain: "Start with the simple, likely cause before reaching for exotic theories.",
+        ex: "'It's not the network.' It usually is the network. Or DNS. Check the simple stuff first."
+      },
+      {
+        n: 75, c: 8, name: "Sunk Cost Fallacy", tags: ["cognitive-bias", "decision-making", "project-management"],
+        quote: "Sticking with a choice because you've invested time or energy in it, even when walking away helps you.",
+        plain: "Past investment shouldn't matter for future decisions. The money/time you spent is gone either way.",
+        ex: "18 months into a doomed rewrite, the team knows it won't work — but 'we've invested too much to stop now'."
+      },
+      {
+        n: 76, c: 8, name: "The Map Is Not the Territory", tags: ["mental-model", "architecture", "modeling"],
+        quote: "Our representations of reality are not the same as reality itself.",
+        plain: "Diagrams and models are useful but never complete. Reality has more detail than the map.",
+        ex: "A clean architecture diagram hides the messy, undocumented call paths actually running in production."
+      },
+      {
+        n: 77, c: 8, name: "Confirmation Bias", tags: ["cognitive-bias", "decision-making", "evidence"],
+        quote: "A tendency to favor information that supports our existing beliefs or ideas.",
+        plain: "Once you have a theory, you unconsciously look for evidence that supports it.",
+        ex: "You're sure it's a cache problem. You see logs that confirm it. Hours later you realize the cache was fine — it was a bad config."
+      },
+      {
+        n: 78, c: 8, name: "First Principles Thinking", tags: ["mental-model", "problem-solving", "design"],
+        quote: "Breaking a complex problem into its most basic blocks and then building up from there.",
+        plain: "Reason from facts, not analogies. Don't just copy what was done before.",
+        ex: "SpaceX asked: 'What's the actual material cost of a rocket?' Far less than the price tag — leading to reusable rockets."
+      },
+      {
+        n: 79, c: 8, name: "Inversion", tags: ["mental-model", "problem-solving", "design"],
+        quote: "Solving a problem by considering the opposite outcome and working backward from it.",
+        plain: "Instead of asking 'how do I succeed?', ask 'how would I fail?' — then avoid those things.",
+        ex: "Reliability planning: list every way the service could go down. Each answer becomes an alert, a test, or a defensive control."
+      },
+      {
+        n: 80, c: 8, name: "Cunningham's Law", tags: ["culture", "community", "humor"],
+        quote: "The best way to get the correct answer on the Internet is not to ask a question, it's to post the wrong answer.",
+        plain: "People are more motivated to correct a confident mistake than to answer a polite question.",
+        ex: "Stack Overflow: a bold but slightly wrong answer often draws a flood of corrections within hours."
+      },
+      {
+        n: 81, c: 8, name: "Curse of Knowledge", tags: ["cognitive-bias", "communication", "documentation"],
+        quote: "Once you know something, it becomes nearly impossible to imagine not knowing it.",
+        plain: "Experts forget what beginners don't know — that's why most documentation is confusing.",
+        ex: "'Just clone the repo and run make' — leaving out three env vars, two local services, and a specific compiler version."
+      },
+      {
+        n: 82, c: 8, name: "Survivorship Bias", tags: ["cognitive-bias", "decision-making", "evidence"],
+        quote: "Drawing conclusions from only the cases that survived, while ignoring those that didn't.",
+        plain: "The trail of dead is invisible — and just as informative as the survivors.",
+        ex: "'Netflix uses microservices' — yes, and so did dozens of startups that died trying. Look for failures, not just successes."
+      },
+      {
+        n: 83, c: 8, name: "Planning Fallacy", tags: ["cognitive-bias", "estimation", "project-management"],
+        quote: "People systematically underestimate the time, cost, and risk of future tasks.",
+        plain: "We picture the best-case path through a project, not the average — let alone the worst.",
+        ex: "Use reference-class forecasting: don't estimate from a clean mental picture — look at how long similar projects actually took."
+      },
+
+      {
+        n: 84, c: 9, name: "Miller's Law (7 ± 2)", tags: ["ux", "cognitive-load", "design"],
+        quote: "The number of objects an average person can hold in working memory is about seven, plus or minus two.",
+        plain: "Working memory is small. Cram more than ~7 items into a menu and people start making mistakes.",
+        ex: "Phone numbers (7 digits in many countries) are no accident — right at the edge of what people can hold."
+      },
+      {
+        n: 85, c: 9, name: "Fitts's Law", tags: ["ux", "design", "interaction"],
+        quote: "The time to acquire a target is a function of the distance to and size of the target.",
+        plain: "Big things that are close are easy to click. Small things far away aren't.",
+        ex: "The Mac menu bar sits at the screen's top edge — effectively infinite-sized (you can't overshoot it)."
+      },
+      {
+        n: 86, c: 9, name: "Hick's Law", tags: ["ux", "cognitive-load", "design"],
+        quote: "The time it takes to make a decision increases logarithmically with the number of options.",
+        plain: "More choices = slower decisions. Beyond a point, users freeze entirely.",
+        ex: "Streaming 'browse paralysis' — the more titles on the home page, the less likely you are to actually watch one."
+      },
+      {
+        n: 87, c: 9, name: "Jakob's Law", tags: ["ux", "design", "convention"],
+        quote: "Users spend most of their time on other sites, and they prefer your site to work the same way.",
+        plain: "Users have learned a vocabulary from every other app. Conform where they've already learned a pattern.",
+        ex: "Hamburger menus, search icons, cart icons. Replacing them with novel icons creates friction without reward."
+      },
+      {
+        n: 88, c: 9, name: "Doherty Threshold", tags: ["ux", "performance", "productivity"],
+        quote: "Productivity soars when a computer and its users interact at a pace that ensures neither has to wait — typically below 400 ms.",
+        plain: "Below ~400 ms response time, users stop 'waiting' and just keep going. Above it, productivity drops.",
+        ex: "Type-ahead at 50 ms feels invisible. The same operation at 800 ms feels broken."
+      }
+    ];
+
+    const $ = id => document.getElementById(id);
+    const grid = $('grid');
+    const stats = $('stats');
+    const search = $('search');
+    const chapter = $('chapter');
+    const reset = $('reset');
+    const tagBar = $('tagBar');
+
+    const allTags = Array.from(new Set(LAWS.flatMap(l => l.tags))).sort();
+    let activeTag = null;
+
+    function renderTagBar() {
+      tagBar.innerHTML = '';
+      allTags.forEach(t => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip' + (activeTag === t ? ' active' : '');
+        chip.textContent = t;
+        chip.addEventListener('click', () => {
+          activeTag = (activeTag === t) ? null : t;
+          renderTagBar();
+          render();
+        });
+        tagBar.appendChild(chip);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      const ch = chapter.value;
+      const filtered = LAWS.filter(l => {
+        if (ch && String(l.c) !== ch) return false;
+        if (activeTag && !l.tags.includes(activeTag)) return false;
+        if (q) {
+          const hay = (l.name + ' ' + l.quote + ' ' + l.plain + ' ' + l.ex + ' ' + l.tags.join(' ')).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      stats.textContent = `Showing ${filtered.length} of ${LAWS.length} laws` +
+        (activeTag ? ` · tag: ${activeTag}` : '') +
+        (ch ? ` · chapter ${ch}` : '') +
+        (q ? ` · "${q}"` : '');
+
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'No laws match the current filters.';
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(l => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+      <div class="card-head">
+        <span class="num">${l.n}</span>
+        <span class="ch">Ch ${l.c} · ${escapeHtml(CHAPTERS[l.c])}</span>
+      </div>
+      <h2 class="name">${escapeHtml(l.name)}</h2>
+      <blockquote class="quote">"${escapeHtml(l.quote)}"</blockquote>
+      <p class="plain">${escapeHtml(l.plain)}</p>
+      <div class="example"><span class="label">Example</span>${escapeHtml(l.ex)}</div>
+      <div class="card-tags"></div>
+    `;
+        const tagsEl = card.querySelector('.card-tags');
+        l.tags.forEach(t => {
+          const span = document.createElement('span');
+          span.className = 'card-tag';
+          span.textContent = t;
+          span.addEventListener('click', () => {
+            activeTag = t;
+            renderTagBar();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          tagsEl.appendChild(span);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    search.addEventListener('input', render);
+    chapter.addEventListener('change', render);
+    reset.addEventListener('click', () => {
+      search.value = '';
+      chapter.value = '';
+      activeTag = null;
+      renderTagBar();
+      render();
+      search.focus();
+    });
+
+    renderTagBar();
+    render();
+
+    // ── Theme toggle ──
+    const themeToggle = $('themeToggle');
+    (function initTheme() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        themeToggle.textContent = '☀ Light';
+      }
+    })();
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      if (isDark) {
+        delete document.documentElement.dataset.theme;
+        themeToggle.textContent = '☾ Dark';
+        localStorage.setItem('theme', 'light');
+      } else {
+        document.documentElement.dataset.theme = 'dark';
+        themeToggle.textContent = '☀ Light';
+        localStorage.setItem('theme', 'dark');
+      }
+    });
+
+    // ── Tag bar toggle ──
+    const tagToggle = $('tagToggle');
+    const tagArrow = tagToggle.querySelector('.tag-toggle-arrow');
+    let tagsOpen = true;
+    tagToggle.addEventListener('click', () => {
+      tagsOpen = !tagsOpen;
+      tagBar.classList.toggle('hidden', !tagsOpen);
+      tagArrow.style.transform = tagsOpen ? '' : 'rotate(-90deg)';
+    });
+
+    // ── Back to top ──
+    const backToTop = $('backToTop');
+    window.addEventListener('scroll', () => {
+      backToTop.classList.toggle('visible', window.scrollY > 300);
+    }, { passive: true });
+    backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  </script>
+</body>
+
+</html>

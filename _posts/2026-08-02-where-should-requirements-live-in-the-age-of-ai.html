@@ -1,0 +1,374 @@
+---
+title: "Where Should Requirements Live in the Age of AI?"
+date: 2026-08-02 09:15:21 -0800
+categories: ["tech"]
+tags: ["acceptance criteria", "AI coding agents", "API Contracts", "ci/cd", "Confluence", "cross-functional teams", "docs-as-code", "Engineering Workflow", "git", "Jira", "multi-repo development", "product management", "pull requests", "requirements management", "software requirements", "source of truth", "specification", "traceability"]
+wp_id: 4033
+render_with_liquid: false
+---
+<h2>Rethinking Jira, Confluence, and Git for Multi-Layer Products</h2>
+<p>Software teams have spent the last decade debating where requirements should live. Jira and Confluence became the default answer for most organizations — until AI-assisted development started exposing real cracks in that model. With coding agents now consuming, generating, and acting on requirements directly, it's worth revisiting the question.</p>
+<p>The popular answer in developer circles is "put requirements next to the code." That advice works beautifully for a single-service repo. It falls apart the moment your product spans a web app, iOS and Android clients, a set of backend services, a data pipeline, and an integration layer — which describes most non-trivial products.</p>
+<p>This post lays out the honest trade-offs, then proposes a concrete model: <strong>a dedicated requirements repository</strong>, where each top-level business requirement owns layer-specific sub-requirements beneath it.</p>
+<h2>Table of Contents</h2>
+<ul><li><a href="#the-case-for-jira-confluence">The Case for Jira / Confluence</a><ul><li><a href="#where-it-breaks-down">Where It Breaks Down</a></li>
+</ul>
+</li>
+
+<li><a href="#the-case-for-git-based-requirements">The Case for Git-Based Requirements</a><ul><li><a href="#where-it-breaks-down-1">Where It Breaks Down</a></li>
+</ul>
+</li>
+
+<li><a href="#why-requirements-next-to-the-code-fails-for-multi-layer-products">Why "Requirements Next to the Code" Fails for Multi-Layer Products</a></li>
+
+<li><a href="#the-real-shift-ai-agents-changed-the-cost-benefit-calculation">The Real Shift: AI Agents Changed the Cost-Benefit Calculation</a></li>
+
+<li><a href="#recommendation-a-dedicated-requirements-repository">Recommendation: A Dedicated Requirements Repository</a><ul><li><a href="#why-a-separate-repo-works">Why a Separate Repo Works</a></li>
+
+<li><a href="#sample-hierarchy-structure">Sample Hierarchy Structure</a></li>
+
+<li><a href="#what-goes-in-the-top-level-requirement-vs-a-layer-sub-requirement">What Goes in the Top-Level Requirement vs. a Layer Sub-Requirement</a></li>
+
+<li><a href="#a-front-matter-convention-agents-can-rely-on">A Front-Matter Convention Agents Can Rely On</a></li>
+</ul>
+</li>
+
+<li><a href="#making-it-work-in-practice">Making It Work in Practice</a><ul><li><a href="#1-keep-jira-and-confluence-for-what-theyre-genuinely-good-at">1. Keep Jira and Confluence for what they're genuinely good at</a></li>
+
+<li><a href="#2-automate-the-sync-never-hand-maintain-two-copies">2. Automate the sync; never hand-maintain two copies</a></li>
+
+<li><a href="#3-wire-traceability-into-ci">3. Wire traceability into CI</a></li>
+
+<li><a href="#4-make-requirement-authoring-an-explicit-step-in-the-agent-workflow">4. Make requirement authoring an explicit step in the agent workflow</a></li>
+
+<li><a href="#5-give-non-technical-stakeholders-a-path-in">5. Give non-technical stakeholders a path in</a></li>
+
+<li><a href="#6-keep-application-repos-thin-and-pointed">6. Keep application repos thin and pointed</a></li>
+</ul>
+</li>
+
+<li><a href="#agents-automate-most-of-this-across-repos">Agents Automate Most of This Across Repos</a><ul><li><a href="#read-the-whole-requirement-then-work-in-one-repo">Read the whole requirement, then work in one repo</a></li>
+
+<li><a href="#change-the-contract-once-open-the-rest-of-the-prs">Change the contract once, open the rest of the PRs</a></li>
+
+<li><a href="#the-chores-in-this-post-are-agent-jobs">The chores in this post are agent jobs</a></li>
+
+<li><a href="#what-stays-with-people">What stays with people</a></li>
+</ul>
+</li>
+
+<li><a href="#honest-trade-offs-of-the-separate-repo">Honest Trade-Offs of the Separate Repo</a><ul><li><a href="#a-phased-path-forward">A Phased Path Forward</a></li>
+</ul>
+</li>
+
+<li><a href="#bottom-line">Bottom Line</a></li>
+</ul>
+<h2 id="the-case-for-jira-confluence">The Case for Jira / Confluence</h2>
+<p>Jira and Confluence didn't become industry standards by accident.</p>
+<p><strong>Built for non-technical stakeholders.</strong> Product managers, designers, compliance, and executives need to write and review requirements without touching a terminal or learning Markdown. The WYSIWYG editor and ticket workflows keep the barrier to entry low.</p>
+<p><strong>Mature workflow and process tooling.</strong> Sprint boards, approval flows, status transitions, notifications, and cross-team visibility are battle-tested. Enterprise governance — audit trails, sign-offs, regulatory evidence — is usually easier to satisfy in Jira than in a Git repo.</p>
+<p><strong>Rich linking across the business.</strong> Requirements link naturally to epics, OKRs, customer tickets, support escalations, and roadmaps — systems that live entirely outside the codebase.</p>
+<p><strong>Org-wide discoverability.</strong> Search and permissions in Confluence are designed for a broad audience, not just engineers with repo access.</p>
+<h3 id="where-it-breaks-down">Where It Breaks Down</h3>
+<ul><li><strong>Drift from reality.</strong> A ticket says one thing; the shipped code does another. Nothing enforces the link.</li>
+
+<li><strong>Weak versioning.</strong> Page history exists, but there are no real diffs, no branches, no pull-request-style review of a requirement change.</li>
+
+<li><strong>Poor machine-readability.</strong> Requirements end up scattered across prose, comments, attachments, and page trees — hard for tooling (and agents) to parse reliably.</li>
+
+<li><strong>Context switching.</strong> Engineers and agents must leave the working environment to find a "source of truth" that is often stale.</li>
+
+<li><strong>No structural relationship between layers.</strong> A requirement that spans web, mobile, and services becomes a ticket with a comment thread, not a structured decomposition.</li>
+</ul>
+<h2 id="the-case-for-git-based-requirements">The Case for Git-Based Requirements</h2>
+<p>Storing requirements as Markdown and YAML under version control — "docs-as-code" — has real advantages, and AI agents amplify most of them.</p>
+<p><strong>Real version control.</strong> Full diff history, blame, branching, and merge review. The same rigor you apply to code applies to the requirement.</p>
+<p><strong>Machine-native for AI agents.</strong> This is the decisive one. Coding agents read repositories natively. Structured Markdown with front-matter becomes directly consumable context — no API pagination against Jira, no scraping a Confluence export, no stale cache.</p>
+<p><strong>Reviewable change.</strong> Changing a requirement becomes a pull request with reviewers, discussion, and an approval record — which, incidentally, is often <em>better</em> audit evidence than a Confluence page history.</p>
+<p><strong>Automatable.</strong> Requirements-as-code can be linted, validated against a schema, checked for orphaned IDs, and used to generate test scaffolding or traceability matrices in CI.</p>
+<h3 id="where-it-breaks-down-1">Where It Breaks Down</h3>
+<ul><li><strong>Excludes non-technical stakeholders.</strong> Asking a product manager or compliance reviewer to author Markdown via pull requests is a genuine adoption barrier.</li>
+
+<li><strong>No native process layer.</strong> Git gives you no sprint board, no approval chain, no stakeholder notifications.</li>
+
+<li><strong>And the big one: "next to the code" does not survive contact with a multi-layer product.</strong></li>
+</ul>
+<h2 id="why-requirements-next-to-the-code-fails-for-multi-layer-products">Why "Requirements Next to the Code" Fails for Multi-Layer Products</h2>
+<p>Consider a straightforward requirement: <em>"A member can update their payment method and see the change reflected immediately."</em></p>
+<p>That single requirement touches:</p>
+<ul><li>the <strong>web</strong> app (settings UI, validation, error states)</li>
+
+<li><strong>iOS</strong> and <strong>Android</strong> (platform-native payment sheets, different biometric confirmation flows)</li>
+
+<li>a <strong>payments service</strong> (tokenization, PSP integration, idempotency)</li>
+
+<li>a <strong>profile/account service</strong> (ownership, entitlement checks)</li>
+
+<li>a <strong>notification service</strong> (confirmation email/push)</li>
+
+<li><strong>data and analytics</strong> (event schema, reporting)</li>
+
+<li><strong>compliance</strong> (PCI scope, audit logging, data retention)</li>
+</ul>
+<p>If you co-locate requirements with code, you now have seven fragments of one requirement in seven repositories, with:</p>
+<ul><li><strong>No single authoritative statement.</strong> Which repo holds the real acceptance criteria? All of them hold a slice; none holds the whole.</li>
+
+<li><strong>Guaranteed divergence.</strong> The iOS fragment gets updated; the services fragment doesn't. Nobody notices for two sprints.</li>
+
+<li><strong>Broken traceability.</strong> Answering "what does the product actually promise here, and is it fully delivered?" requires grepping seven repos and reconciling by hand.</li>
+
+<li><strong>Permission mismatch.</strong> Product, QA, and compliance need to read and write requirements. They rarely have — or should have — write access to every application repo.</li>
+
+<li><strong>A hostile surface for AI agents.</strong> An agent working in the mobile repo has no visibility into the contract the services team committed to. It will confidently generate code against half a requirement.</li>
+
+<li><strong>Lifecycle mismatch.</strong> Code repos get archived, split, merged, rewritten in another language. Requirements outlive all of that.</li>
+</ul>
+<p>The instinct behind "next to the code" is correct — requirements should be versioned, diffable, and agent-readable. The mistake is assuming proximity to <em>one</em> codebase is what delivers that.</p>
+<h2 id="the-real-shift-ai-agents-changed-the-cost-benefit-calculation">The Real Shift: AI Agents Changed the Cost-Benefit Calculation</h2>
+<p>Historically, the Jira/Confluence trade-off was tolerable because <em>humans</em> were the primary readers of requirements, and humans tolerate ambiguity, staleness, and hunting across tools reasonably well.</p>
+<p>Agents do not. When an engineering org relies on AI agents to turn requirements into code, three things become true:</p>
+<ol><li><strong>Machine-readability stops being a nice-to-have.</strong> An agent performs dramatically better against structured, versioned Markdown than against a rendered page behind a proprietary API.</li>
+
+<li><strong>Freshness matters more than ever.</strong> An agent acting on a stale requirement doesn't produce a wrong comment — it produces shipped code, tests that codify the wrong behavior, and a PR that looks convincing.</li>
+
+<li><strong>Hand-written requirements are shrinking.</strong> Teams increasingly generate requirements <em>with</em> AI — from discovery calls, transcripts, support tickets, or even reverse-engineered from existing code. When the requirement is itself a generated artifact, the argument for a heavyweight human-authoring tool weakens, and the argument for a reviewable, versioned, structured artifact strengthens.</li>
+</ol>
+<p>A fourth point matters specifically for multi-layer products: <strong>agents need the cross-layer contract, not just their slice of it.</strong> The mobile agent needs to know the API shape the services team committed to. The services agent needs to know the error states the web team will render. That shared contract has to live somewhere both can read.</p>
+<h2 id="recommendation-a-dedicated-requirements-repository">Recommendation: A Dedicated Requirements Repository</h2>
+<p>Rather than scattering requirements across application repos or leaving them in Confluence, create <strong>one requirements repository per product (or per product line)</strong> that serves as the engineering source of truth.</p>
+<p>The organizing principle: <strong>a top-level requirement captures the business intent and shared contract; layer-specific sub-requirements hang beneath it.</strong></p>
+<h3 id="why-a-separate-repo-works">Why a Separate Repo Works</h3>
+<figure class="wp-block-table"><table><tbody><tr><th>Concern</th><th>How the dedicated repo addresses it</th></tr><tr><td>Cross-layer coherence</td><td>One parent requirement holds the shared contract; layers decompose beneath it</td></tr><tr><td>Versioning &amp; review</td><td>Full Git history, PR-based review, diffs on requirement changes</td></tr><tr><td>Agent consumption</td><td>A single repo an agent can clone, index, or receive as context — the whole picture, not a fragment</td></tr><tr><td>Access control</td><td>Product, QA, and compliance get write access here without touching application repos</td></tr><tr><td>Traceability</td><td>Stable requirement IDs referenced from commits, PRs, tests, and Jira</td></tr><tr><td>Lifecycle independence</td><td>Survives repo splits, rewrites, and platform migrations</td></tr><tr><td>Stakeholder inclusion</td><td>Web-based Git editors, or a Jira-to-repo automation, keep non-engineers in the loop</td></tr></tbody></table></figure>
+<h3 id="sample-hierarchy-structure">Sample Hierarchy Structure</h3>
+<pre class="wp-block-code"><code>product-requirements/                      # the dedicated requirements repository
+│
+├── README.md                              # how to author, review, and consume requirements
+├── CODEOWNERS                             # layer owners auto-assigned as PR reviewers
+├── CONTRIBUTING.md                         # PR workflow, naming rules, review SLAs
+│
+├── .schemas/
+│   ├── requirement.schema.json            # front-matter schema (validated in CI)
+│   └── acceptance-criteria.schema.json
+│
+├── .github/workflows/
+│   ├── validate-requirements.yml          # schema lint, ID uniqueness, broken-link check
+│   ├── traceability-report.yml            # generates coverage matrix: req → code → test
+│   └── sync-jira.yml                       # two-way status/link sync with Jira
+│
+├── glossary.md                            # shared domain vocabulary (high-value agent context)
+│
+├── standards/                             # cross-cutting, applies to every requirement
+│   ├── accessibility.md                   # WCAG baseline
+│   ├── security-baseline.md
+│   ├── privacy-and-data-retention.md
+│   ├── observability.md
+│   └── performance-budgets.md
+│
+├── domains/
+│   ├── membership/
+│   │   ├── domain.md                      # domain overview, owners, boundaries
+│   │   │
+│   │   ├── REQ-MEM-014-update-payment-method/
+│   │   │   ├── requirement.md             # ← TOP-LEVEL REQUIREMENT
+│   │   │   │                              #   intent, scope, personas, business rules,
+│   │   │   │                              #   end-to-end acceptance criteria, NFRs,
+│   │   │   │                              #   open questions, decision log
+│   │   │   │
+│   │   │   ├── contracts/                 # the shared, cross-layer agreement
+│   │   │   │   ├── api-payment-method.openapi.yaml
+│   │   │   │   ├── events.asyncapi.yaml
+│   │   │   │   ├── error-codes.md
+│   │   │   │   └── state-machine.md
+│   │   │   │
+│   │   │   ├── layers/                    # ← LAYER SUB-REQUIREMENTS
+│   │   │   │   ├── web.md                 # REQ-MEM-014-WEB
+│   │   │   │   ├── mobile-ios.md          # REQ-MEM-014-IOS
+│   │   │   │   ├── mobile-android.md      # REQ-MEM-014-AND
+│   │   │   │   ├── service-payments.md    # REQ-MEM-014-SVC-PAY
+│   │   │   │   ├── service-profile.md     # REQ-MEM-014-SVC-PRF
+│   │   │   │   ├── service-notifications.md
+│   │   │   │   ├── data-analytics.md      # events, schema, reporting
+│   │   │   │   └── integration-psp.md     # third-party payment provider
+│   │   │   │
+│   │   │   ├── test/
+│   │   │   │   ├── acceptance.feature     # Gherkin, machine-readable
+│   │   │   │   └── test-strategy.md
+│   │   │   │
+│   │   │   └── assets/
+│   │   │       ├── flow-diagram.md         # Mermaid, diffable
+│   │   │       └── design-links.md         # Figma references
+│   │   │
+│   │   └── REQ-MEM-021-membership-renewal/
+│   │       └── ...                        # same structure
+│   │
+│   ├── payments/
+│   ├── learning-platform/
+│   └── identity/
+│
+├── platform/                              # requirements with no single business owner
+│   ├── REQ-PLT-003-sso-migration/
+│   └── REQ-PLT-007-audit-logging/
+│
+└── archive/                               # superseded requirements, kept for traceability
+    └── REQ-MEM-009-legacy-billing/</code></pre>
+<h3 id="what-goes-in-the-top-level-requirement-vs-a-layer-sub-requirement">What Goes in the Top-Level Requirement vs. a Layer Sub-Requirement</h3>
+<p><code>requirement.md</code><strong> (top level) — the <em>what</em> and <em>why</em>:</strong></p>
+<ul><li>Business intent and the problem being solved</li>
+
+<li>Personas and scope (explicitly including what is out of scope)</li>
+
+<li>Business rules that are true regardless of platform</li>
+
+<li>End-to-end acceptance criteria, in Given/When/Then form</li>
+
+<li>Non-functional requirements (latency, availability, accessibility, compliance)</li>
+
+<li>Links to every layer sub-requirement, with status</li>
+
+<li>Decision log — what was considered and rejected, and why</li>
+</ul>
+<p><code>layers/*.md</code><strong> (sub-requirements) — the <em>how</em>, per layer:</strong></p>
+<ul><li>Platform-specific behavior and constraints (iOS biometric confirmation differs from web)</li>
+
+<li>UI states, validation, and error handling for that layer</li>
+
+<li>The layer's slice of the API/event contract, referencing <code>contracts/</code></li>
+
+<li>Layer-specific acceptance criteria and edge cases</li>
+
+<li>Owning team and target repo(s)</li>
+
+<li>Explicit dependencies on other layers</li>
+</ul>
+<h3 id="a-front-matter-convention-agents-can-rely-on">A Front-Matter Convention Agents Can Rely On</h3>
+<p>Every requirement file should open with structured metadata. This is what makes the repo an effective context source rather than a pile of prose.</p>
+<pre class="wp-block-code"><code>---
+id: REQ-MEM-014-IOS
+parent: REQ-MEM-014
+title: Update payment method — iOS client
+layer: mobile-ios
+status: in-development        # draft | approved | in-development | delivered | deprecated
+owner: mobile-team
+jira: MEM-4821
+repos:
+  - org/member-app-ios
+contracts:
+  - contracts/api-payment-method.openapi.yaml
+depends_on:
+  - REQ-MEM-014-SVC-PAY
+authored_by: ai-assisted       # human | ai-assisted | ai-generated
+reviewed_by: &#91;j.doe, a.patel]
+last_reviewed: 2026-09-12
+---</code></pre>
+<p>The <code>authored_by</code> field matters more than it looks. When most requirements are AI-drafted, knowing which ones received genuine human scrutiny is essential for triaging risk.</p>
+<h2 id="making-it-work-in-practice">Making It Work in Practice</h2>
+<h3 id="1-keep-jira-and-confluence-for-what-theyre-genuinely-good-at">1. Keep Jira and Confluence for what they're genuinely good at</h3>
+<p>Epics, roadmaps, OKRs, sprint tracking, stakeholder communication, customer-facing commitments, and executive reporting stay where they are. Do not attempt a full migration — the organizational cost is high and the benefit is low.</p>
+<p><strong>Division of labor:</strong></p>
+<ul><li><strong>Jira</strong> owns the <em>why now</em> — priority, business justification, delivery status, who's working on it.</li>
+
+<li><strong>Confluence</strong> owns the <em>narrative</em> — strategy documents, research, decision context for a broad audience.</li>
+
+<li><strong>The requirements repo</strong> owns the <em>what and how</em> — the precise, versioned, agent-consumable specification.</li>
+</ul>
+<p>Where they conflict, <strong>the repo is authoritative for engineering work</strong>, because it's the artifact that gets reviewed alongside implementation.</p>
+<h3 id="2-automate-the-sync-never-hand-maintain-two-copies">2. Automate the sync; never hand-maintain two copies</h3>
+<ul><li>Creating a Jira ticket generates a requirement stub in the repo via automation.</li>
+
+<li>The requirement's front-matter carries the Jira key; CI keeps status fields aligned.</li>
+
+<li>PRs in application repos reference requirement IDs; a bot posts the link back to Jira.</li>
+</ul>
+<p>Two hand-maintained copies of a requirement guarantee two divergent requirements.</p>
+<h3 id="3-wire-traceability-into-ci">3. Wire traceability into CI</h3>
+<ul><li>Commit messages and PR titles in application repos include the requirement ID (<code>REQ-MEM-014-IOS</code>).</li>
+
+<li>A scheduled job in the requirements repo generates a <strong>traceability matrix</strong>: requirement → layer → repo → PR → test → status.</li>
+
+<li>CI flags orphans in both directions: requirements with no implementing PR, and PRs referencing no requirement.</li>
+</ul>
+<p>This matrix is also excellent audit evidence — often better than what Confluence produces.</p>
+<h3 id="4-make-requirement-authoring-an-explicit-step-in-the-agent-workflow">4. Make requirement authoring an explicit step in the agent workflow</h3>
+<p>Since most requirements are now AI-assisted rather than hand-written, build the authoring step into the workflow rather than leaving it to a prompt in someone's chat history:</p>
+<ol><li>An agent drafts the top-level requirement and layer sub-requirements from the ticket, discovery notes, or transcript.</li>
+
+<li>Layer owners review via pull request — CODEOWNERS routes each layer file to the right team.</li>
+
+<li>Only after merge does implementation begin, with the merged requirement as agent context.</li>
+</ol>
+<p>The critical discipline: <strong>the merged, reviewed artifact is the requirement — not the prompt, not the chat log, not the agent's summary.</strong></p>
+<h3 id="5-give-non-technical-stakeholders-a-path-in">5. Give non-technical stakeholders a path in</h3>
+<ul><li>Browser-based Git editing with a PR template handles most casual edits.</li>
+
+<li>For the rest, a lightweight form or Jira-to-repo automation generates a draft that engineers refine.</li>
+
+<li>Rendered documentation (MkDocs, Docusaurus, or Backstage TechDocs) gives read-only stakeholders a clean, searchable view without requiring repo literacy.</li>
+</ul>
+<h3 id="6-keep-application-repos-thin-and-pointed">6. Keep application repos thin and pointed</h3>
+<p>Each application repo carries a small <code>REQUIREMENTS.md</code> that lists the requirement IDs it implements and links to the requirements repo. If you use agent configuration files (<code>CLAUDE.md</code>, <code>AGENTS.md</code>, or similar), point them at the requirements repo so agents pull the full cross-layer context by default rather than working from a fragment.</p>
+<h2 id="agents-automate-most-of-this-across-repos">Agents Automate Most of This Across Repos</h2>
+<p>The model above is a lot of moving parts: stubs, schemas, contracts, layer files, Jira keys, a traceability matrix, and a change that lands in seven application repositories. People should not be the courier between those repos. An agent that can read the requirements repository and every application repo named in <code>repos:</code> can carry most of the work this post describes. What remains for people is the part that was always the point: deciding what the product promises, and approving the artifact that says so.</p>
+<h3 id="read-the-whole-requirement-then-work-in-one-repo">Read the whole requirement, then work in one repo</h3>
+<p>An agent opened in <code>member-app-ios</code> should not stop at <code>layers/mobile-ios.md</code>. With the requirements repo in reach, it follows <code>parent</code> and reads the rest before it writes code:</p>
+<ul><li>the top-level <code>requirement.md</code> — intent, scope, and end-to-end acceptance criteria</li>
+
+<li><code>contracts/</code> — the API, events, error codes, and state machine every layer shares</li>
+
+<li>each <code>depends_on</code> layer, so it sees what the payments service actually committed to</li>
+
+<li><code>standards/</code> and <code>glossary.md</code>, which apply to every requirement</li>
+</ul>
+<p>That is the practical fix for the hostile surface described earlier. The mobile agent generates against the shared contract, not against the slice that happens to live in the repo it was opened in.</p>
+<p>The same read works in the other direction. An agent in the payments service reads the error states web and mobile will render, because those layer files sit next to its own.</p>
+<h3 id="change-the-contract-once-open-the-rest-of-the-prs">Change the contract once, open the rest of the PRs</h3>
+<p>When a shared contract changes — a new error code, a field added to the payment-method API — the agent treats that as one change with several homes. <code>repos:</code> and <code>depends_on</code> already name every codebase involved. From that list it opens a coordinated set of pull requests:</p>
+<ol><li>The contract and any affected layer files, in the requirements repo.</li>
+
+<li>The implementing change in each application repo that consumes the contract: web, iOS, Android, and the services.</li>
+
+<li>A short update to each repo's <code>REQUIREMENTS.md</code> when a layer is added, split, or marked delivered.</li>
+</ol>
+<p>Reviewers still approve each pull request in the repo they own. The agent is what keeps the set consistent, so the iOS fragment does not move ahead while the services fragment sits still for two sprints.</p>
+<h3 id="the-chores-in-this-post-are-agent-jobs">The chores in this post are agent jobs</h3>
+<p>Most of the mechanics above are repetitive, structured, and specified well enough for an agent to run them across repositories:</p>
+<figure class="wp-block-table"><table><tbody><tr><th>Work described in this post</th><th>What the agent does across repos</th></tr><tr><td>Requirement drafting</td><td>Drafts the top-level file and each layer file from a Jira ticket, a transcript, or discovery notes, and opens one pull request</td></tr><tr><td>Schema and hygiene</td><td>Lints front-matter against <code>.schemas/</code>, checks that IDs are unique, and flags broken links to <code>contracts/</code></td></tr><tr><td>Jira sync</td><td>Creates the requirement stub when a ticket opens, writes the Jira key into front-matter, and posts implementing PR links back onto the ticket</td></tr><tr><td>Traceability</td><td>Walks requirement → layer → <code>repos</code> → pull requests → tests, and writes the matrix</td></tr><tr><td>Orphans, both directions</td><td>Flags a requirement with no implementing PR, and an application PR whose title cites no requirement ID</td></tr><tr><td>Divergence</td><td>Notices that <code>mobile-ios.md</code> changed while <code>service-payments.md</code> and its repo did not, and opens the missing follow-up</td></tr><tr><td>Test scaffolding</td><td>Turns <code>acceptance.feature</code> into test stubs in the repositories named for that layer</td></tr><tr><td>Agent configuration</td><td>Keeps <code>AGENTS.md</code> or <code>CLAUDE.md</code> in each application repo pointed at the parent requirement and its contracts</td></tr><tr><td>Stakeholder view</td><td>Regenerates the rendered docs site from the merged repo, so readers see the reviewed spec rather than a chat log</td></tr></tbody></table></figure>
+<p>Status fields, cross-repo searches, and stale layer files are the agent's job. CI still enforces the checks; the agent is what prepares the change and repairs the drift before a person has to go looking.</p>
+<h3 id="what-stays-with-people">What stays with people</h3>
+<p>Cross-repo automation does not replace the review. The agent drafts, links, and implements. People still own:</p>
+<ul><li><strong>Intent and scope.</strong> What problem this solves, and what is explicitly out of scope.</li>
+
+<li><strong>The merge on the requirements repo.</strong> The requirement is the merged, reviewed file. The prompt, the chat log, and the agent's summary are drafts until that merge.</li>
+
+<li><strong>Cross-team judgment.</strong> Whether iOS should diverge from web, whether a contract change stays backward compatible, and whether compliance scope changed.</li>
+
+<li><strong>When the full structure applies.</strong> A small, single-repo change can take the lightweight path. A person, or a written rule a person approved, decides that — not the agent, by default.</li>
+</ul>
+<p>Give the agent read access to the requirements repo and to every repository listed in <code>repos:</code>, point its configuration there by default, and keep merge rights with the reviewers CODEOWNERS already names. The cross-repo work in this post then becomes execution. The scarce part — what the product promises, across every layer — stays with the people who can be held to it.</p>
+<h2 id="honest-trade-offs-of-the-separate-repo">Honest Trade-Offs of the Separate Repo</h2>
+<p>This model is not free. Be clear-eyed about its costs:</p>
+<ul><li><strong>It is another repo to govern.</strong> Ownership, review SLAs, and hygiene need an explicit owner, or it becomes a graveyard.</li>
+
+<li><strong>Physical separation from code reintroduces drift risk.</strong> The mitigation is CI traceability checks and a hard rule that requirement changes and implementation PRs cross-reference each other — but the risk is real and you must actively manage it.</li>
+
+<li><strong>Some duplication with Jira is unavoidable.</strong> Keep it to identifiers and status only; automate the rest.</li>
+
+<li><strong>Structure can ossify into bureaucracy.</strong> Not every change needs a full requirement folder. Define a lightweight path for small changes and reserve the full structure for anything spanning more than one layer.</li>
+
+<li><strong>Adoption requires a real mandate.</strong> A requirements repo that half the teams ignore is worse than Confluence, because now there are three sources of truth instead of two.</li>
+</ul>
+<h3 id="a-phased-path-forward">A Phased Path Forward</h3>
+<ol><li><strong>Pilot (4–6 weeks).</strong> One domain, two or three genuinely cross-layer requirements. Prove the structure before standardizing it.</li>
+
+<li><strong>Codify.</strong> Lock the front-matter schema, ID convention, and PR workflow. Add CI validation.</li>
+
+<li><strong>Automate.</strong> Jira sync and the traceability matrix. Do not scale without these.</li>
+
+<li><strong>Integrate with agents.</strong> Point agent configuration at the requirements repo; measure whether generated code quality improves.</li>
+
+<li><strong>Scale by domain, and only forward.</strong> New requirements go into the repo. Migrate historical requirements only where there's active work — bulk-migrating dead Confluence pages is wasted effort.</li>
+</ol>
+<h2 id="bottom-line">Bottom Line</h2>
+<p>Jira and Confluence aren't going away, and they shouldn't. They remain the right tools for business process and stakeholder-facing work. But treating them as the source of truth for <em>engineering</em> requirements is an increasing liability when agents are doing the implementation.</p>
+<p>"Put requirements next to the code" gets the principle right and the location wrong. For any product spanning web, mobile, services, and data, a <strong>dedicated requirements repository with layer-specific decomposition beneath a top-level requirement</strong> delivers what co-location promises — versioning, diffs, review, machine-readability — without shattering a single requirement across seven codebases.</p>
+<p>The teams that get the most leverage from AI agents will be the ones who stop treating requirements as static tickets and start treating them as structured, versioned, reviewable artifacts that describe the whole system rather than one slice of it. Those same agents can then carry the work across repositories: drafting the layers, keeping the shared contract and the implementing pull requests in step, and flagging the slice that drifted.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“The merged, reviewed artifact is the requirement — not the prompt, not the chat log, not the agent's summary.”-Rushi</div>

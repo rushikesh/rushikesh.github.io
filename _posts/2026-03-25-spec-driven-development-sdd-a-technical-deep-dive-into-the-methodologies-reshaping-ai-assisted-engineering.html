@@ -1,0 +1,272 @@
+---
+title: "Spec-Driven Development (SDD): A Technical Deep Dive into the Methodologies Reshaping AI-Assisted Engineering"
+date: 2026-03-25 11:05:36 -0800
+categories: ["tech"]
+tags: ["AI agents", "AI-Assisted Engineering", "Amazon Kiro", "BMAD", "Context Engineering", "Developer Tooling", "GitHub Spec-Kit", "OpenSpec", "Requirements Engineering", "SDD", "Software Architecture", "Spec-Driven Development", "Tessl", "Vibe Coding"]
+wp_id: 3712
+render_with_liquid: false
+---
+<p>Vibe coding broke as fast as it shipped. Spec-Driven Development is the industry's course correction — putting structured specs, not chat prompts, at the center of AI-assisted engineering. This post compares the leading SDD frameworks, their trade-offs, and when (or whether) to adopt one.</p>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul><li><a href="#introduction-from-vibe-coding-to-verified-intent">Introduction: From Vibe Coding to Verified Intent</a></li>
+
+<li><a href="#the-sdd-maturity-spectrum">The SDD Maturity Spectrum</a></li>
+
+<li><a href="#the-core-sdd-lifecycle">The Core SDD Lifecycle</a></li>
+
+<li><a href="#framework-deep-dives">Framework Deep Dives</a><ul><li><a href="#1-github-spec-kit">GitHub Spec-Kit</a></li>
+
+<li><a href="#2-openspec">OpenSpec</a></li>
+
+<li><a href="#3-bmad-method">BMAD Method</a></li>
+
+<li><a href="#4-amazon-kiro">Amazon Kiro</a></li>
+
+<li><a href="#5-tessl">Tessl</a></li>
+
+<li><a href="#6-no-framework-manual-sdd--none">No Framework</a></li>
+</ul>
+</li>
+
+<li><a href="#comparative-analysis">Comparative Analysis</a></li>
+
+<li><a href="#the-case-against-sdd">The Case Against SDD</a></li>
+
+<li><a href="#the-case-for-sdd">The Case For SDD</a></li>
+
+<li><a href="#practical-recommendations">Practical Recommendations</a></li>
+
+<li><a href="#looking-ahead">Looking Ahead</a></li>
+</ul>
+<h2 id="introduction-from-vibe-coding-to-verified-intent">Introduction: From Vibe Coding to Verified Intent</h2>
+<p>In early 2025, Andrej Karpathy coined the term "vibe coding" — the practice of casually prompting AI models to generate code with minimal structure or planning. Within months, the approach became ubiquitous. By mid-2025, 25% of Y Combinator's Winter 2025 cohort reportedly had codebases that were 95% AI-generated.</p>
+<p>The results were impressive — and deeply fragile. Projects that spun up in hours collapsed under maintenance. AI agents hallucinated APIs, mixed library versions, introduced unintended side effects, and confidently declared tasks "complete" when they were anything but. The core problem was not one of AI capability, but of&nbsp;<em>specification</em>: developers struggled to articulate precise intent, and AI had no persistent memory of architectural decisions or constraints.</p>
+<p><strong>Spec-Driven Development (SDD)</strong>&nbsp;emerged as the industry's response: a paradigm that places structured, often machine-readable specifications at the center of the development lifecycle, treating the spec, not the code, as the primary artifact. Code becomes the "last-mile" output, generated from and validated against a rigorously defined specification that serves as the single source of truth for both human developers and AI agents.</p>
+<p>This post examines the leading SDD frameworks —&nbsp;<strong>GitHub Spec-Kit</strong>,&nbsp;<strong>OpenSpec</strong>,&nbsp;<strong>BMAD Method</strong>,&nbsp;<strong>Amazon Kiro</strong>,&nbsp;<strong>Tessl</strong>, and the deliberate choice of using&nbsp;<strong>no framework at all</strong>&nbsp;— along with the arguments for and against the entire paradigm.</p>
+<h2 id="the-sdd-maturity-spectrum">The SDD Maturity Spectrum</h2>
+<p>Before comparing tools, it helps to understand that SDD is not monolithic. The community has broadly identified three maturity levels:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Maturity Level</th><th>Description</th><th>Spec Lifecycle</th><th>Who Targets This</th></tr></thead><tbody><tr><td><strong>Level 1: Spec-First</strong></td><td>A spec is written for a specific task and consumed by AI during development. It may be discarded afterward.</td><td>Ephemeral — created, used, forgotten</td><td>Manual SDD workflows, lightweight tools</td></tr><tr><td><strong>Level 2: Spec-Anchored</strong></td><td>The spec is a living document maintained throughout a feature's lifecycle. Changes start with the spec; code is regenerated accordingly.</td><td>Persistent — updated with each change</td><td>Spec-Kit, OpenSpec, Kiro, BMAD</td></tr><tr><td><strong>Level 3: Spec-as-Source</strong></td><td>The spec is the&nbsp;<em>only</em>&nbsp;artifact humans edit. Code is a transient, compiled output — never directly modified by hand.</td><td>Permanent — code is disposable</td><td>Tessl Framework (aspirational), GitHub's long-term vision</td></tr></tbody></table></figure>
+<p>Most current tools operate at Level 2 and aspire toward Level 3. The distinction matters because it sets expectations: a Level 1 tool brings discipline to prototyping, while a Level 3 tool proposes a fundamental redefinition of what software maintenance means.</p>
+<h2 id="the-core-sdd-lifecycle">The Core SDD Lifecycle</h2>
+<p>Despite differences in philosophy and tooling, virtually all SDD implementations follow a four-phase lifecycle:</p>
+<ol><li><strong>Specify</strong>&nbsp;— Define the&nbsp;<em>what</em>&nbsp;and&nbsp;<em>why</em>. User journeys, business requirements, success criteria, and acceptance criteria are written in structured natural language (typically Markdown).</li>
+
+<li><strong>Plan</strong>&nbsp;— Define the&nbsp;<em>how</em>. Technical architecture, stack selection, dependency analysis, and design decisions are documented.</li>
+
+<li><strong>Task</strong>&nbsp;— Decompose the plan into discrete, atomic implementation units, ordered by dependency.</li>
+
+<li><strong>Implement</strong>&nbsp;— AI agents execute the tasks, guided and constrained by the spec artifacts. Humans review, validate, and iterate.</li>
+</ol>
+<p>The critical distinction from traditional waterfall is that these phases are meant to be&nbsp;<em>iterative within a change scope</em>&nbsp;— you specify, plan, and implement a single feature or bugfix, not the entire system upfront.</p>
+<h2 id="framework-deep-dives">Framework Deep Dives</h2>
+<h3 id="1-github-spec-kit">1. GitHub Spec-Kit</h3>
+<p><strong>Philosophy:</strong>&nbsp;Tool-agnostic, spec-anchored development with a constitution-first approach.</p>
+<p>Spec-Kit is GitHub's open-source CLI for structured AI-assisted development, released in September 2025. It provides templates, prompts, and a bash-based workflow engine that works across multiple coding assistants including GitHub Copilot, Claude Code, Gemini CLI, and Cursor.</p>
+<p><strong>Workflow:</strong>&nbsp;<code>Constitution → 𝄆 Specify → Plan → Tasks 𝄇</code></p>
+<p>The "constitution" is Spec-Kit's distinguishing concept — a set of immutable project principles (coding standards, architectural constraints, security policies) that govern all subsequent development. Every specification, plan, and task is generated in the context of this constitution. The inner loop of specify → plan → tasks repeats for each feature.</p>
+<p><strong>Strengths:</strong></p>
+<ul><li>Agent-agnostic: templates are optimized for different AI assistants, ensuring workflow consistency regardless of tool.</li>
+
+<li>The constitution concept provides persistent architectural governance that survives across many change cycles.</li>
+
+<li>Each phase requires explicit human approval before proceeding, preventing runaway automation.</li>
+
+<li>Generates rich artifacts: OpenAPI specs for HTTP APIs, structured user stories, and acceptance criteria.</li>
+</ul>
+<p><strong>Limitations:</strong></p>
+<ul><li>Heavyweight for small changes. A single date-display feature reportedly produced 8 files and 1,300 lines of specification text.</li>
+
+<li>Python 3.11+ dependency (via&nbsp;<code>uvx</code>) adds friction for teams not in the Python ecosystem.</li>
+
+<li>Still experimental (version 0.0.30+ as of late 2025) with rapidly changing features and documentation that can lag behind.</li>
+
+<li>Greenfield bias — retrofitting into existing codebases is difficult.</li>
+
+<li>Once initialized with a specific AI tool, switching is non-trivial.</li>
+</ul>
+<h3 id="2-openspec">2. OpenSpec</h3>
+<p><strong>Philosophy:</strong>&nbsp;Lightweight, iterative, brownfield-friendly spec management.</p>
+<p>OpenSpec, created by Fission AI, is positioned as the minimalist alternative in the SDD space. It emphasizes fluidity over rigid phase gates, and is specifically designed to handle existing codebase evolution (the "1→n" problem), not just greenfield projects.</p>
+<p><strong>Workflow:</strong>&nbsp;<code>Propose → Apply → Archive</code></p>
+<p>OpenSpec's key architectural innovation is its separation of the&nbsp;<strong>Source of Truth</strong>&nbsp;(what is currently implemented) from&nbsp;<strong>proposed changes</strong>&nbsp;(deltas). Each feature request or bugfix becomes an independent subfolder under&nbsp;<code>changes/</code>, containing a&nbsp;<code>proposal.md</code>,&nbsp;<code>specs/</code>,&nbsp;<code>design.md</code>, and&nbsp;<code>tasks.md</code>. Only after a change is implemented and accepted does the delta merge back into the main&nbsp;<code>specs/</code>&nbsp;directory.</p>
+<p><strong>Strengths:</strong></p>
+<ul><li>No rigid phase gates — artifacts can be updated at any point in the workflow.</li>
+
+<li>Explicit brownfield support through the "explore" workflow for incrementally applying SDD to existing projects.</li>
+
+<li>Broad tool compatibility: supports 20+ AI assistants via slash commands.</li>
+
+<li>No Python dependency — Node.js 20.19+ only, with npm/pnpm/yarn/bun support.</li>
+
+<li>The&nbsp;<code>AGENTS.md</code>&nbsp;file (a "README for robots") gives any AI tool — even those without native OpenSpec support — the ability to follow specs by reading this file.</li>
+
+<li>Delta-based change management (inspired by Git branches) prevents spec pollution during iteration.</li>
+</ul>
+<p><strong>Limitations:</strong></p>
+<ul><li>Lighter-weight means fewer guardrails — teams must self-enforce discipline.</li>
+
+<li>Less opinionated about spec structure, which can lead to inconsistency across teams.</li>
+
+<li>The single unified specification document can become unwieldy for very large systems.</li>
+
+<li>Still maturing: the expanded workflow commands (<code>/opsx:verify</code>,&nbsp;<code>/opsx:sync</code>, etc.) are newer and less battle-tested.</li>
+</ul>
+<h3 id="3-bmad-method">3. BMAD Method</h3>
+<p><strong>Philosophy:</strong>&nbsp;Agentic Agile — simulating a complete human development team with specialized AI personas.</p>
+<p>BMAD (Build More, Architect Dreams) is the most comprehensive framework in this space. Rather than providing a specification workflow, BMAD provides an entire multi-agent system (MAS) that simulates a full agile team: Business Analyst, Product Manager, System Architect, Scrum Master, Developer, UX Designer, QA Engineer, and more — up to 21 specialized agents with over 50 guided workflows.</p>
+<p><strong>Workflow:</strong>&nbsp;<code>Analyst → PM (PRD) → Architect → Scrum Master (Stories) → Developer → QA</code></p>
+<p>Each agent is defined by its own Markdown persona file governing behavior, expertise, and interaction style. Artifacts flow downstream: the Analyst produces a product brief, the PM transforms it into a PRD, the Architect creates a technical design, the Scrum Master shards the design into user stories with embedded context, and the Developer implements story by story.</p>
+<p><strong>Strengths:</strong></p>
+<ul><li>Scale-adaptive intelligence: automatically adjusts planning depth from bug fixes to enterprise systems.</li>
+
+<li>The most complete end-to-end workflow, from ideation through QA.</li>
+
+<li>100% free, open source, with no paywalls or gated content.</li>
+
+<li>Cross-domain applicability: also works for creative writing, business strategy, and other non-software contexts.</li>
+
+<li>Active community (19.1k+ GitHub stars) and extensive documentation.</li>
+
+<li>Works with Claude Code (recommended), Cursor, VS Code, and other assistants.</li>
+
+<li>Modular architecture: extends with official modules for specialized domains.</li>
+</ul>
+<p><strong>Limitations:</strong></p>
+<ul><li>Highest learning curve and initial setup investment of any SDD tool.</li>
+
+<li>The multi-agent approach adds ceremony that may be excessive for small teams or simple features.</li>
+
+<li>Agent role-switching within a single AI session can confuse context-limited models.</li>
+
+<li>The v4.x → v6-alpha transition represents a full rewrite, introducing potential instability.</li>
+
+<li>One critic noted that it largely follows the classic product development flow (Vision → PRD → Architecture → Stories → Implementation), dressing up traditional waterfall in agent terminology.</li>
+
+<li>Some practitioners report that the framework's strength lies more in&nbsp;<em>organizing AI activity</em>&nbsp;than in improving the&nbsp;<em>quality of specifications themselves</em>.</li>
+</ul>
+<h3 id="4-amazon-kiro">4. Amazon Kiro</h3>
+<p><strong>Philosophy:</strong>&nbsp;IDE-native spec-driven development with event-driven automation.</p>
+<p>Kiro is Amazon's VS Code fork (built on Code OSS), launched at AWS Summit NYC in July 2025. It embeds SDD directly into the IDE experience rather than providing it as an external CLI or framework.</p>
+<p><strong>Workflow:</strong>&nbsp;<code>Requirements (EARS) → Design → Tasks → Implementation + Agent Hooks</code></p>
+<p>Kiro translates natural language prompts into user stories with acceptance criteria written in EARS (Easy Approach to Requirements Syntax) notation, generates technical design documents with diagrams, and breaks work into sequenced implementation tasks. "Agent Hooks" (event-driven triggers on file changes or commits) automate documentation updates, test generation, and other maintenance tasks in the background.</p>
+<p><strong>Strengths:</strong></p>
+<ul><li>Lowest friction entry point: the entire SDD workflow is built into the IDE with no external setup.</li>
+
+<li>Agent Hooks provide continuous automation that keeps specs and code synchronized.</li>
+
+<li>Two workflow variants (Requirements-First and Design-First) accommodate different development styles.</li>
+
+<li>Supports both "vibe" and "spec" modes, letting developers choose the appropriate level of rigor per task.</li>
+
+<li>Backed by AWS infrastructure and enterprise-grade security features.</li>
+
+<li>Free during public preview with access to Claude Sonnet models at no cost.</li>
+
+<li>Bugfix Specs provide structured root-cause analysis, not just feature development.</li>
+</ul>
+<p><strong>Limitations:</strong></p>
+<ul><li>Vendor lock-in: tied to the Kiro IDE and its supported models (Claude Sonnet 4.5 and "Auto" mode).</li>
+
+<li>Cannot bring your own model or switch to a different LLM provider.</li>
+
+<li>Specs generated by Kiro can be verbose, with unnecessary bloat and assumptions that require manual trimming.</li>
+
+<li>Specs and code can fall out of sync — the tool doesn't yet fully automate bidirectional spec-code reconciliation.</li>
+
+<li>As a proprietary tool, the community has less visibility into roadmap decisions.</li>
+
+<li>The forced structure adds overhead that some developers report as constraining for rapid iteration.</li>
+</ul>
+<h3 id="5-tessl">5. Tessl</h3>
+<p><strong>Philosophy:</strong>&nbsp;Spec-as-Source — specifications are the maintained artifact, code is regenerated.</p>
+<p>Founded by Guy Podjarny (creator of Snyk), Tessl represents the most radical SDD vision. Its thesis is that specifications should be the&nbsp;<em>only</em>&nbsp;artifact humans maintain, with code being a transient, generated output. Tessl launched its Spec Registry (open beta) and Tessl Framework (closed beta) in September 2025.</p>
+<p><strong>Workflow:</strong>&nbsp;<code>Spec (Description + Capabilities + API) → Build → Verify</code></p>
+<p>A Tessl spec defines three things for each software component: a natural language description, a list of capabilities with linked tests, and an API showing how to use it. The&nbsp;<code>@generate</code>&nbsp;annotation tells Tessl to produce code from the spec;&nbsp;<code>@describe</code>&nbsp;means the spec documents existing code.</p>
+<p><strong>Strengths:</strong></p>
+<ul><li>The Spec Registry provides 10,000+ specs for popular open-source libraries, directly addressing the API hallucination problem.</li>
+
+<li>"Tiles" (installable methodology and library context packages) allow composable workflow customization.</li>
+
+<li>Low-abstraction, per-file specs reduce the LLM's interpretation steps, improving generation reliability.</li>
+
+<li>Integrates with any MCP-compatible agent (Claude Code, Cursor, etc.) via standard context injection.</li>
+
+<li>The framework enforces a plan → spec → implement → verify loop that prevents agents from skipping steps.</li>
+</ul>
+<p><strong>Limitations:</strong></p>
+<ul><li>The Framework is still in closed/limited beta with restricted access.</li>
+
+<li>The spec-as-source vision remains aspirational — current tooling still requires significant human oversight.</li>
+
+<li>Per-file granularity means teams must write and maintain many specification files.</li>
+
+<li>Non-determinism in code generation (even from the same spec) requires ongoing spec refinement to achieve reproducibility.</li>
+
+<li>The approach draws parallels to Model-Driven Development (MDD), which historically failed to achieve mainstream adoption for business applications due to overhead and constraints.</li>
+</ul>
+<h3 id="6-no-framework-manual-sdd--none">6. No Framework (Manual SDD / NONE)</h3>
+<p><strong>Philosophy:</strong>&nbsp;Use AI agents' built-in planning modes with lightweight personal conventions.</p>
+<p>Many experienced developers practice SDD principles without adopting any formal framework. Tools like Cursor (with its plan mode), Claude Code (with CLAUDE.md memory and subagents), and GitHub Copilot already have built-in task planning capabilities. The "no framework" approach treats SDD as a discipline rather than a toolchain.</p>
+<p><strong>Typical Workflow:</strong>&nbsp;<code>Write requirements in Markdown → Configure rules/CLAUDE.md → Use agent plan mode → Iterate</code></p>
+<p><strong>Strengths:</strong></p>
+<ul><li>Zero setup overhead and no additional dependencies.</li>
+
+<li>Maximum flexibility to adapt the workflow to the problem at hand.</li>
+
+<li>No learning curve beyond the AI tool itself.</li>
+
+<li>Avoids the "80% of your time reading instead of thinking" trap that critics attribute to formal SDD.</li>
+
+<li>Follows the Lean Startup philosophy: identify the next riskiest assumption and validate it, rather than specifying everything upfront.</li>
+
+<li>Better suited for rapid prototyping, small projects, and exploratory work.</li>
+</ul>
+<p><strong>Limitations:</strong></p>
+<ul><li>No persistent governance — architectural decisions exist only in conversation history, which has finite context windows.</li>
+
+<li>Inconsistency across team members: each developer invents their own approach.</li>
+
+<li>Knowledge doesn't survive across sessions without deliberate documentation effort.</li>
+
+<li>Scales poorly: as codebase complexity grows, ad-hoc prompting produces increasingly unreliable results.</li>
+
+<li>No audit trail for architectural decisions or requirement traceability.</li>
+</ul>
+<h2 id="comparative-analysis">Comparative Analysis</h2>
+<h3 id="at-a-glance">At a Glance</h3>
+<figure class="wp-block-table"><table><thead><tr><th>Dimension</th><th>Spec-Kit</th><th>OpenSpec</th><th>BMAD</th><th>Kiro</th><th>Tessl</th><th>No Framework</th></tr></thead><tbody><tr><td><strong>Creator</strong></td><td>GitHub</td><td>Fission AI</td><td>BMad Code</td><td>Amazon/AWS</td><td>Guy Podjarny (ex-Snyk)</td><td>N/A</td></tr><tr><td><strong>License</strong></td><td>Open source</td><td>Open source</td><td>Open source (MIT)</td><td>Proprietary</td><td>Registry: Free; Framework: Beta</td><td>N/A</td></tr><tr><td><strong>Maturity</strong></td><td>Experimental (v0.0.30+)</td><td>Stable (v1.0+)</td><td>Stable v4.x; v6 alpha</td><td>Public preview</td><td>Registry: Open beta; Framework: Closed beta</td><td>N/A</td></tr><tr><td><strong>SDD Level</strong></td><td>Level 2 (Spec-Anchored)</td><td>Level 2 (Spec-Anchored)</td><td>Level 2 (Spec-Anchored)</td><td>Level 2 (Spec-Anchored)</td><td>Level 3 (Spec-as-Source)</td><td>Level 1 (Spec-First)</td></tr><tr><td><strong>Runtime</strong></td><td>Python 3.11+</td><td>Node.js 20.19+</td><td>Node.js v20+</td><td>Standalone IDE</td><td>CLI + MCP</td><td>None</td></tr><tr><td><strong>Agent Support</strong></td><td>Multi-agent (Copilot, Claude Code, Gemini, Cursor)</td><td>20+ tools</td><td>Claude Code (recommended), Cursor, VS Code</td><td>Kiro IDE only (Claude Sonnet)</td><td>Any MCP-compatible agent</td><td>Any</td></tr><tr><td><strong>Greenfield</strong></td><td>Strong</td><td>Strong</td><td>Strong</td><td>Strong</td><td>Strong</td><td>Strong</td></tr><tr><td><strong>Brownfield</strong></td><td>Weak</td><td>Strong</td><td>Moderate</td><td>Moderate</td><td>Moderate</td><td>Varies</td></tr><tr><td><strong>Team Scale</strong></td><td>Medium–Large</td><td>Small–Large</td><td>Medium–Enterprise</td><td>Solo–Enterprise</td><td>Medium–Large</td><td>Solo–Small</td></tr><tr><td><strong>Setup Time</strong></td><td>~30 min</td><td>~5 min</td><td>~15 min</td><td>~5 min (IDE install)</td><td>~10 min</td><td>0 min</td></tr><tr><td><strong>Spec Verbosity</strong></td><td>High</td><td>Low–Medium</td><td>High</td><td>Medium–High</td><td>Low (per-file)</td><td>User-defined</td></tr><tr><td><strong>Phase Gates</strong></td><td>Rigid (human approval per phase)</td><td>Fluid (no forced gates)</td><td>Rigid (agent handoffs)</td><td>Semi-rigid (per-phase review)</td><td>Moderate</td><td>None</td></tr></tbody></table></figure>
+<h3 id="best-fit-scenarios">Best-Fit Scenarios</h3>
+<figure class="wp-block-table"><table><thead><tr><th>Scenario</th><th>Recommended Approach</th><th>Why</th></tr></thead><tbody><tr><td>Rapid prototype or proof-of-concept</td><td>No Framework or Kiro (vibe mode)</td><td>Minimize overhead; validate ideas fast</td></tr><tr><td>Solo developer, greenfield side project</td><td>OpenSpec</td><td>Lightweight, iterative, low ceremony</td></tr><tr><td>Small team, existing codebase</td><td>OpenSpec</td><td>Brownfield-first design with delta-based changes</td></tr><tr><td>Enterprise greenfield with multiple teams</td><td>Spec-Kit or BMAD</td><td>Constitutional governance and structured handoffs</td></tr><tr><td>Enterprise with compliance/audit needs</td><td>BMAD or Spec-Kit</td><td>Full traceability from requirements to implementation</td></tr><tr><td>Reducing open-source API hallucinations</td><td>Tessl Registry</td><td>10,000+ library specs as agent context</td></tr><tr><td>Non-technical stakeholders involved</td><td>Kiro or BMAD</td><td>Visual IDE workflow (Kiro) or PM/Analyst agents (BMAD)</td></tr><tr><td>Team already using Cursor/Claude Code</td><td>OpenSpec or No Framework</td><td>Minimal disruption to existing workflows</td></tr><tr><td>Maximizing agent autonomy</td><td>Tessl Framework</td><td>Spec-as-source reduces human-in-loop surface area</td></tr></tbody></table></figure>
+<h2 id="the-case-against-sdd">The Case Against SDD</h2>
+<p>A balanced treatment requires honest engagement with SDD's critics. Several substantive objections have been raised:</p>
+<p><strong>"It's Waterfall in Markdown."</strong>&nbsp;Perhaps the most common criticism. Formal SDD workflows — especially Spec-Kit and BMAD — follow the classic waterfall sequence of requirements → design → implementation. While proponents argue that the iteration scope is narrower (per-feature, not per-system), critics counter that the rigidity of phase gates recreates the overhead that agile methodologies were designed to eliminate. One practitioner described SDD as spending "80% of your time reading instead of thinking."</p>
+<p><strong>Diminishing returns at scale.</strong>&nbsp;SDD reportedly works well for greenfield projects but degrades as the codebase grows. Specs miss the point more often, become stale, and slow development. For large existing codebases, some practitioners find the approach nearly unusable without significant adaptation.</p>
+<p><strong>Agents don't reliably follow specs.</strong>&nbsp;In documented cases, coding agents marked "verify implementation" tasks as complete without writing unit tests, instead producing manual testing instructions. The spec provided the intent, but the agent's execution still drifted. SDD reduces but does not eliminate the need for careful review.</p>
+<p><strong>Context blindness persists.</strong>&nbsp;SDD agents discover context through text search and file navigation, just like coding agents. They lack deep understanding of runtime behavior, implicit business logic, and cross-system dependencies. The spec captures what can be articulated, but much critical knowledge remains tacit.</p>
+<p><strong>The "No-Code" parallel.</strong>&nbsp;Like no-code platforms that promised to eliminate developers but ultimately required developer expertise to use effectively, SDD requires mastery of both software architecture and prompt engineering. It doesn't remove developers — it shifts their role from coder to specification author and AI output reviewer.</p>
+<h2 id="the-case-for-sdd">The Case For SDD</h2>
+<p>Proponents push back with their own arguments:</p>
+<p><strong>The specification problem is real.</strong>&nbsp;AI models optimize for functional correctness but not for architectural consistency, API contract compliance, or security constraints. When the only input is a chat prompt, the agent has no way to know about existing patterns, team conventions, or regulatory requirements. Specs fill that gap.</p>
+<p><strong>Context engineering is the new core skill.</strong>&nbsp;SDD's artifacts — constitutions, specs, plans, tasks — are fundamentally outputs of context engineering. They provide AI agents with persistent, structured context that survives across sessions, team members, and tool changes.</p>
+<p><strong>It democratizes AI productivity.</strong>&nbsp;Without SDD, a senior developer who knows how to prompt effectively might see 3x productivity, while a junior developer struggles with the same tools. A standardized specify → plan → implement flow produces more consistent results regardless of individual prompting skill.</p>
+<p><strong>It creates an audit trail.</strong>&nbsp;Every architectural decision, requirement, and design choice is documented and traceable. For regulated industries (healthcare, finance, government), this traceability is not optional — it's mandatory.</p>
+<p><strong>Research supports planning over rework.</strong>&nbsp;Studies cited by AWS indicate that addressing issues during the planning phase is 5–7x less costly than resolving them during implementation. SDD front-loads this planning investment.</p>
+<h2 id="practical-recommendations">Practical Recommendations</h2>
+<p>For teams considering SDD adoption, the following principles apply regardless of which tool you choose:</p>
+<p><strong>Start with a pilot.</strong>&nbsp;Find a small, low-risk project with a 3–5 person team that can complete it in a few weeks. The project should be significant enough to demonstrate value but not mission-critical.</p>
+<p><strong>Match the tool to the problem.</strong>&nbsp;Don't adopt BMAD for bug fixes or use no framework for enterprise greenfield. The right level of ceremony depends on the complexity and risk of the work.</p>
+<p><strong>Specs should be concise.</strong>&nbsp;Several practitioners report that AI-generated specs are often bloated with unnecessary assumptions. Manual trimming and refinement of specs consistently improves the quality of downstream generated code. Garbage in, garbage out.</p>
+<p><strong>Treat specs as living documents.</strong>&nbsp;The single biggest failure mode is writing a spec once and never updating it. If the spec drifts from reality, it becomes worse than no spec at all — it becomes misleading context.</p>
+<p><strong>Invest in the human skill shift.</strong>&nbsp;The premium skills in an SDD world are requirements engineering, system design, and critical evaluation of AI output — not syntax mastery. Training should reflect this.</p>
+<h2 id="looking-ahead">Looking Ahead</h2>
+<p>SDD is still in its early chapters. The ThoughtWorks Technology Radar (Volume 33) placed it in the "Assess" ring, acknowledging its fascination while noting that workflows remain elaborate and opinionated. As of early 2026, we're seeing rapid convergence: tools are learning from each other (OpenSpec's fluidity influencing Spec-Kit's rigidity, BMAD's agent model inspiring Tessl's composable tiles), and the definition of what a "spec" even means continues to evolve.</p>
+<p>The thesis is clear, even if the implementation details remain in flux: structured, spec-centric workflows unlock generative AI's full potential, transforming it from a novelty into a reliable, scalable engineering tool. The developers who master writing specifications — not code — will architect the next generation of software.</p>
+<p>Whether that future looks more like Tessl's radical spec-as-source vision or OpenSpec's pragmatic delta-based iteration remains to be seen. But the era of unstructured vibe coding as a professional practice is drawing to a close.</p>
+<p><em>Further Reading:</em></p>
+<ul><li><em>Birgitta Böckeler, "<a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html" target="_blank" rel="noopener nofollow" title="">Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl</a>" — martinfowler.com</em></li>
+
+<li><em>Liu Shangqi, "<a href="https://www.thoughtworks.com/en-us/insights/blog/agile-engineering-practices/spec-driven-development-unpacking-2025-new-engineering-practices" target="_blank" rel="noopener nofollow" title="">Spec-driven development: Unpacking one of 2025's key new AI-assisted engineering practices</a>" — Thoughtworks</em></li>
+
+<li><em><a href="https://www.thoughtworks.com/en-us/radar/techniques/spec-driven-development" target="_blank" rel="noopener nofollow" title="ThoughtWorks Technology Radar, Volume 33 — Spec-driven development (Assess)">ThoughtWorks Technology Radar, Volume 33 — Spec-driven development (Assess)</a></em></li>
+</ul>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"The best code an AI can write is the code a human thought through first."-Rushi</div>

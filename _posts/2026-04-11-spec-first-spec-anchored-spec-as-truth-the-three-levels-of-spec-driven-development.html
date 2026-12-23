@@ -1,0 +1,183 @@
+---
+title: "Spec-First, Spec-Anchored, Spec-as-Truth: The Three Levels of Spec-Driven Development"
+date: 2026-04-11 04:46:35 -0800
+categories: ["tech"]
+tags: ["AI coding agents", "API Contracts", "CI", "contract testing", "documentation", "engineering practices", "OpenAPI", "schema design", "SDD", "software engineering", "spec-anchored", "spec-as-source", "spec-as-truth", "Spec-Driven Development", "spec-first", "Thoughtworks"]
+wp_id: 3793
+render_with_liquid: false
+---
+<p><em>A practitioner's guide to knowing which one you actually need.</em></p>
+<blockquote class="wp-block-quote"><p>“Spec-driven” is not one practice. It is a ladder—<strong>spec-first</strong>&nbsp;(write then ship, spec often rots),&nbsp;<strong>spec-anchored</strong>&nbsp;(spec and code stay checked in CI), and&nbsp;<strong>spec-as-truth</strong>&nbsp;/&nbsp;<em>spec-as-source</em>&nbsp;(humans edit only the spec; code is generated). This piece maps the three levels (after Birgitta Böckeler on martinfowler.com), their tradeoffs, a cheat sheet, and a short heuristic for choosing. Match the rung to the problem; do not pay for discipline you will not enforce.</p>
+</blockquote>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#why-this-distinction-matters">Why this distinction matters</a></li>
+
+<li><a href="#the-shared-premise">The shared premise</a></li>
+
+<li><a href="#level-1-spec-first">Level 1: Spec-First</a></li>
+
+<li><a href="#level-2-spec-anchored">Level 2: Spec-Anchored</a></li>
+
+<li><a href="#level-3-spec-as-truth-spec-as-source">Level 3: Spec-as-Truth (Spec-as-Source)</a></li>
+
+<li><a href="#a-side-by-side-cheat-sheet">A side-by-side cheat sheet</a></li>
+
+<li><a href="#how-to-choose-a-practical-heuristic">How to choose (a practical heuristic)</a></li>
+
+<li><a href="#common-pitfalls">Common pitfalls</a></li>
+
+<li><a href="#where-the-industry-is-heading">Where the industry is heading</a></li>
+</ul>
+<h2 id="why-this-distinction-matters">Why this distinction matters</h2>
+<p>Spec-Driven Development (SDD) is getting renewed attention for a simple reason: AI agents exposed how expensive ambiguous intent is. A junior who misreads a ticket asks a question; an agent may ship 800 lines of plausible code that quietly violates assumptions nobody wrote down.</p>
+<p>The industry has pushed intent—the spec—upstream of the code. But "spec-driven" is a spectrum, not one practice. Contract-style specs (OpenAPI, Protobuf, AsyncAPI, JSON Schema) have long been spec-first; that pattern has spread to full systems. On <a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html" target="_blank" rel="noopener nofollow" title="">martinfowler.com</a>, Birgitta Böckeler (Thoughtworks) names three levels of rigor that many teams hit by accident, without deciding explicitly:</p>
+<ol><li><strong>Spec-first</strong>&nbsp;— write the spec, then build.</li>
+
+<li><strong>Spec-anchored</strong>&nbsp;— keep the spec alive and enforced as the system evolves.</li>
+
+<li><strong>Spec-as-truth</strong>&nbsp;(Böckeler:&nbsp;<em>spec-as-source</em>) — the spec&nbsp;<em>is</em>&nbsp;the artifact; code is regenerated output.</li>
+</ol>
+<p>These are not competing philosophies. They are increasing levels of investment, each solving a failure mode of the one before it. If you don't know which one you're practicing, you're almost certainly getting the cost of the higher level and the benefit of the lower one.</p>
+<h2 id="the-shared-premise">The shared premise</h2>
+<p>Before the differences, the thing all three agree on:</p>
+<blockquote class="wp-block-quote"><p>The specification — not the code — is the primary expression of intent.</p>
+</blockquote>
+<p>Code is a projection of intent into an executable form. Docs are a projection into a human-readable form. Tests are a projection into a verifiable form. In a code-first world, all three drift apart because each is maintained separately. SDD says: pick one artifact, make it authoritative, and derive the rest.</p>
+<p>What changes across the three levels is&nbsp;<em>how authoritative</em>,&nbsp;<em>how enforced</em>, and&nbsp;<em>how long-lived</em>&nbsp;the spec is.</p>
+<h2 id="level-1-spec-first">Level 1: Spec-First</h2>
+<p><strong>Definition.</strong>&nbsp;The spec is written before the code, used to align humans and agents during the build, and then... often quietly forgotten.</p>
+<p><strong>Workflow.</strong></p>
+<pre class="wp-block-code"><code>write spec  →  generate/build code  →  ship  →  maintain code
+                                                      ↑
+                                                spec drifts here
+</code></pre>
+<p><strong>What it looks like in practice.</strong>&nbsp;A developer writes a one-page spec (inputs, outputs, constraints, edge cases, errors) in markdown, hands it to a tool or teammate, and ships code from it. The file lands in&nbsp;<code>/specs</code>&nbsp;or a PR; after that, people edit the code, not the spec.</p>
+<p>Tools such as&nbsp;<strong>GitHub Spec Kit</strong>&nbsp;and&nbsp;<strong>Amazon Kiro</strong>&nbsp;are largely spec-first: Spec Kit often uses a branch per spec, so the spec’s lifetime matches the change request, not the feature.</p>
+<p><strong>What it buys you.</strong></p>
+<ul><li>Fewer wasted AI-generation cycles — the agent stops improvising on decisions that should be yours.</li>
+
+<li>A forcing function for thinking. Most of the value of a spec is extracted during the act of writing it.</li>
+
+<li>Parallelism. Consumers can build against the spec before the provider has shipped.</li>
+</ul>
+<p><strong>What it doesn't buy you.</strong></p>
+<ul><li>Long-term alignment. Once the code exists, the spec is a historical document. Six months later it describes a system that no longer exists.</li>
+
+<li>Enforcement. Nothing fails a build when the code diverges from the spec. Enforcement is social and manual.</li>
+</ul>
+<p><strong>When it's the right call.</strong></p>
+<ul><li>Greenfield features with clear requirements.</li>
+
+<li>One-off scripts or prototypes.</li>
+
+<li>Teams taking their first step into SDD. Honestly, this is where you should start.</li>
+</ul>
+<p><strong>Analogy.</strong>&nbsp;Spec-first is like reading the recipe once before cooking. Useful, but nobody's checking the pot against the recipe at step 12.</p>
+<h2 id="level-2-spec-anchored">Level 2: Spec-Anchored</h2>
+<p><strong>Definition.</strong>&nbsp;The spec is a living artifact that evolves with the system and is mechanically enforced against the code. Drift is detected automatically, not by a human remembering to look.</p>
+<p><strong>Workflow.</strong></p>
+<pre class="wp-block-code"><code>spec  ⇄  code
+  ↕        ↕
+ CI gates, contract tests, regeneration pipelines
+</code></pre>
+<p>The spec and the code coexist as peers. When either changes, the other is checked against it, and the build fails if they disagree.</p>
+<p><strong>What it looks like in practice.</strong>&nbsp;A shared, governed spec (not owned by a single team). On every PR, CI runs contract tests (e.g. Pact, Specmatic), schema or API validators, BDD or consumer-driven checks, and where the stack allows, static type checks (e.g. Sorbet on Ruby). Failing checks block merges. The spec is updated&nbsp;<em>before</em>&nbsp;the behavior change, then the implementation is verified against it.</p>
+<p>Real examples:</p>
+<ul><li><strong>Netflix</strong>&nbsp;federated GraphQL treats the shared schema as the contract across Domain Graph Services.</li>
+
+<li><strong>Shopify</strong>&nbsp;uses&nbsp;<strong>Sorbet</strong>&nbsp;(Ruby static types) so types at boundaries and on methods are checked in CI on a large monolith.</li>
+
+<li>A&nbsp;<strong>financial-services OpenAPI</strong>&nbsp;SDD case study reported a large drop in integration cycle time (one figure cited is ~75%) after anchoring specs in CI; your mileage will vary.</li>
+</ul>
+<p><strong>What it buys you.</strong></p>
+<ul><li>Drift becomes impossible to ignore. The build breaks.</li>
+
+<li>The spec stays trustworthy. Newcomers and AI agents can rely on it as documentation.</li>
+
+<li>Parallel development gets safer — consumers aren't building against a mirage.</li>
+</ul>
+<p><strong>What it costs you.</strong></p>
+<ul><li>Organizational friction. Provider teams have to give up sole ownership of the contract.</li>
+
+<li>Tooling investment. Someone has to wire up contract tests, own the central repo, maintain the mocks.</li>
+
+<li>Discipline. The spec has to be updated first, not last.</li>
+</ul>
+<p><strong>When it's the right call.</strong></p>
+<ul><li>Production systems with multiple teams depending on the same interface.</li>
+
+<li>Microservice architectures where integration mismatches are expensive.</li>
+
+<li>Anywhere "works on my machine" has ever cost you a weekend.</li>
+</ul>
+<p>This is the sweet spot for many production systems: most of the benefit of spec-as-truth with much less tooling.</p>
+<p><strong>Analogy.</strong>&nbsp;Spec-anchored is like a building with inspectors. The blueprint and the construction are checked against each other at each milestone. You can still do the work by hand, but you can't quietly add a wall that isn't on the plan.</p>
+<h2 id="level-3-spec-as-truth-spec-as-source">Level 3: Spec-as-Truth (Spec-as-Source)</h2>
+<p><strong>Definition.</strong>&nbsp;The spec is the&nbsp;<em>only</em>&nbsp;thing humans edit. Code is a generated, disposable output. Any behavioral change means changing the spec and regenerating — never editing code directly.</p>
+<p><strong>Workflow.</strong></p>
+<pre class="wp-block-code"><code>
+spec (human-edited)
+   ↓
+&#91;generation pipeline / coding agent]
+   ↓
+code (machine-produced)
+</code></pre>
+<p>Generated files typically carry a header like&nbsp;<code>// GENERATED FROM SPEC — DO NOT EDIT</code>. If someone edits the code directly, the next regeneration wipes their change. That's not a bug; that's the whole point. It forces all intent through the spec.</p>
+<p><strong>What it looks like in practice.</strong></p>
+<ul><li><strong>Protocol Buffers / gRPC.</strong>&nbsp;You edit the&nbsp;<code>.proto</code>&nbsp;file. You never edit the generated stubs.</li>
+
+<li><strong>Uber</strong>&nbsp;has described spec-as-source for a design system across multiple stacks (e.g. iOS, Android, web, server-driven UI). One spec, many generated clients.</li>
+
+<li><strong>Tessl</strong>&nbsp;and similar frameworks push this pattern into general application code with LLM-driven regeneration.</li>
+
+<li>Embedded / safety-critical systems have done this for decades via model-driven engineering.</li>
+</ul>
+<p><strong>The rebuild test.</strong>&nbsp;A good litmus test for whether you're actually at this level: delete&nbsp;<code>src/</code>, hand an agent the spec, and regenerate. Does the result match? If not, you have implicit decisions living in developer memory that aren't in the spec. The gaps that surface are rarely missing endpoints — they're things like&nbsp;<em>"why did we use this caching strategy?"</em>&nbsp;or&nbsp;<em>"why does cancellation return 200 on duplicate requests?"</em>&nbsp;Those rationales need to move from people's heads into the spec, or your system isn't actually rebuildable.</p>
+<p><strong>What it buys you.</strong></p>
+<ul><li>Zero drift. By construction.</li>
+
+<li>Multi-target generation. One spec, many implementations.</li>
+
+<li>True source-of-truth ergonomics. When something changes, there is exactly one place to change it.</li>
+
+<li>A codebase you can rebuild from documentation alone.</li>
+</ul>
+<p><strong>What it costs you.</strong></p>
+<ul><li>Spec expressiveness becomes the bottleneck. If the spec language can't describe it, you can't build it — or you smuggle it in via escape hatches that break the pure model.</li>
+
+<li>Debugging crosses an abstraction boundary. The thing running is not the thing you edited.</li>
+
+<li>With LLM-based generation, non-determinism enters. The same spec may not produce byte-identical code twice, which complicates diffs, reviews, and auditability.</li>
+
+<li>It's high-ceremony. Bad fit for exploratory work, research code, or anything where the shape of the solution is still being discovered.</li>
+</ul>
+<p><strong>When it's the right call.</strong></p>
+<ul><li>Multi-target SDKs (you need the same logic in five languages).</li>
+
+<li>Compliance-heavy or safety-critical domains.</li>
+
+<li>Stable, well-understood problem spaces with slow-changing requirements.</li>
+
+<li>API stubs, schemas, wire protocols — the places it already dominates.</li>
+</ul>
+<p><strong>Analogy.</strong>&nbsp;Spec-as-truth is like a 3D printer and a CAD file. You don't sand the printed part into shape. You fix the CAD file and print again.</p>
+<h2 id="a-side-by-side-cheat-sheet">A side-by-side cheat sheet</h2>
+<figure class="wp-block-table"><table><thead><tr><th>Dimension</th><th>Spec-First</th><th>Spec-Anchored</th><th>Spec-as-Truth</th></tr></thead><tbody><tr><td>Primary artifact humans edit</td><td>Code</td><td>Both spec and code</td><td>Spec only</td></tr><tr><td>Spec lifetime</td><td>Until code ships</td><td>Lifetime of the system</td><td>Lifetime of the system</td></tr><tr><td>Drift risk</td><td>High</td><td>Low (enforced by CI)</td><td>None (by construction)</td></tr><tr><td>Enforcement</td><td>Social</td><td>Automated gates, contract tests</td><td>Regeneration</td></tr><tr><td>Upfront investment</td><td>Low</td><td>Medium</td><td>High</td></tr><tr><td>Organizational friction</td><td>Low</td><td>Medium</td><td>High</td></tr><tr><td>Best for</td><td>Features, prototypes, onboarding to SDD</td><td>Production systems, multi-team APIs</td><td>Multi-target SDKs, protocols, safety-critical code</td></tr><tr><td>Failure mode if neglected</td><td>Drift</td><td>Brittle CI, ignored tests</td><td>Escape hatches into hand-edited code</td></tr></tbody></table></figure>
+<h2 id="how-to-choose-a-practical-heuristic">How to choose (a practical heuristic)</h2>
+<p>Ask three questions, in order.</p>
+<p><strong>1. Will more than one team or agent need to agree on this interface?</strong>&nbsp;If no, spec-first is probably enough. Write the spec, use it during the build, move on.</p>
+<p><strong>2. Will this system outlive the team that built it?</strong>&nbsp;If yes, you need spec-anchored. The spec must be mechanically enforced, or it will rot — and code-only documentation rots faster than most teams expect.</p>
+<p><strong>3. Do you need the same logic in multiple languages / runtimes, or does compliance require a rebuildable system?</strong>&nbsp;If yes, spec-as-truth earns its keep. If no, it's overkill, and the ceremony will slow you down more than the drift would.</p>
+<p>A useful pattern: start at spec-first, upgrade&nbsp;<em>specific</em>&nbsp;contracts to spec-anchored when drift starts hurting, and only pull the spec-as-truth lever for the narrow slice where multi-target or compliance demands it. Most mature teams end up with all three coexisting at different layers of the system — spec-first for internal modules, spec-anchored at service boundaries, spec-as-truth for SDKs and wire protocols.</p>
+<h2 id="common-pitfalls">Common pitfalls</h2>
+<p><strong>Claiming spec-anchored without CI gates.</strong>&nbsp;If the build still passes when the spec and code disagree, you are spec-first with extra steps. Enforcement is the point.</p>
+<p><strong>Treating the spec as a design doc.</strong>&nbsp;A spec says what the system does. A design doc says why. They are not the same artifact. Specs that conflate the two are too long to maintain and too vague to generate from.</p>
+<p><strong>Editing generated code "just this once."</strong>&nbsp;In a spec-as-truth workflow, this is the beginning of the end. Either the spec language was inadequate (fix that) or the discipline broke (fix that). Both are fixable. "Just this once" is not.</p>
+<p><strong>Over-specifying too early.</strong>&nbsp;Exhaustive specs for exploratory code waste the one commodity exploratory code needs: speed of iteration. Spec-first is a feature here, not a limitation.</p>
+<p><strong>Assuming AI agents want the same spec humans want.</strong>&nbsp;Humans tolerate ambiguity and infer context. Agents need explicit preconditions, error cases, and examples. A spec optimized for human onboarding may still under-specify for an agent. Write for both audiences, or pick one and commit.</p>
+<h2 id="where-the-industry-is-heading">Where the industry is heading</h2>
+<p>Specs are becoming shared contracts for several agents in a pipeline (plan, implement, review) and for people. That only works if the spec is trustworthy, so teams will often graduate from spec-first to spec-anchored on the boundaries that matter.</p>
+<p>Spec-as-truth is still the hard edge for&nbsp;<em>general</em>&nbsp;application code: it demands a spec language and generators good enough to replace hand edits. For APIs, schemas, and protocols, the pattern is old news. For whole apps, LLM-assisted regeneration is making spec-as-truth more plausible, with non-determinism as a real operational concern.</p>
+<p>The useful split is not "most advanced wins" but&nbsp;<strong>fit</strong>: spec-first where exploration speed matters, spec-anchored where drift is expensive, spec-as-truth where one definition must drive many targets or audits—and clarity about which mode you are in.</p>
+<p></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"<em>The hardest single part of building a software system is deciding precisely what to build.</em>"-Fred Brooks</div>

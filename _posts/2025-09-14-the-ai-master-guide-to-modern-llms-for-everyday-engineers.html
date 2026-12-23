@@ -1,0 +1,183 @@
+---
+title: "The “AI Master” Guide to Modern LLMs (for Everyday Engineers)"
+date: 2025-09-14 10:20:00 -0800
+categories: ["tech"]
+tags: ["Agent Development", "AI Architecture", "AI Best Practices", "AI Engineering", "AI Master", "anthropic", "API Contracts", "automation", "Azure AI", "claude", "code generation", "Compatibility Testing", "Compliance", "context window", "Contract-First Prompting", "Cost Optimization", "Data Extraction", "Deep Reasoning", "Engineering Guide", "Engineering Takeaway", "Engineering Workflow", "Enterprise AI", "error handling", "Fast Models", "Few-Shot Learning", "Function Calling", "gemini", "Google", "GPT", "Guardrails", "HELM", "Instruction Following", "JSON Schema", "LangChain", "Large Language Models", "Latency Optimization", "Llama", "LlamaIndex", "llm", "Long Context", "Meta", "Mistral", "Model Capabilities", "Model Cards", "Model Comparison", "Model Evaluation", "Model Families", "Model Orchestration", "Model Selection", "multimodal AI", "Multimodal Models", "Multimodality", "Observability", "ocr", "openai", "Output Control", "Practical AI", "Practical Guide", "Production AI", "Prompt Adapters", "Prompt Compatibility", "Prompt Debugging", "Prompt Design", "prompt engineering", "Prompt Library", "Prompt Patterns", "Prompt Recipes", "Prompt Templates", "Prompt Versioning", "Reasoning Models", "Refactoring", "Release Notes", "Retry Logic", "Safety Behavior", "Screenshot Analysis", "Security AI", "Short Context", "Structured Outputs", "System Prompts", "Text-Only Models", "Tool Calling", "Tool Use", "Validation", "Vision AI"]
+wp_id: 3591
+render_with_liquid: false
+---
+<p>Large Language Models (LLMs) all&nbsp;<strong>predict text</strong>, but they differ a lot in&nbsp;<em>how</em>&nbsp;they follow instructions, use context, handle tools, and optimize for safety, speed, or cost. If you treat them as interchangeable, you’ll ship brittle prompts. If you treat them as&nbsp;<em>different runtimes with different affordances</em>, you’ll get reliable results.</p>
+<p>This post explains the major differences across model families and gives a&nbsp;<strong>practical prompting table</strong>&nbsp;you can copy/paste from.</p>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h2 id="how-llms-differ-the-parts-that-matter-in-real-engineering">How LLMs Differ (the parts that matter in real engineering)</h2>
+<h3 id="1-instruction-following-personality">1) Instruction-following “personality”</h3>
+<p>Some models are strict about structure (“return JSON exactly”), others are more conversational by default.</p>
+<ul><li><strong>More structured / deterministic</strong>&nbsp;(usually better for automation): tends to respect schemas, headings, and explicit constraints.</li>
+
+<li><strong>More creative / expansive</strong>&nbsp;(usually better for ideation): tends to add helpful context, caveats, and extra suggestions unless constrained.</li>
+</ul>
+<p><strong>Engineering takeaway:</strong>&nbsp;When you want automation, explicitly constrain: output format, allowed fields, length, and failure behavior.</p>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h3 id="2-context-window-and-attention-hygiene">2) Context window and “attention hygiene”</h3>
+<p>Models have different&nbsp;<strong>context windows</strong>&nbsp;(how much you can paste in) and different “signal vs noise” behavior (how easily they get distracted by irrelevant text).</p>
+<p><strong>Engineering takeaway:</strong></p>
+<ul><li>Put the&nbsp;<strong>goal</strong>&nbsp;and&nbsp;<strong>output contract</strong>&nbsp;at the top.</li>
+
+<li>Put&nbsp;<strong>inputs</strong>&nbsp;(logs, code, docs) next.</li>
+
+<li>Put&nbsp;<strong>edge cases</strong>&nbsp;and&nbsp;<strong>style</strong>&nbsp;last.</li>
+
+<li>Use delimiters like&nbsp;<code>---</code>&nbsp;/ triple backticks for long inputs.</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h3 id="3-reasoning-depth-vs-latencycost-trade-offs">3) Reasoning depth vs. latency/cost trade-offs</h3>
+<p>Some models are optimized for&nbsp;<strong>fast responses</strong>, others for&nbsp;<strong>deeper multi-step reasoning</strong>. Even within one provider, there are often “fast” and “thinking” tiers.</p>
+<p><strong>Engineering takeaway:</strong>&nbsp;Use the cheapest/fastest model that still meets your quality bar, and escalate only when:</p>
+<ul><li>the task needs multi-step planning,</li>
+
+<li>it’s easy to make expensive mistakes (security, migrations),</li>
+
+<li>or accuracy matters more than speed.</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h3 id="4-tool-use-function-calling--agents">4) Tool use (function calling / agents)</h3>
+<p>Many modern LLMs can call tools (search, DB queries, code execution, internal APIs). Providers implement this differently:</p>
+<ul><li>strict JSON tool calls vs. “tool suggestions”</li>
+
+<li>different schemas / error modes</li>
+
+<li>different best practices around retries and validation</li>
+</ul>
+<p><strong>Engineering takeaway:</strong>&nbsp;Treat tool calls like an API contract:</p>
+<ul><li>validate inputs,</li>
+
+<li>handle partial failures,</li>
+
+<li>and require the model to cite which tool outputs it used.</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h3 id="5-multimodality-text--images--audio">5) Multimodality (text + images + audio)</h3>
+<p>Some model families are stronger at OCR-like tasks, screenshots, UI reasoning, diagrams, or mixed text+image debugging.</p>
+<p><strong>Engineering takeaway:</strong>&nbsp;If your workflow includes screenshots/logs/UI states, pick a model proven for that modality and&nbsp;<strong>describe what matters</strong>&nbsp;(“The red error toast says…”) rather than relying on inference.</p>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h3 id="6-safety-behavior--policy-boundaries">6) Safety behavior &amp; policy boundaries</h3>
+<p>Models vary in how they refuse, redact, or soften responses—especially around security, personal data, or regulated domains.</p>
+<p><strong>Engineering takeaway:</strong>&nbsp;For security work, don’t rely on the model to “do the right thing” implicitly. Provide a&nbsp;<strong>scope</strong>&nbsp;(what systems, what permission, what’s authorized) and ask for&nbsp;<strong>defensive guidance</strong>.</p>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h2 id="prompting-patterns-that-work-almost-everywhere">Prompting Patterns That Work Almost Everywhere</h2>
+<p>Use this minimal “contract-first” template:</p>
+<pre class="wp-block-code"><code>ROLE: You are a senior &lt;domain&gt; engineer.
+
+GOAL:
+- &lt;what success looks like&gt;
+
+CONTEXT:
+- &lt;what the model needs to know&gt;
+- Inputs: &lt;paste or reference with delimiters&gt;
+
+CONSTRAINTS:
+- Must: &lt;requirements&gt;
+- Must not: &lt;prohibitions&gt;
+- If unsure: &lt;how to behave&gt;
+
+OUTPUT:
+- Format: &lt;markdown | JSON schema | bullet list&gt;
+- Sections/fields: &lt;exact structure&gt;
+</code></pre>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h2 id="prompting-differences-by-model-family-copypaste-table">Prompting Differences by Model Family (Copy/Paste Table)</h2>
+<p>Notes:</p>
+<ul><li>“System prompt” = highest-priority instructions (if your platform supports it).</li>
+
+<li>Some providers expose “developer” vs “system”; some only “system/user”.</li>
+
+<li>Names evolve quickly—think in&nbsp;<strong>families</strong>&nbsp;(GPT/Claude/Gemini/Llama/Mistral), not only specific versions.</li>
+</ul>
+<figure class="wp-block-table"><table><thead><tr><th>Model family (common examples)</th><th>What it’s best at (typical)</th><th>Prompting style that usually works best</th><th>Output control tips</th><th>Tool / function calling tips</th></tr></thead><tbody><tr><td><strong>OpenAI GPT family</strong>&nbsp;(e.g., “GPT-4/5”, “mini” variants)</td><td>Strong general reasoning, coding, structured outputs, tool use</td><td>Use&nbsp;<strong>clear role + explicit contract</strong>. Put “OUTPUT FORMAT” near top.</td><td>Ask for&nbsp;<strong>exact schema</strong>&nbsp;or&nbsp;<strong>markdown section list</strong>. Add “No extra text.” if you need strictness.</td><td>Prefer the platform’s&nbsp;<strong>structured tool calling</strong>. Require the model to&nbsp;<strong>use tools first</strong>&nbsp;when data is needed; validate tool args.</td></tr><tr><td><strong>Anthropic Claude family</strong></td><td>Long-context writing, summarization, analysis, careful wording</td><td>Provide&nbsp;<strong>well-labeled sections</strong>&nbsp;and constraints; it responds well to “Here are the rules” + “Here is the data”.</td><td>Add “Return only …” and list allowed headings/fields. If it over-explains, cap with “Max N bullets.”</td><td>Often good at deciding&nbsp;<em>when</em>&nbsp;to use tools—still enforce “If missing data, call tool X.”</td></tr><tr><td><strong>Google Gemini family</strong></td><td>Multimodal, doc-centric tasks, integration with Google ecosystem</td><td>Use&nbsp;<strong>task + context + format</strong>; keep instructions tight and structured.</td><td>Specify “Use exactly these headings” or “valid JSON only”.</td><td>For tool use, be explicit about&nbsp;<strong>which tool</strong>&nbsp;and&nbsp;<strong>what to extract</strong>&nbsp;from results.</td></tr><tr><td><strong>Meta Llama family</strong>&nbsp;(open-weight)</td><td>On-prem, customizable, cost control, privacy</td><td>Provide&nbsp;<strong>more scaffolding</strong>: step constraints, examples, and explicit formatting.</td><td>Few-shot examples help a lot. Add “If you cannot comply, output&nbsp;<code>UNSUPPORTED</code>.”</td><td>Tool calling varies by framework (LangChain, etc.). Often you’ll implement a strict wrapper and ask for JSON.</td></tr><tr><td><strong>Mistral family</strong>&nbsp;(open-weight + hosted)</td><td>Fast, efficient, good for assistants/agents with the right prompting</td><td>Keep prompts&nbsp;<strong>short, precise</strong>, and schema-driven.</td><td>Use concise instructions; prefer JSON schemas or bullet formats.</td><td>Same as other open-weight: enforce structured JSON outputs + validation + retries.</td></tr><tr><td><strong>Microsoft-hosted variants</strong>&nbsp;(often OpenAI-family via Azure)</td><td>Enterprise governance, compliance, same core behaviors as underlying family</td><td>Prompt like the underlying model family; add enterprise constraints (PII, logging).</td><td>Use explicit redaction rules and “Do not output secrets.”</td><td>Tool calling works best with strict JSON and deterministic validation.</td></tr></tbody></table></figure>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h2 id="practical-prompt-recipes-by-task">Practical Prompt Recipes (by task)</h2>
+<h3 id="a-code-generation-production">A) Code generation (production)</h3>
+<ul><li><strong>Do:</strong>&nbsp;specify language, framework, file boundaries, and constraints (performance, security, error handling).</li>
+
+<li><strong>Do:</strong>&nbsp;require tests or at least a “test plan”.</li>
+
+<li><strong>Don’t:</strong>&nbsp;ask “write the code” without defining I/O.</li>
+</ul>
+<p>Example skeleton:</p>
+<pre class="wp-block-code"><code>GOAL: Implement X.
+INPUTS: &lt;API contract, data shapes&gt;
+CONSTRAINTS: No breaking changes. O(n) time. Handle nulls. Add unit tests.
+OUTPUT: Provide &lt;file paths&gt; and code blocks per file. No commentary.
+</code></pre>
+<h3 id="b-refactoring-safely">B) Refactoring safely</h3>
+<ul><li>Ask for:&nbsp;<em>plan → diff → risk checklist</em>.</li>
+
+<li>Require: “List behavior changes” and “backward-compatibility notes”.</li>
+</ul>
+<h3 id="c-data-extraction--automation">C) Data extraction / automation</h3>
+<ul><li>Use a strict JSON schema.</li>
+
+<li>Add: “If a field is unknown, set it to null (don’t invent).”</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h2 id="how-to-keep-up-with-new-models-without-rewriting-your-app-every-month">How to Keep Up With New Models (without rewriting your app every month)</h2>
+<h3 id="1-track-families-not-names">1) Track families, not names</h3>
+<p>Model names change; capability&nbsp;<em>classes</em>&nbsp;persist:</p>
+<ul><li>fast/cheap vs deep/reasoning</li>
+
+<li>text-only vs multimodal</li>
+
+<li>short-context vs long-context</li>
+
+<li>strict tool calling vs free-form</li>
+</ul>
+<p>Design your system with&nbsp;<strong>capability flags</strong>&nbsp;(supports_tools, supports_vision, max_context, strict_json).</p>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h3 id="2-maintain-a-prompt-compatibility-suite">2) Maintain a “prompt compatibility suite”</h3>
+<p>Create a small set of prompts you run on every candidate model:</p>
+<ul><li>JSON extraction correctness</li>
+
+<li>instruction hierarchy (system vs user)</li>
+
+<li>refusal/edge cases</li>
+
+<li>long-context retrieval</li>
+
+<li>tool-calling compliance</li>
+</ul>
+<p>Treat it like unit tests for prompts.</p>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h3 id="3-read-the-right-sources-on-a-cadence">3) Read the right sources on a cadence</h3>
+<ul><li><strong>Provider release notes</strong>&nbsp;(OpenAI / Anthropic / Google / open-weight vendors)</li>
+
+<li><strong>Model cards / docs</strong>&nbsp;(behavior changes, tool specs, safety changes)</li>
+
+<li><strong>Independent evals</strong>&nbsp;(HELM-style reports, community benchmarks, engineering blogs)</li>
+
+<li><strong>GitHub repos</strong>&nbsp;for your orchestration framework (LangChain/LlamaIndex/etc.) for breaking changes</li>
+</ul>
+<p>Create a lightweight monthly ritual: “scan release notes + rerun compatibility suite”.</p>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h3 id="4-build-guardrails-that-absorb-change">4) Build guardrails that absorb change</h3>
+<ul><li><strong>Validation layer</strong>: JSON schema validation + retries with corrective feedback</li>
+
+<li><strong>Fallbacks</strong>: if strict JSON fails, rerun with a constrained re-prompt; if still fails, downgrade task or route to a stronger model</li>
+
+<li><strong>Observability</strong>: log prompt version, model ID, token counts, tool-call success rate, parse failure rate</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h3 id="5-use-prompt-adapters">5) Use “prompt adapters”</h3>
+<p>Keep a canonical prompt in your product, and generate provider-specific variants:</p>
+<ul><li>token-limit trimming</li>
+
+<li>tool-call formatting differences</li>
+
+<li>verbosity controls</li>
+
+<li>safety/compliance inserts</li>
+</ul>
+<p>This way, new models become a configuration change—not a rewrite.</p>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h2 id="closing-advice-from-the-ai-master">Closing advice from the “AI master”</h2>
+<p>If you remember one thing:&nbsp;<strong>write prompts like API contracts</strong>.<br>Define success, constrain the output, validate it, and measure drift over time. That mindset survives every new model release.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Clear communication and unambiguous specs have always been the corner stone of good engineering"-Rushi</div>

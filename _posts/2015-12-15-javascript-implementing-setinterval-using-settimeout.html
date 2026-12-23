@@ -1,0 +1,40 @@
+---
+title: "Javascript: Implementing setInterval using SetTimeout"
+date: 2015-12-15 01:38:36 -0800
+categories: ["tech"]
+tags: ["clearInterval", "clearTimeout", "javascript", "setInterval", "SetTimeout"]
+wp_id: 2638
+render_with_liquid: false
+---
+<p>In JavaScript timing events come in two flavors:</p>
+<ul>
+<li>
+		setTimeout(function, milliseconds)<br />
+		Executes a function, after waiting a specified number of milliseconds.
+	</li>
+<li>
+		setInterval(function, milliseconds)<br />
+		Same as setTimeout(), but repeats the execution of the function continuously.
+	</li>
+</ul>
+<p>Here is a code to implement setInterval code using setTimeout, also we have a method to clear the interval.</p>
+<pre><code class="language-javascript">function cstmSetInterval(fn,ms){
+  var id = setTimeout(function(){
+       if(typeof fn === 'function'){
+         fn();
+       }else{
+         throw new Error("Expecting a function as input parameter");
+       }
+       cstmSetInterval(fn,ms);   
+  },ms);
+  //consoling out the setTimeout ID
+  console.log(id);
+}
+
+function clearCstmInterval(id){
+  //clearTimeout takes the id of setTimeout and clears the time event
+  clearTimeout(id);
+}</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Keep Learning.”<br />
+-Rushi
+</div>

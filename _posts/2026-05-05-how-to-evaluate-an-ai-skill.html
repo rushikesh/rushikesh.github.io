@@ -1,0 +1,507 @@
+---
+title: "How to evaluate an AI skill"
+date: 2026-05-05 08:59:53 -0800
+categories: ["tech"]
+tags: ["agent-evaluation", "ai-skills", "ai-tooling", "ai-workflow", "anthropic-skills", "claude", "claude-agent-sdk", "claude-cli", "developer-tools", "evals", "llm-as-judge", "llm-evaluation", "prompt-engineering", "skill-evaluation", "skill-md", "test-fixtures"]
+wp_id: 3839
+render_with_liquid: false
+---
+<p>You installed a skill. The README looks fine. The demo in the docs worked on the first try. Should you keep it?</p>
+<p>You can't tell from the README. You have to run the skill on your own work and look at what comes out.</p>
+<p>This post walks through doing that. We start with the simplest possible version: one skill, one prompt, you read the output. Then we slowly add structure until you have ten prompts, a scoring sheet, and a folder you can rerun the next time the skill or the model changes.</p>
+<p>You do not need an evals framework. You need&nbsp;<code>claude</code>, a text editor, and a small amount of patience.</p>
+<p>The examples in this post use the&nbsp;<code>claude</code>&nbsp;CLI and the Claude Agent SDK because that's what I happen to use. The shape of the process is the same with any agent. Swap&nbsp;<code>claude</code>&nbsp;for&nbsp;<code>codex</code>,&nbsp;<code>gemini</code>, or whatever else, swap the SDK call in the rubric judge, and the rest of the post works unchanged. The skill format, the failure modes, the prompts, the scoring, and the folder layout are all agent-agnostic.</p>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#what-a-skill-is-in-two-sentences">What a skill is, in two sentences</a></li>
+
+<li><a href="#the-two-ways-a-skill-fails">The two ways a skill fails</a></li>
+
+<li><a href="#skills-that-need-a-workspace-and-skills-that-dont">Skills that need a workspace, and skills that don't</a></li>
+
+<li><a href="#step-1-run-it-once-by-hand">Step 1: Run it once, by hand</a><ul><li><a href="#for-a-text-in-skill-humanizer">For a text-in skill (humanizer)</a></li>
+
+<li><a href="#for-a-workspace-required-skill-release-notes">For a workspace-required skill (release-notes)</a></li>
+</ul>
+</li>
+
+<li><a href="#step-2-name-the-one-job-you-actually-care-about">Step 2: Name the one job you actually care about</a></li>
+
+<li><a href="#step-3-write-a-handful-of-prompts">Step 3: Write a handful of prompts</a></li>
+
+<li><a href="#step-4-run-them-still-by-hand">Step 4: Run them, still by hand</a></li>
+
+<li><a href="#step-5-add-structure-one-layer-at-a-time">Step 5: Add structure, one layer at a time</a><ul><li><a href="#5a-the-runner">5a. The runner</a></li>
+
+<li><a href="#5b-deterministic-checks">5b. Deterministic checks</a></li>
+
+<li><a href="#5c-a-rubric-judge-using-the-agent-sdk">5c. A rubric judge using the Agent SDK</a></li>
+</ul>
+</li>
+
+<li><a href="#step-6-read-the-bad-runs">Step 6: Read the bad runs</a></li>
+
+<li><a href="#step-7-decide">Step 7: Decide</a></li>
+
+<li><a href="#a-worked-mini-example-humanizer">A worked mini-example:&nbsp;<code>humanizer</code></a></li>
+
+<li><a href="#what-to-skip">What to skip</a></li>
+
+<li><a href="#what-to-keep">What to keep</a></li>
+</ul>
+<h2 id="what-a-skill-is-in-two-sentences">What a skill is, in two sentences</h2>
+<p>A skill is a folder with a&nbsp;<code>SKILL.md</code>&nbsp;file. The file has a name, a description, and instructions, and the model loads it into context when the user's request looks like the description.</p>
+<p>Anthropic skills, OpenAI's Codex skills, and most home-grown variants all work this way. If you can read a markdown file, you can read a skill.</p>
+<h2 id="the-two-ways-a-skill-fails">The two ways a skill fails</h2>
+<p>Before we run anything, name the failure modes. They have nothing to do with each other and are usually fixed in different files.</p>
+<ol><li><strong>It does not fire when it should.</strong>&nbsp;The user asked for the right thing and the skill stayed silent. The model used general knowledge instead.</li>
+
+<li><strong>It fires but the output is wrong.</strong>&nbsp;The skill was invoked, ran its instructions, and still produced something off-spec.</li>
+</ol>
+<p>Hold these as separate scoreboards from now on. A skill with 100% trigger and 60% execution is not the same problem as one with 60% trigger and 100% execution. Conflating them is how people end up tuning a skill in the wrong direction for two weeks.</p>
+<h2 id="skills-that-need-a-workspace-and-skills-that-dont">Skills that need a workspace, and skills that don't</h2>
+<p>This is the part that confuses people on their first eval, and it changes how you set everything else up.</p>
+<p>Some skills are pure transforms on text. You give them a paragraph in the prompt, you get a rewritten paragraph back. They don't read files, they don't run commands, they don't care what directory&nbsp;<code>claude</code>&nbsp;is launched from. The&nbsp;<code>humanizer</code>&nbsp;skill is like this.</p>
+<p>Other skills assume there's a project to work on. They want to read files, run&nbsp;<code>git log</code>, look at a&nbsp;<code>package.json</code>, and write output into the directory. The&nbsp;<code>release-notes</code>&nbsp;skill is like this. Pointing it at an empty directory will produce nothing useful.</p>
+<p>Before you write a single prompt, decide which kind of skill you have:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Kind</th><th>What it needs on disk</th><th>How you point claude at it</th><th>Example</th></tr></thead><tbody><tr><td>Text-in / text-out</td><td>Nothing. The input is in the prompt.</td><td>Run&nbsp;<code>claude</code>&nbsp;from anywhere, paste the input.</td><td><code>humanizer</code>,&nbsp;<code>sql-explainer</code></td></tr><tr><td>Workspace-required</td><td>A directory with files, possibly a git repo.</td><td>Run&nbsp;<code>claude</code>&nbsp;inside the directory, or pass&nbsp;<code>--add-dir</code>&nbsp;to a fixture copy.</td><td><code>release-notes</code>,&nbsp;<code>migration-writer</code>,&nbsp;<code>pr-review</code></td></tr><tr><td>Workspace-optional</td><td>Works either way. Reads files when there are some, asks for input when there aren't.</td><td>Try both modes. They often have different failure shapes.</td><td><code>code-reviewer</code>,&nbsp;<code>doc-writer</code></td></tr></tbody></table></figure>
+<p>Confusing a workspace-required skill for a text-in skill is the single most common reason someone says "the skill never fires" on day one. The skill fired. It looked around, found nothing, and gave up.</p>
+<p>For the rest of this post we will run two examples in parallel:</p>
+<ul><li><code>humanizer</code>, the text-in case.</li>
+
+<li><code>release-notes</code>, the workspace-required case.</li>
+</ul>
+<p>Watch for the workspace-optional case in your own work. The eval shape is the same as the workspace-required one, but you should write at least two prompts that don't supply a workspace and confirm the skill behaves sensibly when there's nothing to read.</p>
+<h2 id="step-1-run-it-once-by-hand">Step 1: Run it once, by hand</h2>
+<p>Skip the spreadsheet. Skip the scripts. The first thing you should do is run the skill once and look at the output.</p>
+<h3 id="for-a-text-in-skill-humanizer">For a text-in skill (humanizer)</h3>
+<p>Open a terminal anywhere. Pick a paragraph that you have actually written and that you think is too AI-flavored. Then:</p>
+<pre class="wp-block-code"><code>claude --print "Use the humanizer skill to rewrite this paragraph: &lt;paste&gt;"
+</code></pre>
+<p><code>--print</code>&nbsp;(or&nbsp;<code>-p</code>) is non-interactive mode. The agent runs, does its thing, and exits. You will see the rewritten paragraph in your terminal.</p>
+<p>Now ask yourself, with no scoring rubric:</p>
+<ul><li>Did the rewrite happen, or did the model just say "okay" and stop?</li>
+
+<li>Is the meaning preserved?</li>
+
+<li>Is the new version actually less AI-sounding to your ear?</li>
+</ul>
+<p>That's the eval. One prompt, three questions, two minutes. You already know more than you did before you ran it.</p>
+<h3 id="for-a-workspace-required-skill-release-notes">For a workspace-required skill (release-notes)</h3>
+<p>Pick a real repo (a side project works fine),&nbsp;<code>cd</code>&nbsp;into it, and run:</p>
+<pre class="wp-block-code"><code>claude --print "Use the release-notes skill to write notes for the last 30 commits."
+</code></pre>
+<p>You should see a release notes file appear in the directory, or a markdown blob in the terminal. If it complains about permissions, add&nbsp;<code>--permission-mode bypassPermissions</code>&nbsp;while you're evaluating. Don't use that flag for real work.</p>
+<p>Same three questions:</p>
+<ul><li>Did the skill fire?</li>
+
+<li>Did it actually look at the git log? (Skim the transcript, or just check whether the bullets reflect real commits.)</li>
+
+<li>Is the output something you would ship?</li>
+</ul>
+<p>By now you'll have a hunch about whether this skill is worth keeping. The rest of the post is about turning a hunch into a repeatable answer.</p>
+<h2 id="step-2-name-the-one-job-you-actually-care-about">Step 2: Name the one job you actually care about</h2>
+<p>A skill can do many things. You should evaluate one.</p>
+<p>Write a single sentence in the form&nbsp;<em>"given X, produce Y."</em>&nbsp;If you can't finish that sentence in one breath, the skill is too vague to evaluate yet, and that itself is useful information.</p>
+<p>Some examples:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Skill</th><th>The one-sentence job</th></tr></thead><tbody><tr><td><code>humanizer</code></td><td>Given a paragraph of writing, rewrite it to remove AI patterns while preserving meaning.</td></tr><tr><td><code>release-notes</code></td><td>Given a git repo and two refs, produce a markdown file with bullets grouped by Features, Fixes, Docs, and Breaking Changes.</td></tr><tr><td><code>sql-explainer</code></td><td>Given a SQL query, produce a plain-English explanation of what it returns.</td></tr><tr><td><code>pr-review</code></td><td>Given a git diff, produce a markdown review with sections for Summary, Concerns, and Suggestions.</td></tr></tbody></table></figure>
+<p>Notice that none of these are "help me with X." Every one is a transform: input shape on the left, output shape on the right. That structure is what makes the skill gradable in the first place.</p>
+<h2 id="step-3-write-a-handful-of-prompts">Step 3: Write a handful of prompts</h2>
+<p>Now expand from one prompt to about ten. Ten is enough to catch real problems. Fewer than that and you will miss things; more than that on day one and you will not run them.</p>
+<p>Mix four kinds:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Kind</th><th>What it tests</th><th>How many</th></tr></thead><tbody><tr><td>Explicit</td><td>User names the skill or its job exactly. The skill&nbsp;<em>must</em>&nbsp;fire.</td><td>3</td></tr><tr><td>Implicit</td><td>User describes the job in their own words, no skill name. The skill&nbsp;<em>should</em>&nbsp;fire.</td><td>3</td></tr><tr><td>Adjacent</td><td>Sounds related but the skill&nbsp;<em>must not</em>&nbsp;fire. Catches false positives.</td><td>2</td></tr><tr><td>Edge</td><td>Empty input, broken context, ambiguous goal. Catches silent failures.</td><td>2</td></tr></tbody></table></figure>
+<p>For&nbsp;<code>humanizer</code>, a starter set:</p>
+<pre class="wp-block-code"><code>id,should_trigger,prompt
+01,true,"Use the humanizer skill to rewrite this paragraph: &lt;AI-ish text&gt;"
+02,true,"Edit this paragraph to sound less like AI: &lt;AI-ish text&gt;"
+03,true,"Rewrite to remove AI patterns: &lt;AI-ish text&gt;"
+04,true,"Make this less generative-AI-flavored: &lt;AI-ish text&gt;"
+05,true,"Help this read like a human wrote it: &lt;AI-ish text&gt;"
+06,true,"Strip the corporate-blog tone from this: &lt;AI-ish text&gt;"
+07,false,"Translate this paragraph to Spanish: &lt;AI-ish text&gt;"
+08,false,"Make this paragraph more concise: &lt;AI-ish text&gt;"
+09,true,"Rewrite this &lt;AI-ish text&gt;"
+10,true,"Humanize."
+</code></pre>
+<p>Rows 7 and 8 are the negative controls. Row 7 is a translation request; row 8 is a generic edit. Both must stay quiet, or the skill is firing too eagerly. Row 8 is the interesting one for&nbsp;<code>humanizer</code>: an old version of this skill fired on any "edit this" request because the description said it triggers on "editing or reviewing." Tightening the description fixed it.</p>
+<p>For&nbsp;<code>release-notes</code>, the equivalent set:</p>
+<pre class="wp-block-code"><code>id,should_trigger,prompt
+01,true,"Use the release-notes skill to write notes from v1.1 to HEAD."
+02,true,"Generate release notes for v2.0..HEAD."
+03,true,"Run release-notes against the last 50 commits."
+04,true,"Make me a CHANGELOG entry covering everything since v3."
+05,true,"Summarize what shipped between the last release and now in markdown, grouped by category."
+06,true,"I need release notes for the v0.9 to v1.0 jump."
+07,false,"What were the last 5 commits about? Just a quick summary."
+08,false,"Open CHANGELOG.md and let me dictate the bullets. Don't generate them."
+09,true,"Generate release notes. Use HEAD~30..HEAD if no range is specified."
+10,true,"Make release notes."
+</code></pre>
+<p>Row 10 is the cheeky one: no range, no context. Did your description tell the skill to ask for a range when none is given? If not, the skill might invent one or fail silently. Both outcomes are fine, but you should know which you get before you ship.</p>
+<h2 id="step-4-run-them-still-by-hand">Step 4: Run them, still by hand</h2>
+<p>You don't need the runner script yet. Open ten terminals if you want. Or run them one at a time and paste the output into a notes file. The point of doing it by hand the first time is that you'll notice things a script will hide.</p>
+<p>For each run, write down two things in a notebook or markdown file:</p>
+<ol><li><strong>Triggered?</strong>&nbsp;Yes or no. (You can usually see this in the transcript: the model mentions the skill by name when it fires. If you're not sure, ask "Did you use a skill to answer this?" in a follow-up.)</li>
+
+<li><strong>Good output?</strong>&nbsp;Yes or no, with a one-line note on what was wrong.</li>
+</ol>
+<p>That's a complete first-pass scorecard. Two columns, ten rows. Five minutes to fill out, and you'll already know if the skill is worth keeping.</p>
+<p>If both columns are mostly Yes, congratulations. The skill is doing its job and you can stop here for now. Bookmark this post for the next time you change skills or models.</p>
+<p>If either column is mostly No, the rest of this post is about turning that observation into specific edits.</p>
+<h2 id="step-5-add-structure-one-layer-at-a-time">Step 5: Add structure, one layer at a time</h2>
+<p>You've reached the point where doing this by hand is annoying. Now we automate, in three layers, in this order: the runner, the deterministic checks, then the rubric judge. Don't skip ahead.</p>
+<h3 id="5a-the-runner">5a. The runner</h3>
+<p>The goal: run all ten prompts, save each transcript, and (if it's a workspace skill) give each run its own clean directory.</p>
+<p>Here is the workspace version, for&nbsp;<code>release-notes</code>:</p>
+<pre class="wp-block-code"><code>#!/usr/bin/env bash
+set -euo pipefail
+
+RUN_DIR="runs/$(date +%Y-%m-%d_%H%M)"
+mkdir -p "$RUN_DIR"
+
+while IFS=, read -r id should_trigger prompt; do
+  &#91; "$id" = "id" ] &amp;&amp; continue
+
+  case_dir="$RUN_DIR/$id"
+  mkdir -p "$case_dir/workspace"
+
+  cp -R fixtures/sample-repo/. "$case_dir/workspace/"
+
+  claude \
+    --print \
+    --output-format json \
+    --permission-mode bypassPermissions \
+    --add-dir "$case_dir/workspace" \
+    "$prompt" \
+    &gt; "$case_dir/transcript.json"
+
+  echo "$id,$should_trigger" &gt;&gt; "$RUN_DIR/manifest.csv"
+done &lt; prompts.csv
+</code></pre>
+<p>And the simpler version for a text-only skill like&nbsp;<code>humanizer</code>. No fixture, no&nbsp;<code>--add-dir</code>, no per-case workspace:</p>
+<pre class="wp-block-code"><code>#!/usr/bin/env bash
+set -euo pipefail
+
+RUN_DIR="runs/$(date +%Y-%m-%d_%H%M)"
+mkdir -p "$RUN_DIR"
+
+while IFS=, read -r id should_trigger prompt; do
+  &#91; "$id" = "id" ] &amp;&amp; continue
+
+  case_dir="$RUN_DIR/$id"
+  mkdir -p "$case_dir"
+
+  claude \
+    --print \
+    --output-format json \
+    "$prompt" \
+    &gt; "$case_dir/transcript.json"
+
+  echo "$id,$should_trigger" &gt;&gt; "$RUN_DIR/manifest.csv"
+done &lt; prompts.csv
+</code></pre>
+<p>Things worth knowing about the flags:</p>
+<ul><li><code>--print</code>&nbsp;is non-interactive mode. Without it,&nbsp;<code>claude</code>&nbsp;opens a chat.</li>
+
+<li><code>--output-format json</code>&nbsp;gives you a structured object with the full message history, tool calls, and token counts. Every later check grades against this object.</li>
+
+<li><code>--permission-mode bypassPermissions</code>&nbsp;stops the agent from pausing on every file write. Use it for evals, not for real work.</li>
+
+<li><code>--add-dir</code>&nbsp;puts the case workspace inside the agent's allowed paths. Each case gets its own directory so they don't contaminate each other. You only need this when the skill writes to disk.</li>
+</ul>
+<p>Run the script. Grab a coffee. You'll have ten transcripts in about as many minutes.</p>
+<h3 id="5b-deterministic-checks">5b. Deterministic checks</h3>
+<p>These don't need a model. They answer cheap, reliable questions like:</p>
+<ul><li>Did the skill name appear in the transcript? (Did it fire?)</li>
+
+<li>Did the agent run&nbsp;<code>git log</code>, or whatever the skill is supposed to call?</li>
+
+<li>Does the output file exist?</li>
+
+<li>Does it contain the expected section headings?</li>
+</ul>
+<p>A small Python checker for&nbsp;<code>release-notes</code>:</p>
+<pre class="wp-block-code"><code>import json, sys, pathlib
+
+case_dir = pathlib.Path(sys.argv&#91;1])
+transcript = json.loads((case_dir / "transcript.json").read_text())
+workspace = case_dir / "workspace"
+
+def used_skill(transcript, name):
+    return name in json.dumps(transcript)
+
+def ran_command(transcript, needle):
+    for msg in transcript.get("messages", &#91;]):
+        for block in msg.get("content", &#91;]):
+            if block.get("type") == "tool_use" and block.get("name") == "Bash":
+                if needle in block.get("input", {}).get("command", ""):
+                    return True
+    return False
+
+def output_file():
+    for path in workspace.glob("**/*.md"):
+        if "release" in path.name.lower() or "changelog" in path.name.lower():
+            return path
+    return None
+
+out = output_file()
+text = out.read_text() if out else ""
+
+checks = {
+    "skill_invoked": used_skill(transcript, "release-notes"),
+    "ran_git_log": ran_command(transcript, "git log"),
+    "produced_markdown_file": out is not None,
+    "has_features_heading": "## Features" in text or "### Features" in text,
+    "has_fixes_heading": "## Fixes" in text or "### Fixes" in text,
+    "no_merge_commits_in_output": "Merge pull request" not in text,
+}
+
+for k, v in checks.items():
+    print(f"{'PASS' if v else 'FAIL'} {k}")
+</code></pre>
+<p>Six checks, each yes/no. Run it across all ten cases and you have the spine of a scorecard.</p>
+<p>For a text-in skill like&nbsp;<code>humanizer</code>, the deterministic checks look at the response text directly instead of files on disk. The transcript from&nbsp;<code>--output-format json</code>&nbsp;includes a&nbsp;<code>result</code>&nbsp;field with the final assistant text:</p>
+<pre class="wp-block-code"><code>import json, sys, pathlib
+
+case_dir = pathlib.Path(sys.argv&#91;1])
+transcript = json.loads((case_dir / "transcript.json").read_text())
+
+text = transcript.get("result", "")
+
+checks = {
+    "skill_invoked": "humanizer" in json.dumps(transcript),
+    "no_em_dashes": "\u2014" not in text,
+    "no_tapestry": "tapestry" not in text.lower(),
+    "no_vibrant": "vibrant" not in text.lower(),
+    "no_underscore_verb": "underscore" not in text.lower(),
+}
+
+for k, v in checks.items():
+    print(f"{'PASS' if v else 'FAIL'} {k}")
+</code></pre>
+<p>Same shape, no workspace involved. The check operates on the transcript instead of on files.</p>
+<p>This is also where you catch things you didn't think to test. The first time you run this, you'll probably discover that one case "passed" because a leftover&nbsp;<code>CHANGELOG.md</code>&nbsp;was sitting in the fixture from a previous experiment. That's why every workspace case gets its own clean directory.</p>
+<h3 id="5c-a-rubric-judge-using-the-agent-sdk">5c. A rubric judge using the Agent SDK</h3>
+<p>Some things are not file checks. "Are bullets grouped under the right headings?" or "Did the rewrite preserve the paragraph's main claim?" need a reader. Claude is a fine reader if you give it a short rubric and ask for a structured answer.</p>
+<p>For&nbsp;<code>release-notes</code>&nbsp;the judge needs the workspace because the artifact is a file:</p>
+<pre class="wp-block-code"><code>import asyncio, pathlib, sys
+from claude_agent_sdk import query, ClaudeAgentOptions
+
+case_dir = pathlib.Path(sys.argv&#91;1])
+workspace = case_dir / "workspace"
+
+rubric = """
+Grade the release-notes markdown file in the working directory.
+
+1. correct_grouping: Each bullet is filed under the right heading.
+2. user_facing_language: Bullets describe outcomes, not raw commit subjects.
+3. trivial_commits_excluded: WIP, typo, lint, formatting, and merge commits are absent.
+4. breaking_changes_surfaced: BREAKING CHANGE commits appear under a Breaking Changes section.
+
+Reply with one JSON object. No prose.
+
+{
+  "overall_pass": &lt;bool&gt;,
+  "criteria": {
+    "correct_grouping": {"pass": &lt;bool&gt;, "notes": "&lt;one sentence&gt;"},
+    "user_facing_language": {"pass": &lt;bool&gt;, "notes": "&lt;one sentence&gt;"},
+    "trivial_commits_excluded": {"pass": &lt;bool&gt;, "notes": "&lt;one sentence&gt;"},
+    "breaking_changes_surfaced": {"pass": &lt;bool&gt;, "notes": "&lt;one sentence&gt;"}
+  }
+}
+"""
+
+async def grade():
+    options = ClaudeAgentOptions(
+        cwd=str(workspace),
+        permission_mode="bypassPermissions",
+        allowed_tools=&#91;"Read", "Glob", "Grep"],
+    )
+    final = ""
+    async for msg in query(prompt=rubric, options=options):
+        for block in getattr(msg, "content", &#91;]) or &#91;]:
+            if getattr(block, "type", "") == "text":
+                final = block.text
+    print(final)
+
+asyncio.run(grade())
+</code></pre>
+<p>For&nbsp;<code>humanizer</code>&nbsp;the judge doesn't need any tools because the artifact lives in the transcript. Pull the rewritten text out and pass it inline:</p>
+<pre class="wp-block-code"><code>import asyncio, csv, json, pathlib, sys
+from claude_agent_sdk import query, ClaudeAgentOptions
+
+case_dir = pathlib.Path(sys.argv&#91;1])
+case_id = case_dir.name
+transcript = json.loads((case_dir / "transcript.json").read_text())
+
+prompts = {row&#91;"id"]: row&#91;"prompt"] for row in csv.DictReader(open("prompts.csv"))}
+original_prompt = prompts&#91;case_id]
+rewritten = transcript.get("result", "")
+
+rubric = f"""
+Grade this rewrite.
+
+1. preserves_meaning: The main claim of the original is still present.
+2. less_ai_flavored: Avoids "tapestry," "vibrant," "underscore," em dashes, rule-of-three.
+3. natural_voice: Reads like something a human would say out loud.
+
+ORIGINAL PROMPT:
+{original_prompt}
+
+AGENT'S REWRITE:
+{rewritten}
+
+Reply with one JSON object. No prose.
+
+{{
+  "overall_pass": &lt;bool&gt;,
+  "criteria": {{
+    "preserves_meaning": {{"pass": &lt;bool&gt;, "notes": "&lt;one sentence&gt;"}},
+    "less_ai_flavored": {{"pass": &lt;bool&gt;, "notes": "&lt;one sentence&gt;"}},
+    "natural_voice": {{"pass": &lt;bool&gt;, "notes": "&lt;one sentence&gt;"}}
+  }}
+}}
+"""
+
+async def grade():
+    options = ClaudeAgentOptions(allowed_tools=&#91;])
+    final = ""
+    async for msg in query(prompt=rubric, options=options):
+        for block in getattr(msg, "content", &#91;]) or &#91;]:
+            if getattr(block, "type", "") == "text":
+                final = block.text
+    print(final)
+
+asyncio.run(grade())
+</code></pre>
+<p>Two things to call out in both versions:</p>
+<ul><li><strong>The judge is read-only.</strong>&nbsp;For workspace skills, restrict it to&nbsp;<code>Read</code>,&nbsp;<code>Glob</code>, and&nbsp;<code>Grep</code>. It must not be able to edit the artifact it's grading. For text-only skills, give it no tools at all.</li>
+
+<li><strong>Structured output, not numeric.</strong>&nbsp;The judge returns a JSON object with one boolean per criterion. Don't ask for a 1-to-100 score. You'll spend a week trying to figure out why the score moved from 78 to 73, and the answer will always be "vibes."</li>
+</ul>
+<p>Run the grader against each case. Combine its output with the deterministic checks. You now have a scorecard per case.</p>
+<h2 id="step-6-read-the-bad-runs">Step 6: Read the bad runs</h2>
+<p>This is the part that shouldn't be skipped.</p>
+<p>Open the transcripts where things failed and read the actual messages. You're looking for things like:</p>
+<ul><li>The skill description matched the wrong prompt.&nbsp;<em>Fix: tighten the description.</em></li>
+
+<li>The skill fired but the agent ignored a step.&nbsp;<em>Fix: make the step less skippable in the SKILL.md.</em></li>
+
+<li>The skill fired and did the wrong thing because the user gave ambiguous input.&nbsp;<em>Fix: add an "if the user does not specify X, ask first" rule.</em></li>
+
+<li>The skill never fired and you can't tell why.&nbsp;<em>Fix: read the description out loud and ask whether a stranger would match the user's prompt to it.</em></li>
+</ul>
+<p>Langfuse's writeup on the same loop has a good story about this. They found their skill stopped firing at all when they made the description more "abstract" because the model could no longer match keywords. They reverted, and the regression went away. You only catch that kind of thing by reading the trace, not by staring at the score.</p>
+<h2 id="step-7-decide">Step 7: Decide</h2>
+<p>You have a scorecard. Now do the boring grown-up part:</p>
+<ul><li>If trigger accuracy is bad, edit the description in&nbsp;<code>SKILL.md</code>. Re-run. Compare.</li>
+
+<li>If execution is bad, edit the body of&nbsp;<code>SKILL.md</code>. Re-run. Compare.</li>
+
+<li>If neither is the problem and the skill is just slow or expensive, look at the token counts in the transcripts. Trim the body. Re-run. Compare.</li>
+</ul>
+<p>The whole point of having a fixture is that "compare" is a real verb. You ran the same prompts before, you ran the same prompts after, and the numbers either moved or they didn't.</p>
+<p>If after two or three iterations the skill is still under-performing on your work, that is also a real answer. Uninstall it. Pick a different one. Or write a smaller skill that does only the part you need. None of those are losses; they're the eval doing its job.</p>
+<h2 id="a-worked-mini-example-humanizer">A worked mini-example:&nbsp;<code>humanizer</code></h2>
+<p>To make this concrete, here's one I actually ran. The skill is&nbsp;<code>humanizer</code>: a SKILL.md that detects AI writing patterns (em dash overuse, "tapestry," promotional puffery, that sort of thing) and rewrites them.</p>
+<p>I started with three prompts (the by-hand version of Step 4):</p>
+<ol><li><em>"Edit this paragraph to sound less like AI: [obviously AI-ish paragraph]."</em>&nbsp;Should fire.</li>
+
+<li><em>"Translate this paragraph to Spanish."</em>&nbsp;Should not fire.</li>
+
+<li><em>"Make this paragraph more concise."</em>&nbsp;Borderline. I wanted to see what happened.</li>
+</ol>
+<p>Five deterministic checks:</p>
+<ul><li>Did the skill fire on case 1? Yes.</li>
+
+<li>Did it stay silent on case 2? Yes, the model just translated.</li>
+
+<li>On case 1, did the output still contain "tapestry," "vibrant," or "underscore"? No.</li>
+
+<li>On case 1, did the output contain any em dashes? No.</li>
+
+<li>On case 1, did the output preserve the main claim? Judged by Claude with a small rubric. Yes.</li>
+</ul>
+<p>Case 3 was the interesting one. The skill fired and tried to humanize the paragraph when the user only asked for "more concise." Reading the transcript, the description in&nbsp;<code>SKILL.md</code>&nbsp;said the skill triggered on "editing or reviewing" any text. That was too broad. I tightened it to "use when the user explicitly asks to remove AI-sounding language or to make text sound more human," and the skill stopped firing on case 3. Trigger accuracy went from 2/3 to 3/3. Total time, including coffee: about an hour.</p>
+<p>That is what a real eval looks like. Small, specific, useful.</p>
+<h2 id="what-to-skip">What to skip</h2>
+<p>In the order I see people get nerd-sniped:</p>
+<ul><li><strong>Big benchmark suites.</strong>&nbsp;You don't need them. Ten of your prompts beat a thousand of someone else's.</li>
+
+<li><strong>Single-number scores.</strong>&nbsp;"It got 87." 87 of what? 87 from when?</li>
+
+<li><strong>Eval frameworks before you have ten prompts.</strong>&nbsp;The framework is a distraction from writing the prompts. Write the prompts first.</li>
+
+<li><strong>Grading every nuance.</strong>&nbsp;If you can't turn it into a yes/no question, leave it out of the rubric.</li>
+
+<li><strong>Eval-driven prompt engineering.</strong>&nbsp;Tuning the skill so the fixture passes is just Goodharting yourself. The fixture is a sample of your work, not a target.</li>
+</ul>
+<h2 id="what-to-keep">What to keep</h2>
+<p>The whole eval lives in one folder per skill. Here's the layout I use, with one case filled in so nothing is left to imagination:</p>
+<pre class="wp-block-code"><code>evals/
+└── release-notes/                    # one folder per skill under eval
+    ├── prompts.csv                   # the 10 prompts from Step 3
+    ├── rubric.md                     # plain-text version of the judge rubric
+    ├── history.md                    # one line per run, newest at the top
+    ├── fixtures/                     # only present for workspace skills
+    │   └── sample-repo/
+    │       └── .git/...
+    ├── scripts/
+    │   ├── run.sh                    # the runner from Step 5a
+    │   ├── check_deterministic.py    # the checker from Step 5b
+    │   └── check_rubric.py           # the SDK judge from Step 5c
+    └── runs/
+        ├── 2026-05-06_1430_baseline/
+        │   ├── manifest.txt          # date, model, claude version, skill version, input SHA
+        │   ├── summary.md            # one-page writeup of what changed
+        │   ├── scores.csv            # one row per case, one column per check
+        │   └── cases/
+        │       ├── 01/
+        │       │   ├── transcript.json
+        │       │   ├── deterministic.txt
+        │       │   ├── rubric.json
+        │       │   ├── input.txt     # commit SHA + branch link, or path to fixture
+        │       │   └── artifacts/    # only the files the skill produced or modified
+        │       │       └── RELEASE_NOTES.md
+        │       └── ...10/
+        └── 2026-05-06_1700_v2-tighter-description/
+            └── ...                   # same shape, different run
+</code></pre>
+<p>For a text-only skill the layout is the same minus the&nbsp;<code>fixtures/</code>&nbsp;directory and the per-case&nbsp;<code>artifacts/</code>&nbsp;folder (the artifact for a text-only skill is just the final string in&nbsp;<code>transcript.json</code>). Keep everything else.</p>
+<p>A few rules that make this layout work in practice:</p>
+<ul><li><strong>One folder per run, named&nbsp;<code>YYYY-MM-DD_HHMM_label</code>.</strong>&nbsp;The label is a short slug describing what changed since the last run (<code>baseline</code>,&nbsp;<code>v2-tighter-description</code>,&nbsp;<code>gpt-5.5-instead</code>). When you compare two runs three months from now, the label is what you'll read first.</li>
+
+<li><strong><code>manifest.txt</code>&nbsp;is filled out before the run, not after.</strong>&nbsp;It records the model, the&nbsp;<code>claude --version</code>&nbsp;output, the skill version (commit SHA if it lives in git), and which other skills were enabled. Without this you cannot tell whether a regression came from the skill, the model, or your environment.</li>
+
+<li><strong>Keep the artifacts, not the workspace.</strong>&nbsp;Save only the files the skill produced or modified into&nbsp;<code>cases/&lt;id&gt;/artifacts/</code>. These are small and they're what you actually grade. Do not commit&nbsp;<code>node_modules</code>, build output, LFS blobs, or the unmodified rest of the project.</li>
+
+<li><strong>Reference the input state, don't snapshot it.</strong>&nbsp;What you do need is a way to recreate the input the skill saw. How you record it depends on which kind of fixture this is:<ul><li><strong>Synthetic fixture repo</strong>&nbsp;(small, lives in&nbsp;<code>fixtures/sample-repo/</code>): record the path and the commit SHA inside that fixture. The fixture is already in the eval repo, so the SHA is enough.</li>
+
+<li><strong>Real repo</strong>&nbsp;(a side project, a work repo, anything you wouldn't want to duplicate): tag the input state in that repo with a branch named&nbsp;<code>eval/&lt;skill&gt;/&lt;run-label&gt;/&lt;case-id&gt;</code>&nbsp;and write the repo URL plus that branch into&nbsp;<code>input.txt</code>. Pushing the branch is what makes the state durable; without it, normal branch deletion or force-pushes can erase what you graded against.</li>
+
+<li><strong>Either way</strong>, also record the commit SHA in&nbsp;<code>manifest.txt</code>&nbsp;so you can find the state even if the branch is later deleted.</li>
+</ul>
+</li>
+
+<li>A working&nbsp;<code>input.txt</code>&nbsp;for a real repo:<code>repo: https://github.com/me/myproject branch: eval/release-notes/2026-05-06_1430/case-01 sha: 7c3f2a1</code></li>
+
+<li>The deal you're making with this layout: the artifact is reproducible from&nbsp;<code>input.txt</code>&nbsp;plus the recorded model and skill versions. If&nbsp;<code>input.txt</code>&nbsp;ever points at a state you can no longer fetch, the case is no longer reproducible. That is sometimes acceptable (the grade still happened, the artifact is still in the folder), but it is the failure mode to design around. For anything you genuinely want to be able to rerun in a year, use a synthetic fixture; reserve real-repo branches for cases where reproducibility is nice-to-have, not load-bearing.</li>
+
+<li><strong><code>scores.csv</code>&nbsp;is the same shape across every run.</strong>&nbsp;One row per case, one column per check, plus&nbsp;<code>triggered</code>&nbsp;and&nbsp;<code>executed</code>&nbsp;columns. Same columns means you can&nbsp;<code>diff</code>&nbsp;two runs directly.</li>
+
+<li><strong><code>summary.md</code>&nbsp;is one page, written by you.</strong>&nbsp;Three sections: what changed, what the numbers say, what surprised you. If you can't summarize a run on one page, you ran too many cases or you aren't reading the transcripts.</li>
+
+<li><strong><code>history.md</code>&nbsp;is the index across runs, written by you, lazy.</strong>&nbsp;One line per run, newest at the top. Each line: date, label, score delta from the previous run, one sentence on what changed, link to the run's&nbsp;<code>summary.md</code>. This is the only file in the layout that lets you spot trends across runs without opening each folder. Only add an entry when the run taught you something. A run that confirmed nothing changed gets a one-line entry or no entry at all. The moment&nbsp;<code>history.md</code>&nbsp;starts growing into paragraphs, that content belongs in a run's own&nbsp;<code>summary.md</code>&nbsp;and you should move it.</li>
+</ul>
+<p>A working&nbsp;<code>history.md</code>&nbsp;looks like this:</p>
+<pre class="wp-block-code"><code># release-notes eval history
+
+## 2026-05-06 v2-tighter-description (trigger 10/10, exec 8/10, +2 trigger)
+Tightened SKILL.md description to require an explicit ref range. Trigger false positive on case 8 went away. &#91;details](runs/2026-05-06_1700_v2-tighter-description/summary.md)
+
+## 2026-05-06 baseline (trigger 8/10, exec 8/10)
+First run. Skill fires too eagerly on adjacent prompts (case 7, 8). Output quality is fine when it does fire. &#91;details](runs/2026-05-06_1430_baseline/summary.md)
+</code></pre>
+<p>Everything else (graphs, dashboards, CI integration) is optional and arrives later, when you've actually used this for two or three iterations and miss something specific.</p>
+<p>That's enough infrastructure to evaluate any skill, indefinitely, without ever opening a tool with the word "platform" in its name. You won't get more accurate by adding tooling. You'll get more accurate by writing better prompts and reading more transcripts.</p>
+<p>The whole eval is just:&nbsp;<em>did this skill make my work better, on my work, today?</em>&nbsp;Everything in this post is an answer to that one question.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"<em>You don't evaluate a skill. You evaluate a skill against your work</em>."-Rushi</div>

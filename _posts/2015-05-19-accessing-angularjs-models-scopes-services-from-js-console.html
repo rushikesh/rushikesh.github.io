@@ -1,0 +1,48 @@
+---
+title: "Accessing AngularJS models, scopes, services from JS Console"
+date: 2015-05-19 03:47:43 -0800
+categories: ["tech"]
+tags: ["angularjs", "Chrome", "console", "controller", "firefox", "IE", "isolatedscopes", "javascript", "js console", "models", "safari", "scopes"]
+wp_id: 2397
+render_with_liquid: false
+---
+<p>Developing AngularJS applications is fun. However, debugging certain aspects of your application might not be as straight forward as we might think. Here are few tricks we can use to inspect the AngularJS application from the javascript console of your browser.</p>
+<p>In webkit based borwser if we inspect the element, then that element can be accessed using $0.<br />
+For example sake lets just take the following code:</p>
+<pre><code class="language-xml">&lt;!DOCTYPE html&gt;
+&lt;html lang="en" ng-app="myApp"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;AngularJS Scope Apply Example&lt;/title&gt;
+    &lt;script src='http://ajax.googleapis.com/ajax/libs/angularjs/1.3.15/angular.min.js'&gt;&lt;/script&gt;
+    &lt;script type="text/javascript"&gt;
+        var app = angular.module('myApp', []);
+        app.controller('FirstController', function($scope) {
+            $scope.person = {
+                fname: "James",
+                lname: "Bond"
+            };
+    &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div ng-controller="FirstController"&gt;
+        First Name:
+        &lt;input type="text" ng-model="person.fname" name="fname" placeholder="Enter First Name" /&gt;
+        &lt;br/&gt;Last Name:
+        &lt;input type="text" ng-model="person.lname" name="lname" placeholder="Enter Last Name" /&gt;
+        &lt;br/&gt;Hello {{person.fname}} {{person.lname}} !!
+        &lt;br/&gt;{{person}}
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>1. In you browser console:<br />
+The document.body you see below is just a dom node selector, you can use any of the techniques that you already have (Ex: document.querySelector('.yourclass') or jquery way of accessing elements, $0 etc). The thing to note is we need to provide a dom node reference to angular.element</p>
+<pre><code class="language-javascript">var a = angular.element(document.body).children();
+a.scope();</code></pre>
+<p>This would give the object hierarchy, you can see the person model as well.<br />
+now we can access it like</p>
+<pre><code class="language-javascript">a.scope().person.fname='Thames'
+a.scope().$apply();</code></pre>
+<p>2. You can access any other services through the injector method:</p>
+<pre><code class="language-javascript">var log = angular.element($0).injector().get('$log');
+log.info('an info');</code></pre>

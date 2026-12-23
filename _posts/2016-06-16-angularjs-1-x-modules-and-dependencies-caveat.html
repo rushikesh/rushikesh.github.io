@@ -1,0 +1,61 @@
+---
+title: "AngularJS 1.x modules and dependencies caveat"
+date: 2016-06-16 02:37:27 -0800
+categories: ["tech"]
+tags: ["angularjs", "caveat", "dependencies", "factories", "factory", "module", "service", "services"]
+wp_id: 2699
+render_with_liquid: false
+---
+<p>AngularJS 1.x handles dependencies in a rather peculiar manner. However this and many other design issues are fixed and improved in Angular 2.<br />
+Now consider this example:<br />
+You would expect the display to give result of :<br />
+<strong>srvc1 from app3<br />
+srvc1 from app4</strong><br />
+However you get:<br />
+<strong>srvc1 from app4<br />
+srvc1 from app4</strong><br />
+<a class="jsbin-embed" href="http://jsbin.com/wagekajeyo/embed?html,js,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.35.13"></script></p>
+<pre><code class="language-javascript">&lt;!DOCTYPE html&gt;
+&lt;html ng-app="app"&gt;
+&lt;head&gt;
+    &lt;script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.0/angular.min.js"&gt;&lt;/script&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width"&gt;
+    &lt;title&gt;JS Bin&lt;/title&gt;
+    &lt;script&gt;
+        angular.module('app',['app1','app2']);
+        
+        angular.module('app1',['app3']).controller('ctr1',function($scope,srvc1){
+            $scope.name = srvc1.getName();
+        });
+        
+        angular.module('app2',['app4']).controller('ctr2',function($scope,srvc1){
+            $scope.name = srvc1.getName();
+        });
+        
+        angular.module('app3',[]).factory('srvc1',function(){
+            return{
+                getName:function(){return 'srvc1 from app3';}
+            };
+        });
+        angular.module('app4',[]).factory('srvc1',function(){
+            return{
+                getName:function(){return 'srvc1 from app4';}
+            };
+        });
+    &lt;/script&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+    &lt;div ng-controller="ctr1"&gt;
+        {{name}}
+    &lt;/div&gt;
+    &lt;div ng-controller="ctr2"&gt;
+        {{name}}
+    &lt;/div&gt;
+&lt;/body&gt;
+
+&lt;/html&gt;</code></pre>
+<p>The reason being, <strong>all the dependencies when injected into a module goes into a single bucket where everything is identified by name</strong>. Now in the above example srvc1 from app3 and srvc1 from app4 are all put into the same bucket and the srvc1 from app3 will be overridden by srvc1 from app4. So it is always advisable to prefix your services,factories with some sensible string.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“There is always something more to learn and understand.”<br />
+-Rushi</div>

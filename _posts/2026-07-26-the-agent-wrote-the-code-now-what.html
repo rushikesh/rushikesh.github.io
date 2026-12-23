@@ -1,0 +1,354 @@
+---
+title: "The Agent Wrote the Code—Now What?"
+date: 2026-07-26 10:23:31 -0800
+categories: ["tech"]
+tags: ["AI coding agents", "API design", "application security", "career growth", "ci/cd", "cloud cost", "code review", "database migrations", "DevOps", "distributed systems", "failure modes", "incident response", "junior engineers", "Observability", "owasp", "performance", "privacy", "reliability engineering", "software engineering", "sre", "stride", "supply chain security", "System Design", "technical documentation", "testing", "threat modeling"]
+wp_id: 4027
+render_with_liquid: false
+---
+<p>If an AI agent writes most of your code and you feel like you're learning less, you're looking in the wrong place.</p>
+<p>Agents now absorb the syntax errors, library quirks, and API docs. What's left, and what an agent can't judge for you, is <strong>the system around the code</strong>. Your job is knowing whether what the agent produced actually <em>belongs</em> there.</p>
+<p>This is a quick reference. Each section gives you the <strong>why</strong> in one line, then the questions to ask and the things to do. Work through them on your own codebase, one at a time.</p>
+<h2>Table of Contents</h2>
+<ul><li><a href="#part-1-understand-the-problem">Part 1: Understand the problem</a><ul><li><a href="#1-know-what-youre-building-and-why">1. Know what you're building and why</a></li>
+</ul>
+</li>
+
+<li><a href="#part-2-understand-the-system">Part 2: Understand the system</a><ul><li><a href="#2-trace-one-request-end-to-end">2. Trace one request end to end</a></li>
+
+<li><a href="#3-find-out-where-state-lives">3. Find out where state lives</a></li>
+
+<li><a href="#4-define-the-contracts">4. Define the contracts</a></li>
+
+<li><a href="#5-change-data-safely">5. Change data safely</a></li>
+</ul>
+</li>
+
+<li><a href="#part-3-build">Part 3: Build</a><ul><li><a href="#6-direct-the-agent-well">6. Direct the agent well</a></li>
+
+<li><a href="#7-review-every-line-the-agent-writes">7. Review every line the agent writes</a></li>
+
+<li><a href="#8-test-the-right-things">8. Test the right things</a></li>
+
+<li><a href="#9-vet-your-dependencies">9. Vet your dependencies</a></li>
+</ul>
+</li>
+
+<li><a href="#part-4-ship">Part 4: Ship</a><ul><li><a href="#10-trace-one-deployment">10. Trace one deployment</a></li>
+
+<li><a href="#11-separate-config-secrets-and-code">11. Separate config, secrets, and code</a></li>
+</ul>
+</li>
+
+<li><a href="#part-5-run">Part 5: Run</a><ul><li><a href="#12-make-it-observable">12. Make it observable</a></li>
+
+<li><a href="#13-study-the-failure-modes">13. Study the failure modes</a></li>
+
+<li><a href="#14-measure-performance-before-optimizing">14. Measure performance before optimizing</a></li>
+
+<li><a href="#15-understand-cost">15. Understand cost</a></li>
+
+<li><a href="#16-be-ready-for-incidents">16. Be ready for incidents</a></li>
+</ul>
+</li>
+
+<li><a href="#part-6-protect">Part 6: Protect</a><ul><li><a href="#17-threat-model-your-own-service">17. Threat model your own service</a></li>
+
+<li><a href="#18-apply-security-basics-everywhere">18. Apply security basics everywhere</a></li>
+
+<li><a href="#19-respect-user-data">19. Respect user data</a></li>
+</ul>
+</li>
+
+<li><a href="#part-7-sustain">Part 7: Sustain</a><ul><li><a href="#20-keep-it-maintainable">20. Keep it maintainable</a></li>
+
+<li><a href="#21-write-down-decisions">21. Write down decisions</a></li>
+
+<li><a href="#22-work-well-with-humans">22. Work well with humans</a></li>
+</ul>
+</li>
+
+<li><a href="#before-you-merge-agent-code-the-60-second-checklist">Before you merge agent code: the 60-second checklist</a></li>
+
+<li><a href="#none-of-this-works-without-the-fundamentals">None of this works without the fundamentals</a></li>
+
+<li><a href="#the-bottom-line">The bottom line</a></li>
+</ul>
+<h2 id="part-1-understand-the-problem">Part 1: Understand the problem</h2>
+<h3 id="1-know-what-youre-building-and-why">1. Know what you're building and why</h3>
+<p><strong>Why:</strong> Agents build exactly what you ask for. If you asked for the wrong thing, you get the wrong thing, fast.</p>
+<ul><li>What problem does this solve, and for whom?</li>
+
+<li>How will we know it worked? Name a metric.</li>
+
+<li>What's explicitly out of scope?</li>
+
+<li>What are the edge cases: empty input, huge input, bad input, no network, first-time user?</li>
+
+<li>Who else is affected: support, ops, other teams, users with disabilities, users in other languages or time zones?</li>
+</ul>
+<h2 id="part-2-understand-the-system">Part 2: Understand the system</h2>
+<h3 id="2-trace-one-request-end-to-end">2. Trace one request end to end</h3>
+<p><code>Browser → DNS → load balancer → service → cache → database → response</code></p>
+<p><strong>DNS</strong> turns a name into an address. A <strong>load balancer</strong> spreads traffic. A <strong>cache</strong> keeps recent answers close. The <strong>database</strong> is the source of truth.</p>
+<p><strong>Why:</strong> Every slowdown, bug, and outage lives somewhere on this path.</p>
+<ul><li>Open the browser Network tab, then follow the request through logs or traces.</li>
+
+<li>At each hop: Where does latency show up? Where can it break? Where does the data change?</li>
+
+<li>Which hops are synchronous (user waits) vs. asynchronous (queued for later)?</li>
+</ul>
+<h3 id="3-find-out-where-state-lives">3. Find out where state lives</h3>
+<p><strong>Why:</strong> The nastiest bugs are state bugs. The code looks right, but the data is stale, duplicated, or overwritten.</p>
+<ul><li>Which service owns each piece of data? One owner only.</li>
+
+<li>Where is it cached, and for how long?</li>
+
+<li>What happens when the cache is stale? (Password changed, old one still works for five minutes.)</li>
+
+<li>What happens when two requests update the same record at once? (Two buyers, one ticket.)</li>
+
+<li>What's the source of truth when two copies disagree?</li>
+</ul>
+<h3 id="4-define-the-contracts">4. Define the contracts</h3>
+<p><strong>Why:</strong> APIs are promises. Break one and you break every caller, including ones you didn't know existed.</p>
+<ul><li>Is the request/response shape documented (e.g. OpenAPI, protobuf)?</li>
+
+<li>Is every change backward compatible? Add fields; don't rename or remove them.</li>
+
+<li>Is there a versioning plan for breaking changes?</li>
+
+<li>Are errors consistent and useful: status code, machine-readable code, human message?</li>
+
+<li>Do list endpoints paginate?</li>
+
+<li>Is every write <strong>idempotent</strong> (safe to repeat)? Use idempotency keys for payments and orders.</li>
+</ul>
+<h3 id="5-change-data-safely">5. Change data safely</h3>
+<p><strong>Why:</strong> Code rolls back in seconds. Data doesn't.</p>
+<ul><li>Use <strong>expand → migrate → contract</strong>: add the new column, dual-write, backfill, switch reads, then drop the old one. Never rename in one step.</li>
+
+<li>Will the migration lock a big table? Test on production-sized data.</li>
+
+<li>Does every frequent query have an index?</li>
+
+<li>Is there a tested backup, and have you ever actually restored it?</li>
+</ul>
+<h2 id="part-3-build">Part 3: Build</h2>
+<h3 id="6-direct-the-agent-well">6. Direct the agent well</h3>
+<p><strong>Why:</strong> Output quality tracks input quality.</p>
+<ul><li>Give context: the goal, the relevant files, the constraints, the conventions.</li>
+
+<li>Break work into small, reviewable steps.</li>
+
+<li>Ask for tests alongside the code.</li>
+
+<li>Ask the agent to list assumptions, trade-offs, and alternatives before it writes.</li>
+
+<li>When it's wrong, say <em>why</em> it's wrong, not just "try again."</li>
+</ul>
+<h3 id="7-review-every-line-the-agent-writes">7. Review every line the agent writes</h3>
+<p><strong>Why:</strong> You own the code. "The AI wrote it" isn't an excuse in a postmortem.</p>
+<ul><li>Do you understand every line? If not, ask or rewrite.</li>
+
+<li>Does it call APIs or libraries that actually exist, at the version you use?</li>
+
+<li>Does it swallow errors silently (empty <code>catch</code>, ignored return values)?</li>
+
+<li>Does it match the existing patterns in the codebase, or invent new ones?</li>
+
+<li>Did it change anything you didn't ask it to?</li>
+
+<li>Is there dead code, debug output, or a hardcoded value?</li>
+</ul>
+<h3 id="8-test-the-right-things">8. Test the right things</h3>
+<p><strong>Why:</strong> Tests are how you trust code you didn't write.</p>
+<ul><li><strong>Unit</strong> tests for logic, <strong>integration</strong> tests for boundaries (DB, APIs), a few <strong>end-to-end</strong> tests for critical user flows.</li>
+
+<li>Test the failure path, not just the happy path.</li>
+
+<li>Would this test actually fail if the code were broken? Break the code and check.</li>
+
+<li>Fix or delete flaky tests. A test nobody trusts is worse than none.</li>
+</ul>
+<h3 id="9-vet-your-dependencies">9. Vet your dependencies</h3>
+<p><strong>Why:</strong> Every package is code you run but didn't review.</p>
+<ul><li>Does the package actually exist and is it the real one? Agents sometimes invent package names, and attackers register them ("slopsquatting").</li>
+
+<li>Is it maintained? Check last release, open issues, and number of maintainers.</li>
+
+<li>Pin versions with a lockfile.</li>
+
+<li>Scan for known vulnerabilities (Dependabot, <code>npm audit</code>, <code>pip-audit</code>).</li>
+
+<li>Is the license compatible with your project?</li>
+</ul>
+<h2 id="part-4-ship">Part 4: Ship</h2>
+<h3 id="10-trace-one-deployment">10. Trace one deployment</h3>
+<p><code>Commit → CI → tests → build → artifact → rollout → health checks → rollback</code></p>
+<p><strong>CI</strong> tests every change automatically. The <strong>artifact</strong> is the packaged build that ships. <strong>Rollout</strong> releases it. <strong>Health checks</strong> confirm it's alive. <strong>Rollback</strong> is the undo button.</p>
+<p><strong>Why:</strong> "It deployed" is not an answer. <em>How</em> it deployed is.</p>
+<ul><li>Follow your last merged PR from commit to production.</li>
+
+<li>Is the rollout gradual (canary, percentage-based) or all at once?</li>
+
+<li>If this release were bad, how would you know, and how fast could you undo it?</li>
+
+<li>Has anyone actually tested the rollback?</li>
+</ul>
+<h3 id="11-separate-config-secrets-and-code">11. Separate config, secrets, and code</h3>
+<p><strong>Why:</strong> Hardcoded config means redeploying to change a setting. Hardcoded secrets mean a breach.</p>
+<ul><li>Config lives in environment variables or a config service, not in code.</li>
+
+<li>Secrets live in a secrets manager, never in git. Scan history, since deleted secrets stay in commits.</li>
+
+<li>Use <strong>feature flags</strong> to ship code turned off, then turn it on gradually. Remove flags once they're done.</li>
+</ul>
+<h2 id="part-5-run">Part 5: Run</h2>
+<h3 id="12-make-it-observable">12. Make it observable</h3>
+<p><strong>Why:</strong> You can't fix what you can't see.</p>
+<ul><li><strong>Logs</strong> tell you what happened. Make them structured (JSON) and include a request ID.</li>
+
+<li><strong>Metrics</strong> tell you how much. Track the four golden signals: latency, traffic, errors, saturation.</li>
+
+<li><strong>Traces</strong> tell you where. Follow one request across services.</li>
+
+<li>Set an <strong>SLO</strong> (e.g. "99.9% of requests under 300 ms") and alert when you're burning through it.</li>
+
+<li>Alert on user-facing symptoms, not every CPU spike. Every alert should require action.</li>
+</ul>
+<h3 id="13-study-the-failure-modes">13. Study the failure modes</h3>
+<p><strong>Why:</strong> The happy path is easy. Production engineering starts when it breaks. Agents default to the happy path.</p>
+<ul><li>For every dependency: what if it's slow, down, or returning garbage?</li>
+
+<li>Every network call needs a <strong>timeout</strong>.</li>
+
+<li>Retry with <strong>exponential backoff and jitter</strong>, and only retry idempotent operations.</li>
+
+<li>Use <strong>circuit breakers</strong> to stop calling something that's failing.</li>
+
+<li><strong>Degrade gracefully</strong>: show cached data or a partial page instead of an error.</li>
+
+<li>Read your team's postmortems. They're the best free education you'll get.</li>
+</ul>
+<h3 id="14-measure-performance-before-optimizing">14. Measure performance before optimizing</h3>
+<p><strong>Why:</strong> Intuition about what's slow is usually wrong.</p>
+<ul><li>Profile first. Optimize the slowest thing, not the most obvious one.</li>
+
+<li>Watch <strong>p95/p99</strong> latency, not averages. Averages hide your unhappiest users.</li>
+
+<li>Look for <strong>N+1 queries</strong> (one query per item in a loop). Agents write these often.</li>
+
+<li>Load test before launch. Know your breaking point.</li>
+
+<li>Know which parts scale horizontally (add machines) and which don't (a single database).</li>
+</ul>
+<h3 id="15-understand-cost">15. Understand cost</h3>
+<p><strong>Why:</strong> Small choices compound fast.</p>
+<ul><li>A simple-looking query can scan terabytes. Run <code>EXPLAIN</code>.</li>
+
+<li>One extra model call can double inference cost.</li>
+
+<li>A retry loop can become a traffic multiplier: one failure × ten retries × ten thousand users = a self-inflicted outage.</li>
+
+<li>Check the cloud cost dashboard. Know what your service costs per month and per request.</li>
+
+<li>For every loop the agent writes, ask: what's the worst-case number of calls?</li>
+</ul>
+<h3 id="16-be-ready-for-incidents">16. Be ready for incidents</h3>
+<p><strong>Why:</strong> Outages are inevitable. Chaos during them is optional.</p>
+<ul><li><strong>Mitigate first, investigate second.</strong> Roll back, then find the root cause.</li>
+
+<li>Keep <strong>runbooks</strong>: step-by-step fixes for known problems.</li>
+
+<li>Know who's on call, how to reach them, and how to escalate.</li>
+
+<li>Write <strong>blameless postmortems</strong>: what happened, why, and what changes so it can't recur.</li>
+</ul>
+<h2 id="part-6-protect">Part 6: Protect</h2>
+<h3 id="17-threat-model-your-own-service">17. Threat model your own service</h3>
+<p><strong>Why:</strong> An agent will write code that works. It won't always write code that's safe.</p>
+<p>Sketch the service, draw the data flows, and walk through <strong>STRIDE-LM</strong>:</p>
+<figure class="wp-block-table"><table><tbody><tr><th>Threat</th><th>Ask yourself</th></tr><tr><td><strong>S</strong>poofing</td><td>Can someone pretend to be another user?</td></tr><tr><td><strong>T</strong>ampering</td><td>Can data be altered in transit or in storage?</td></tr><tr><td><strong>R</strong>epudiation</td><td>Can someone deny an action because nothing was logged?</td></tr><tr><td><strong>I</strong>nformation disclosure</td><td>Can data leak to people who shouldn't see it?</td></tr><tr><td><strong>D</strong>enial of service</td><td>Can someone knock the service offline?</td></tr><tr><td><strong>E</strong>levation of privilege</td><td>Can a regular user gain admin powers?</td></tr><tr><td><strong>L</strong>ateral <strong>M</strong>ovement</td><td>If one piece is breached, can an attacker hop to the rest?</td></tr></tbody></table></figure>
+<h3 id="18-apply-security-basics-everywhere">18. Apply security basics everywhere</h3>
+<p><strong>Why:</strong> Most breaches exploit well-known mistakes, not clever zero-days.</p>
+<ul><li>Know the <strong>OWASP Top 10</strong>.</li>
+
+<li>Validate all input on the server. Never trust the client.</li>
+
+<li>Use parameterized queries. Never build SQL from strings.</li>
+
+<li><strong>Authentication</strong> (who are you?) is not <strong>authorization</strong> (what can you do?). Check authorization on every request, for every object.</li>
+
+<li>Grant <strong>least privilege</strong> to users, services, and API keys.</li>
+
+<li>Encrypt in transit (TLS) and at rest.</li>
+</ul>
+<h3 id="19-respect-user-data">19. Respect user data</h3>
+<p><strong>Why:</strong> Privacy failures cost trust, money, and sometimes legal trouble.</p>
+<ul><li>Know which fields are <strong>PII</strong> (personally identifiable information).</li>
+
+<li>Keep PII out of logs, error messages, and analytics.</li>
+
+<li>Collect only what you need. Define how long you keep it.</li>
+
+<li>Can you fully delete a user's data on request, including backups and caches?</li>
+
+<li>Know which regulations apply to you (GDPR, CCPA, HIPAA, PCI).</li>
+</ul>
+<h2 id="part-7-sustain">Part 7: Sustain</h2>
+<h3 id="20-keep-it-maintainable">20. Keep it maintainable</h3>
+<p><strong>Why:</strong> Code is read far more often than it's written, and agents can write it faster than you can read it.</p>
+<ul><li>Clear names beat clever code.</li>
+
+<li>Small functions, small files, one responsibility each.</li>
+
+<li>Delete dead code. Git remembers it.</li>
+
+<li>Keep a visible list of tech debt, and pay some down every sprint.</li>
+</ul>
+<h3 id="21-write-down-decisions">21. Write down decisions</h3>
+<p><strong>Why:</strong> Six months from now, nobody will remember why. Including you.</p>
+<ul><li>README: what it is, how to run it, how to test it, how to deploy it.</li>
+
+<li><strong>ADRs</strong> (architecture decision records): one page per big decision, covering the context, the options, and the choice.</li>
+
+<li>Comments explain <em>why</em>, not <em>what</em>.</li>
+</ul>
+<h3 id="22-work-well-with-humans">22. Work well with humans</h3>
+<p><strong>Why:</strong> Software is a team sport, even when agents write the code.</p>
+<ul><li>Keep PRs small and focused. Write a description that explains the why.</li>
+
+<li>Write clear commit messages.</li>
+
+<li>In reviews, critique the code, not the person. Ask questions instead of issuing orders.</li>
+
+<li>Ask for help early. Being stuck for a day costs more than a five-minute question.</li>
+</ul>
+<h2 id="before-you-merge-agent-code-the-60-second-checklist">Before you merge agent code: the 60-second checklist</h2>
+<ul><li>I understand every line.</li>
+
+<li>It solves the actual problem, and nothing else changed.</li>
+
+<li>Tests cover the happy path and the failure path.</li>
+
+<li>Every network call has a timeout. Every retry has a limit.</li>
+
+<li>No secrets, PII, or debug output.</li>
+
+<li>Input is validated. Authorization is checked.</li>
+
+<li>Dependencies are real, pinned, and vetted.</li>
+
+<li>Schema changes are backward compatible.</li>
+
+<li>It's observable: logs, metrics, errors surfaced.</li>
+
+<li>I know how to roll it back.</li>
+</ul>
+<h2 id="none-of-this-works-without-the-fundamentals">None of this works without the fundamentals</h2>
+<p>You can't reason about a stale cache if you don't know what a cache does. You can't spot a runaway retry loop if you've never thought about how networks fail. Agents didn't make fundamentals optional. They made them the job.</p>
+<h2 id="the-bottom-line">The bottom line</h2>
+<p>Your job is shifting from writing code to directing the agents that write it.</p>
+<p>And you can't direct what you don't understand.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“Reign in your agents.”-Rushi</div>

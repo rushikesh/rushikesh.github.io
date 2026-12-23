@@ -1,0 +1,167 @@
+---
+title: "LLM parameters: what they are and how they actually work"
+date: 2026-06-02 19:36:14 -0800
+categories: ["tech"]
+tags: ["a100", "activation-functions", "ai-engineering", "artificial-intelligence", "attention-mechanism", "beginner-friendly", "BF16", "biases", "chinchilla", "compute-optimal", "deep-learning", "embedding-layer", "expert-routing", "explainer", "feed-forward-network", "foundation-models", "FP16", "generative-ai", "GGUF", "gpu-memory", "Grok", "inference", "inference-optimization", "int4", "int8", "kv-cache", "large-language-models", "Llama", "llama-3", "llama-cpp", "llm", "local-llm", "machine-learning", "mixtral", "mixtral-8x7b", "mixture-of-experts", "ml-engineering", "mlops", "mlp", "model-compression", "model-parameters", "model-serving", "model-size", "moe", "neural-networks", "neurons", "nlp", "on-premise-ai", "Parameters", "pretraining", "quantization", "query-key-value", "relu", "scaling-laws", "self-attention", "self-hosted-ai", "sparse-models", "swiglu", "technical-deep-dive", "training", "transformer", "vram", "weights"]
+wp_id: 3923
+render_with_liquid: false
+---
+<p>You've seen the numbers.&nbsp;<strong>7B. 70B. 405B.</strong></p>
+<p>Everyone talks about parameter counts. But what are they? Why does size matter? And what actually happens when you hit "Generate"?</p>
+<p>This post covers the mechanics: what parameters are, where they live in the model architecture, how scaling affects them, and what that means if you're running or choosing a model.</p>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul><li><a href="#what-is-a-parameter">What is a parameter?</a></li>
+
+<li><a href="#the-anatomy-weights-biases-and-neurons">The anatomy: weights, biases, and neurons</a></li>
+
+<li><a href="#where-parameters-live">Where parameters live</a></li>
+
+<li><a href="#the-billion-game-scaling-and-diminishing-returns">The "billion" game: scaling and diminishing returns</a></li>
+
+<li><a href="#moe-the-modern-shift">MoE: the modern shift</a></li>
+
+<li><a href="#quantization-compressing-the-weights">Quantization: compressing the weights</a></li>
+
+<li><a href="#key-analogies">Key analogies</a></li>
+
+<li><a href="#practical-implications-vram-speed-and-cost">Practical implications: VRAM, speed, and cost</a></li>
+
+<li><a href="#conclusion">Conclusion</a></li>
+</ul>
+<h2 id="what-is-a-parameter">What is a parameter?</h2>
+<p>A parameter is just a number — specifically, a floating-point number the model learns during training.</p>
+<p>An LLM doesn't "know" facts the way a database does. Instead, it compresses all the text it has ever seen into a massive matrix of numbers. Those numbers define how the model processes language.</p>
+<blockquote class="wp-block-quote"><p><strong>The synthesizer analogy</strong></p>
+
+<p>Imagine a synthesizer with millions of knobs.</p>
+
+<ul><li>Each knob is a parameter.</li>
+
+<li>Turning a knob changes the output.</li>
+
+<li>During training, the model listened to everything and adjusted every knob until it could reproduce any style.</li>
+</ul>
+
+<p>When you write a prompt, you aren't turning the knobs. You're playing a melody. The melody causes them to respond in a specific way. The knobs themselves never move during inference — they're frozen.</p>
+</blockquote>
+<h2 id="the-anatomy-weights-biases-and-neurons">The anatomy: weights, biases, and neurons</h2>
+<h3 id="weights">Weights</h3>
+<p>Weights determine the importance of an input. If a connection between two neurons is strong, the weight is high. If it's weak, the weight is near zero.</p>
+<h3 id="biases">Biases</h3>
+<p>Biases act as a threshold. They let the model shift its activation up or down regardless of input — a baseline calibration built into each neuron.</p>
+<h3 id="neurons">Neurons</h3>
+<p>Neurons are the computational units. Each takes inputs, multiplies them by weights, adds a bias, and applies a non-linear activation function (like ReLU or SwiGLU).</p>
+<blockquote class="wp-block-quote"><p><strong>The recipe analogy</strong></p>
+
+<p>Think of a layer in an LLM as a chef following a recipe.</p>
+
+<ul><li>Inputs: ingredients (words/tokens).</li>
+
+<li>Weights: how much of each ingredient to use.</li>
+
+<li>Bias: the base stock added regardless of what's in the dish.</li>
+
+<li>Activation: the cooking process that transforms raw ingredients into something edible.</li>
+</ul>
+
+<p>A model with more parameters is like a chef who has memorized millions of recipes. More parameters means more capacity for nuanced combinations.</p>
+</blockquote>
+<h2 id="where-parameters-live">Where parameters live</h2>
+<p>An LLM isn't one giant block of numbers. It's an architecture of layers, and parameters are distributed across all of them.</p>
+<h3 id="the-embedding-layer">The embedding layer</h3>
+<p>Converts tokens into vectors — dense representations in high-dimensional space. The parameters here are lookup tables mapping token IDs to coordinates.</p>
+<h3 id="attention-layers">Attention layers</h3>
+<p>Determines which parts of the input are relevant to which other parts. Self-attention lets the model weigh relationships between words.</p>
+<p>Parameters here include:</p>
+<ul><li>Q, K, V matrices: queries, keys, and values used to compute attention scores</li>
+
+<li>Output projection: compresses attention results back into a vector</li>
+</ul>
+<h3 id="feed-forward-networks-mlps">Feed-forward networks (MLPs)</h3>
+<p>The "thinking" layer. Processes information from attention to perform transformations and feature extraction.</p>
+<p>This is where roughly 60–70% of total parameters live, distributed across two large weight matrices (expand and compress).</p>
+<pre class="wp-block-code"><code><em># Where parameters sit in a single layer</em>
+class Layer:
+    def __init__(self):
+        self.q_proj = Parameter()   <em># attention</em>
+        self.k_proj = Parameter()   <em># attention</em>
+        self.v_proj = Parameter()   <em># attention</em>
+        self.o_proj = Parameter()   <em># output projection</em>
+        self.ffn_gate = Parameter() <em># feed-forward</em>
+        self.ffn_up = Parameter()   <em># feed-forward</em>
+</code></pre>
+<h2 id="the-billion-game-scaling-and-diminishing-returns">The "billion" game: scaling and diminishing returns</h2>
+<p>When you see Llama-3.1-8B, the "8B" means 8 billion parameters.</p>
+<h3 id="does-more-mean-better">Does more mean better?</h3>
+<p>Generally yes, but not linearly.</p>
+<ol><li><strong>Capacity.</strong>&nbsp;More parameters let the model learn more complex patterns and handle longer contexts.</li>
+
+<li><strong>Data efficiency.</strong>&nbsp;For a fixed dataset, a larger model will generally outperform a smaller one — it has more capacity to organize and connect what it reads.</li>
+
+<li><strong>The wall.</strong>&nbsp;Adding parameters yields diminishing returns if training data quality plateaus. A model trained on poor data learns to compress poor patterns more efficiently.</li>
+</ol>
+<blockquote class="wp-block-quote"><p><strong>The library analogy</strong></p>
+
+<ul><li>Parameters are the model's reasoning ability, not its library of facts.</li>
+
+<li>A 7B model is a sharp thinker with decent memory.</li>
+
+<li>A 70B model is a sharp thinker with more bandwidth to connect ideas.</li>
+
+<li>Training data is the library. Given the same library, the 70B will generally do more with it.</li>
+</ul>
+</blockquote>
+<h2 id="moe-the-modern-shift">MoE: the modern shift</h2>
+<p>Models like Mixtral and Grok moved away from "dense" architectures to Mixture of Experts (MoE).</p>
+<p>In a dense model, every parameter processes every token. In MoE, the model has multiple "expert" sub-networks and a gating mechanism. For each token, only a few experts activate.</p>
+<blockquote class="wp-block-quote"><p><strong>The consultant team analogy</strong></p>
+
+<ul><li>Dense model: one super-generalist who handles everything. Gets slow and expensive to scale.</li>
+
+<li>MoE model: a firm of specialists. A coding question goes to the Python expert and the C++ expert. A poetry question goes to the literature expert.</li>
+
+<li>You get the capacity of 100 experts but only pay the compute cost of activating a few.</li>
+</ul>
+</blockquote>
+<p>MoE models often have trillions of total parameters but only activate billions per token. Mixtral-8x7B, for example, has 46.7B total parameters but activates roughly 12.9B per forward pass — which is why it can run faster than a comparably-sized dense model.</p>
+<h2 id="quantization-compressing-the-weights">Quantization: compressing the weights</h2>
+<p>Parameters are usually stored in FP16 or BF16 (16-bit floating point), using 2 bytes each. Quantization compresses them further:</p>
+<ul><li>INT8: 8-bit integers — 1 byte per parameter, ~50% reduction vs FP16</li>
+
+<li>INT4: 4-bit integers — 0.5 bytes per parameter, ~75% reduction vs FP16</li>
+</ul>
+<p>This reduces VRAM usage and speeds up inference, with acceptable quality loss for most use cases. Tools like llama.cpp and its GGUF format have made INT4 quantization practical for running capable models on consumer hardware.</p>
+<blockquote class="wp-block-quote"><p><strong>The photo analogy</strong></p>
+
+<ul><li>FP16: an uncompressed RAW photo. Full detail, large file.</li>
+
+<li>INT4: a well-optimized JPEG. Much smaller, looks nearly identical.</li>
+</ul>
+
+<p>Modern quantization tools are selective — they preserve important patterns and smooth out the parts that matter less.</p>
+</blockquote>
+<h2 id="key-analogies">Key analogies</h2>
+<figure class="wp-block-table"><table><thead><tr><th>Concept</th><th>Analogy</th></tr></thead><tbody><tr><td>Parameters</td><td>Frozen knobs on a synthesizer</td></tr><tr><td>Weights</td><td>Gain on a specific signal</td></tr><tr><td>Bias</td><td>Baseline shift or threshold</td></tr><tr><td>Training</td><td>Adjusting knobs until output matches reality</td></tr><tr><td>Inference</td><td>Playing a melody through the fixed knobs</td></tr><tr><td>Parameters vs. data</td><td>Chef's skill vs. pantry ingredients</td></tr><tr><td>MoE</td><td>Specialist firm — only relevant experts activated</td></tr><tr><td>Quantization</td><td>Smart JPEG compression</td></tr></tbody></table></figure>
+<h2 id="practical-implications-vram-speed-and-cost">Practical implications: VRAM, speed, and cost</h2>
+<h3 id="vram">VRAM</h3>
+<p>FP16/BF16 uses 2 bytes per parameter. INT8 uses 1 byte. INT4 uses 0.5 bytes.</p>
+<blockquote class="wp-block-quote"><p>Quick calculation: 7B parameters in BF16 = 7 × 10⁹ × 2 bytes ≈ 14 GB</p>
+
+<p>You also need VRAM for the KV cache (stored activations for your context window). A long context can add 20–50% on top. Running a 7B model comfortably with decent context usually requires an A100 (80GB) or dual A6000s.</p>
+</blockquote>
+<h3 id="inference-speed">Inference speed</h3>
+<p>Dense models scale predictably: fewer parameters, faster generation. MoE models can run faster than their total parameter count suggests because only a subset of weights activate per token — though the routing mechanism adds some overhead.</p>
+<h3 id="cost">Cost</h3>
+<p>More parameters means higher training cost and typically higher serving cost, unless MoE or quantization brings that down.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>Parameters are the compressed form of everything the model learned — patterns, relationships, and reasoning shortcuts encoded as billions of floating-point numbers.</p>
+<p>A few things worth keeping in mind when choosing or deploying a model:</p>
+<ul><li>More parameters generally means higher capacity, but only if the training data is there to support it. A large model trained on poor data is still a poor model.</li>
+
+<li>Architecture matters as much as count. An MoE model with 46B total parameters can outperform a dense 13B model while costing less to run.</li>
+
+<li>Quantization lets you run capable models on consumer hardware with acceptable quality loss. INT4 at 7B is often more practical than FP16 at 3B.</li>
+
+<li>Parameters and data are separate dimensions. Don't conflate model size with model knowledge.</li>
+</ul>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"The wisest algorithm knows the boundaries of its training data."-Anon</div>

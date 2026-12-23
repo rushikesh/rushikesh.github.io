@@ -1,0 +1,151 @@
+---
+title: "Introduction to OpenSpec"
+date: 2026-03-22 11:09:07 -0800
+categories: ["tech"]
+tags: ["AI coding agents", "AI-assisted development", "Claude Code", "code generation", "cursor", "developer tools", "Fission AI", "Markdown specs", "node.js", "open source", "OpenSpec", "project planning", "prompt engineering", "requirements management", "SDD", "software specifications", "Spec-Driven Development", "typescript", "Y Combinator"]
+wp_id: 3726
+render_with_liquid: false
+---
+<blockquote class="wp-block-quote"><p>OpenSpec is an open-source framework that brings spec-driven development to AI coding agents. Write specs in Markdown, agree on the plan before writing code, and keep your project's requirements versioned in Git. Three commands — propose, apply, archive — and your agent finally builds what you actually want.</p>
+</blockquote>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul><li><a href="#why-bother-with-specs">Why bother with specs?</a></li>
+
+<li><a href="#setup-in-60-seconds">Setup in 60 seconds</a></li>
+
+<li><a href="#the-three-step-workflow">The three-step workflow</a><ul><li><a href="#1-propose">1. Propose</a></li>
+
+<li><a href="#2-apply">2. Apply</a></li>
+
+<li><a href="#3-archive">3. Archive</a></li>
+</ul>
+</li>
+
+<li><a href="#what-delta-specs-look-like">What delta specs look like</a></li>
+
+<li><a href="#expanded-workflow-optional">Expanded workflow (optional)</a></li>
+
+<li><a href="#why-openspec-over-alternatives">Why OpenSpec over alternatives?</a></li>
+
+<li><a href="#quick-tips-for-getting-the-most-out-of-it">Quick tips for getting the most out of it</a></li>
+
+<li><a href="#get-started">Get started</a></li>
+</ul>
+<p>You've been there. You ask Claude Code or Cursor to build a feature, it generates 400 lines of code, and half of it misses the point. Not because the model is bad — because&nbsp;<em>your prompt was vague and the requirements lived nowhere</em>.</p>
+<p>OpenSpec fixes this. It's an open-source, spec-driven development (SDD) framework that makes you and your AI agent agree on&nbsp;<strong>what to build</strong>&nbsp;before a single line of code is written. Think of it as a lightweight planning layer that lives right inside your repo.</p>
+<h2 id="why-bother-with-specs">Why bother with specs?</h2>
+<p>AI coding agents are great at generating code. They're terrible at guessing what you actually want. The bottleneck isn't model capability — it's under-specification.</p>
+<p>Without specs, your requirements exist only in chat history. They vanish when the session ends. They can't be reviewed, versioned, or shared. </p>
+<p>You might be thinking: "We already have requirements — they're in Jira." Fair point. Plenty of teams keep specs in external systems like Jira, Linear, Confluence, or Notion. That works for humans, but it creates a real problem for AI agents. Your agent can't browse your Jira board mid-session (not reliably, anyway). Even if you paste a ticket into the chat, the agent loses that context the moment the session ends. External systems also introduce drift — the Jira ticket says one thing, the code does another, and nobody updates either. You end up with two sources of truth that quietly diverge.</p>
+<p>The upside of external tools is obvious: they have mature workflows for prioritization, assignment, status tracking, and cross-team visibility. OpenSpec isn't trying to replace that. But for the actual <em>specification</em> — the detailed requirements, scenarios, and design decisions your agent needs while writing code — keeping them in-repo as Markdown means they're always accessible, always versioned, and always next to the code they describe. You can still link back to Jira tickets from your specs. But the spec itself lives where the work happens.</p>
+<p>OpenSpec solves this by giving your project a persistent <code>openspec/</code> folder containing two things:</p>
+<ul><li><strong>A spec library</strong>&nbsp;(<code>openspec/specs/</code>) — living documentation of how your system works right now, organized by capability.</li>
+
+<li><strong>A changes system</strong>&nbsp;(<code>openspec/changes/</code>) — where each new feature gets its own folder with a proposal, design doc, task list, and delta specs showing exactly what's changing.</li>
+</ul>
+<p>Everything is Markdown. Everything is checkable into Git. Your agent can always reference it.</p>
+<h2 id="setup-in-60-seconds">Setup in 60 seconds</h2>
+<p>You need Node.js 20.19.0+ installed.</p>
+<pre class="wp-block-code"><code><em># Install globally</em>
+npm install -g @fission-ai/openspec@latest
+
+<em># Navigate to your project</em>
+cd your-project
+
+<em># Initialize</em>
+openspec init
+</code></pre>
+<p>During init, OpenSpec asks which AI tool you're using (Claude Code, Cursor, Windsurf, Copilot, Cline, etc.) and drops the right slash commands or skill files into your project. That's it.</p>
+<h2 id="the-three-step-workflow">The three-step workflow</h2>
+<p>OpenSpec's core loop is dead simple:&nbsp;<strong>Propose → Apply → Archive.</strong></p>
+<h3 id="1-propose">1. Propose</h3>
+<p>Tell your agent what you want to build. It creates a structured change folder with all the planning artifacts.</p>
+<pre class="wp-block-code"><code>You: /opsx:propose add-user-authentication
+
+AI: Created openspec/changes/add-user-authentication/
+  ✓ proposal.md    — why we're doing this, what's changing
+  ✓ specs/         — requirements and scenarios
+  ✓ design.md      — technical approach
+  ✓ tasks.md       — implementation checklist
+</code></pre>
+<p>This is where you&nbsp;<strong>actually read the spec</strong>, refine it, push back on design decisions, and catch misalignment — all&nbsp;<em>before</em>&nbsp;any code is written. Changes are cheap in Markdown. They're expensive in code.</p>
+<h3 id="2-apply">2. Apply</h3>
+<p>Once you're happy with the plan, tell the agent to implement it.</p>
+<pre class="wp-block-code"><code>You: /opsx:apply
+
+AI: Implementing tasks...
+  ✓ 1.1 Add session middleware
+  ✓ 1.2 Create login endpoint
+  ✓ 2.1 Add password hashing
+  ✓ 2.2 Wire up JWT tokens
+All tasks complete!
+</code></pre>
+<p>The agent follows the spec, not a vague prompt. Every task traces back to a documented requirement.</p>
+<h3 id="3-archive">3. Archive</h3>
+<p>When the feature ships, archive the change. The delta specs merge back into your main spec library, keeping it up to date.</p>
+<pre class="wp-block-code"><code>You: /opsx:archive
+
+AI: Archiving add-user-authentication...
+  ✓ Merged specs into openspec/specs/auth/spec.md
+  ✓ Moved to openspec/changes/archive/2025-03-26-add-user-authentication/
+Done!
+</code></pre>
+<p>Your spec library just grew. The next time someone (human or AI) asks "how does auth work in this project?", the answer is already documented.</p>
+<h2 id="what-delta-specs-look-like">What delta specs look like</h2>
+<p>Delta specs are the core concept. They clearly mark what's being added, modified, or removed relative to the current system:</p>
+<pre class="wp-block-code"><code># Delta for Auth
+
+## ADDED Requirements
+
+### Requirement: Two-Factor Authentication
+The system MUST require a second factor during login.
+
+#### Scenario: OTP required
+- GIVEN a user with 2FA enabled
+- WHEN the user submits valid credentials
+- THEN an OTP challenge is presented
+
+## MODIFIED Requirements
+
+### Requirement: Session Timeout
+The system SHALL expire sessions after 30 minutes of inactivity.
+(Previously: 60 minutes)
+</code></pre>
+<p>This format makes plan review straightforward. It's easier to read a Markdown spec than a 500-line diff.</p>
+<h2 id="expanded-workflow-optional">Expanded workflow (optional)</h2>
+<p>The default profile gives you&nbsp;<code>propose</code>,&nbsp;<code>apply</code>, and&nbsp;<code>archive</code>. If you want more control, enable the expanded profile:</p>
+<pre class="wp-block-code"><code>openspec config profile
+openspec update
+</code></pre>
+<p>This unlocks additional commands:</p>
+<ul><li><code>/opsx:new</code>&nbsp;— create a change folder without generating artifacts yet</li>
+
+<li><code>/opsx:ff</code>&nbsp;— "fast-forward" to generate all planning docs at once</li>
+
+<li><code>/opsx:continue</code>&nbsp;— resume work on a change across sessions</li>
+
+<li><code>/opsx:verify</code>&nbsp;— validate the implementation against the spec</li>
+
+<li><code>/opsx:sync</code>&nbsp;— sync spec formatting</li>
+
+<li><code>/opsx:onboard</code>&nbsp;— generate specs from an existing codebase</li>
+</ul>
+<h2 id="why-openspec-over-alternatives">Why OpenSpec over alternatives?</h2>
+<p><strong>vs. GitHub Spec Kit</strong>&nbsp;— Spec Kit is thorough but heavier. It uses rigid phase gates, requires Python, and generates more boilerplate. OpenSpec is TypeScript-native and lets you iterate freely.</p>
+<p><strong>vs. AWS Kiro</strong>&nbsp;— Kiro is powerful but locks you into their IDE and limits your model choices. OpenSpec works with 20+ AI tools.</p>
+<p><strong>vs. your agent's plan mode</strong>&nbsp;— Plan mode is great for a single session. But those plans vanish when you close the chat. OpenSpec persists your thinking across sessions and grows with your codebase.</p>
+<p><strong>vs. doing nothing</strong>&nbsp;— AI coding without specs means vague prompts, unpredictable output, and reviewing diffs instead of intentions.</p>
+<h2 id="quick-tips-for-getting-the-most-out-of-it">Quick tips for getting the most out of it</h2>
+<p><strong>Actually read the proposal.</strong>&nbsp;OpenSpec is not a magic tool. It works best when you engage with the spec, push back on bad decisions, and refine requirements before implementation.</p>
+<p><strong>Use it on brownfield projects.</strong>&nbsp;OpenSpec was built for mature codebases where the real challenge is understanding how the current system works — not greenfield prototypes.</p>
+<p><strong>Start with&nbsp;<code>/opsx:onboard</code>.</strong>&nbsp;If you're adding OpenSpec to an existing project, the onboard command generates initial specs from your codebase, giving your agent context from day one.</p>
+<p><strong>Review plans, not just code.</strong>&nbsp;Teams using OpenSpec are shifting from code review to plan review. It's a better use of senior engineering time.</p>
+<h2 id="get-started">Get started</h2>
+<pre class="wp-block-code"><code>npm install -g @fission-ai/openspec@latest
+cd your-project
+openspec init
+</code></pre>
+<p>Then tell your agent:&nbsp;<code>/opsx:propose &lt;what-you-want-to-build&gt;</code></p>
+<p>That's it. Sixty seconds to install, three commands to learn, and your AI agent stops guessing what you want.</p>
+<p><em>OpenSpec is open source and available at&nbsp;<a href="https://github.com/Fission-AI/OpenSpec" target="_blank" rel="noopener nofollow" title="">github.com/Fission-AI/OpenSpec</a>. The project is backed by Y Combinator (W26 batch) and has 34k+ GitHub stars.</em></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"A tool is only as powerful as your understanding of it; mastery of the 'how' is what determines the quality of the 'what'."-Rushi</div>

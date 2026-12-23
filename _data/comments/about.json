@@ -1,0 +1,65 @@
+[
+ {
+  "id": 2,
+  "parent": 0,
+  "type": "comment",
+  "author": "Ratnakar",
+  "url": "",
+  "date": "2009-11-29 09:49:54 -0800",
+  "html": "<p>hello...  nice effort</p>"
+ },
+ {
+  "id": 4,
+  "parent": 0,
+  "type": "comment",
+  "author": "Raja Kolli",
+  "url": "",
+  "date": "2009-12-01 10:21:09 -0800",
+  "html": "<p>Looks pretty good.<br />\nLooking forward for more of it!</p>"
+ },
+ {
+  "id": 5,
+  "parent": 0,
+  "type": "comment",
+  "author": "Vijay Anala",
+  "url": "",
+  "date": "2009-12-01 11:14:28 -0800",
+  "html": "<p>Very Nice...Keep up the good work.</p>"
+ },
+ {
+  "id": 8,
+  "parent": 0,
+  "type": "comment",
+  "author": "Aparna Hemanth",
+  "url": "",
+  "date": "2009-12-04 07:41:10 -0800",
+  "html": "<p>Very nice lots of Interesting Info<br />\nKeep it coming :)</p>"
+ },
+ {
+  "id": 9,
+  "parent": 0,
+  "type": "comment",
+  "author": "ILU",
+  "url": "",
+  "date": "2009-12-06 12:09:52 -0800",
+  "html": "<p>Very Cool Rushi ! Good Job dude ! Keep writing !</p>"
+ },
+ {
+  "id": 32,
+  "parent": 0,
+  "type": "comment",
+  "author": "sireesha",
+  "url": "",
+  "date": "2010-04-04 10:49:46 -0800",
+  "html": "<p>nice pics!!!!!!! (seems u interested in photography).</p>"
+ },
+ {
+  "id": 409,
+  "parent": 0,
+  "type": "comment",
+  "author": "anantha",
+  "url": "http://none",
+  "date": "2012-02-18 22:50:50 -0800",
+  "html": "<p>stunning pics....would keep checking for more....</p>"
+ }
+]

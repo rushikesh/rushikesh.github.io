@@ -1,0 +1,92 @@
+---
+title: "Project Euler: Problem 18,67"
+date: 2013-05-15 07:03:43 -0800
+categories: ["tech"]
+tags: ["euler", "maximum", "Maximum path sum II", "maximum sum I", "maximum sum II", "problem 18", "problem 67", "problems", "projecteuler", "sum"]
+wp_id: 1481
+render_with_liquid: false
+---
+<p><strong>Maximum path sum II<br />
+Problem 67</strong></p>
+<p>By starting at the top of the triangle below and moving to adjacent numbers on the row below, the maximum total from top to bottom is 27.</p>
+<div style="display:block">
+<a href="/wp-content/uploads/2013/05/image001.png"><img loading="lazy" src="/wp-content/uploads/2013/05/image001.png" alt="" title="image001" width="413" height="229" /></a></div>
+<p>That is, 5+9+6+7= 27.</p>
+<p>Find the maximum total from top to bottom in <a href="http://projecteuler.net/project/triangle.txt" target="_blank">triangle.txt</a> (right click and 'Save Link/Target As...'), a 15K text file containing a triangle with one-hundred rows.</p>
+<p>NOTE: This is a much more difficult version of <a href="http://projecteuler.net/index.php?section=problems&id=18" target="_blank">Problem 18</a>. It is not possible to try every route to solve this problem, as there are 299 altogether! If you could check one trillion (1012) routes every second it would take over twenty billion years to check them all. There is an efficient algorithm to solve it. ;o)</p>
+<p>Here is a solution in java:</p>
+<pre><code class="language-java">import java.io.BufferedReader;
+import java.io.FileReader;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+public class AcyclicDigraph {
+
+	List&lt;List&gt; nodeList = new ArrayList&lt;List&gt;();
+
+	public static void main(String[] args) {
+		AcyclicDigraph ad = new AcyclicDigraph();
+		Scanner s = new Scanner(System.in);
+		System.out.println("Enter file path:");
+		String filePath = s.nextLine();
+		ad.readFile(filePath);
+		int index = 0;
+		int num1 = 0, num2 = 0, sum = 0;
+		boolean first = true;
+		for (List a : ad.nodeList) {
+			if (first) {
+				num1 = (Integer) a.get(index);
+				sum = num1;
+				System.out.print(num1);
+				first = false;
+			} else {
+				num1 = (Integer) a.get(index);
+				num2 = (Integer) a.get(index + 1);
+				if (num1 &gt; num2) {
+					sum += num1;
+					System.out.print("+" + num1);
+				} else {
+					sum += num2;
+					index++;
+					System.out.print("+" + num2);
+				}
+			}
+
+		}
+		System.out.println("\nThe sum total is = " + sum);
+	}
+
+	public void readFile(String path) {
+		BufferedReader bis = null;
+		try {
+			bis = new BufferedReader(new FileReader(path));
+			String tmp = bis.readLine();
+			while (tmp != null) {
+				String[] nums = tmp.split("\\s+");
+				List&lt;Integer&gt; a = new ArrayList&lt;Integer&gt;();
+				for (int i = 0; i &lt; nums.length; i++) {
+					a.add(Integer.parseInt(nums[i]));
+				}
+				nodeList.add(a);
+				tmp = bis.readLine();
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				bis.close();
+			} catch (Exception e) {
+				e.printStackTrace();
+
+			}
+		}
+
+	}
+
+}</code></pre>
+<p>The result of running the above program with input file <a href="http://projecteuler.net/project/triangle.txt" target="_blank">triangle.txt</a> is:</p>
+<pre><code class="language-bash">59+73+52+53+87+66+80+76+87+58+78+93+78+42+9+94+42+98+28+81+70+58+39+45+62+57+31+24+90+17+89+69+73+52+39+90+84+52+95+65+94+64+96+22+58+45+56+82+74+52+98+38+91+78+90+70+61+17+65+87+90+24+48+44+64+77+97+99+76+84+67+25+61+90+75+46+96+76+77+56+86+69+90+84+76+55+49+19+45+88+48+99+49+35+87+53+99+64+77+63
+The sum total is = 6580</code></pre>
+<p>Links: <a href="http://projecteuler.net/index.php?section=problems&id=67" target="_blank">Maximum path sum II - Problem 67</a></p>

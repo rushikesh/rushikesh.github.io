@@ -1,0 +1,71 @@
+---
+title: "AngularJS Decorators"
+date: 2015-10-29 00:30:32 -0800
+categories: ["tech"]
+tags: ["$provide", "angularjs", "decorator", "decorator pattern"]
+wp_id: 2573
+render_with_liquid: false
+---
+<p>Decorator pattern allows behavior to be added to an individual object, either statically or dynamically, without affecting the behavior of other objects from the same class. Real world uses can be many, some of them are:</p>
+<ul>
+<li>Extending a third party service to suit your needs</li>
+<li>Cross cutting concerns like logging can be easily incorporated</li>
+</ul>
+<p>Consider a simple example, where you have a service called greeting, and that has a method called sayHi.<br />
+Now if you want to modify the behavior of the sayHi method and want to add some more methods to the existing service you can easily accomplish it using $provide.decorator.<br />
+<a href="http://plnkr.co/edit/V1q5aJba1PdpFvH4d4yl?p=preview" target="_blank"><strong>View it in Plunker</strong></a></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en" ng-app="myApp"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;AngularJS Form Example&lt;/title&gt;
+    &lt;script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/angularjs/1.3.15/angular.min.js"&gt;&lt;/script&gt;
+    &lt;script type="text/javascript"&gt;
+        var app = angular.module('myApp', []);
+        app.config(function ($provide) {
+            $provide.decorator('greeting', function ($delegate) {
+                //saving the original sayHi method into a variable
+                var sayHi = $delegate.sayHi;
+
+                //adding a new method to greeting service
+                $delegate.sayHello = function (name) {
+                    return sayHi(name).replace('Hi', 'Hello');
+                };
+
+                //decorating(converting to uppercase) the original sayHi method with our new functionality
+                $delegate.sayHi = function (name) {
+                    return sayHi(name).toUpperCase();
+                    //or can invoke like the following
+                    // sayHi.apply(null, arguments).toUpperCase();
+                };
+                return $delegate;
+            });
+        });
+        app.factory('greeting', function () {
+            return {
+                sayHi: function (name) {
+                    return 'Hi ' + name;
+                }
+            };
+        });
+        app.controller('myCtrl', function ($scope, greeting) {
+            var vm = this;
+            vm.greet = function () {
+                vm.msg = greeting.sayHi(vm.name);
+                vm.decMsg = greeting.sayHello(vm.name);
+            }
+        });
+    &lt;/script&gt;
+&lt;/head&gt;
+
+&lt;body ng-controller="myCtrl as ctrl"&gt;
+    &lt;input type="text" ng-model="ctrl.name" /&gt;
+    &lt;input type="button" value="Greet" ng-click="ctrl.greet()" /&gt;
+    &lt;br/&gt;This should be in caps:{{ctrl.msg}}
+    &lt;br/&gt;This is not in caps:{{ctrl.decMsg}}
+&lt;/body&gt;
+
+&lt;/html&gt;</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Keep learning.”<br />
+-Rushi
+</div>

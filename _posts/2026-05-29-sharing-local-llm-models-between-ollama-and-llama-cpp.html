@@ -1,0 +1,108 @@
+---
+title: "Sharing Local LLM Models Between Ollama and llama.cpp"
+date: 2026-05-29 04:22:26 -0800
+categories: ["tech"]
+tags: ["developer-tools", "disk-optimization", "GGUF", "hard-links", "hugging-face", "linux", "llama.cpp", "local-llm", "macOS", "model-management", "ollama", "open-source-ai", "quantization", "self-hosted-ai", "Symlinks"]
+wp_id: 3907
+render_with_liquid: false
+---
+<p>Sharing local LLM models between Ollama and llama.cpp seems like a niche concern until you've burned through tens of GB of disk space on duplicate copies of the same model. The two tools use completely different storage formats by default, but you can configure them to share one file.</p>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#the-problem-data-duplication">The problem: data duplication</a></li>
+
+<li><a href="#strategy-1-the-llamacpp-first-approach-recommended">Strategy 1: The "llama.cpp first" approach (recommended)</a><ul><li><a href="#1-download-your-model">1. Download your model</a></li>
+
+<li><a href="#2-point-llamacpp-at-the-model">2. Point llama.cpp at the model</a></li>
+
+<li><a href="#3-register-the-file-with-ollama">3. Register the file with Ollama</a></li>
+</ul>
+</li>
+
+<li><a href="#strategy-2-the-ollama-first-approach">Strategy 2: The "Ollama first" approach</a><ul><li><a href="#1-locate-the-blobs">1. Locate the blobs</a></li>
+
+<li><a href="#2-find-the-right-blob">2. Find the right blob</a></li>
+
+<li><a href="#3-run-it-directly-with-llamacpp">3. Run it directly with llama.cpp</a></li>
+</ul>
+</li>
+
+<li><a href="#comparison-of-methods">Comparison of methods</a></li>
+
+<li><a href="#advanced-tips">Advanced tips</a><ul><li><a href="#symlinking-for-sanity">Symlinking for sanity</a></li>
+
+<li><a href="#relocating-ollamas-model-store">Relocating Ollama's model store</a></li>
+</ul>
+</li>
+
+<li><a href="#caveats-to-watch-for">Caveats to watch for</a></li>
+</ul>
+<h2 id="the-problem-data-duplication">The problem: data duplication</h2>
+<p>When you run&nbsp;<code>ollama pull</code>, models land in a hidden directory as blobs with SHA-256 filenames. When you use llama.cpp, you point to a human-readable&nbsp;<code>.gguf</code>&nbsp;file. Without any coordination, you end up with two copies of the same 5GB–50GB model.</p>
+<h2 id="strategy-1-the-llamacpp-first-approach-recommended">Strategy 1: The "llama.cpp first" approach (recommended)</h2>
+<p>Download a GGUF file once and point both tools at it.</p>
+<h3 id="1-download-your-model">1. Download your model</h3>
+<p>Store your GGUF in a central directory like&nbsp;<code>~/models</code>.</p>
+<pre class="wp-block-code"><code><em># Using the Hugging Face CLI to download Qwen3 8B</em>
+huggingface-cli download bartowski/Qwen3-8B-GGUF --include "Qwen3-8B-Q4_K_M.gguf" --local-dir ~/models
+</code></pre>
+<h3 id="2-point-llamacpp-at-the-model">2. Point llama.cpp at the model</h3>
+<p>Use the&nbsp;<code>-m</code>&nbsp;flag:</p>
+<pre class="wp-block-code"><code>./llama-cli -m ~/models/Qwen3-8B-Q4_K_M.gguf -p "Hello, world!"
+</code></pre>
+<h3 id="3-register-the-file-with-ollama">3. Register the file with Ollama</h3>
+<p>Create a&nbsp;<code>Modelfile</code>&nbsp;to register the existing GGUF with Ollama without copying it.</p>
+<ol><li>Create a file named&nbsp;<code>Qwen3.Modelfile</code>:</li>
+</ol>
+<pre class="wp-block-code"><code>FROM /Users/yourname/models/Qwen3-8B-Q4_K_M.gguf
+<em># Optional: system prompt or parameters</em>
+</code></pre>
+<ol start="2"><li>Register it:</li>
+</ol>
+<pre class="wp-block-code"><code>ollama create MyQwen3 -f Qwen3.Modelfile
+</code></pre>
+<p><strong>Important</strong></p>
+<p><strong>What actually happens:</strong>&nbsp;Ollama imports the GGUF into its blobs directory. On the same filesystem, it creates a hard link, so no extra disk space is consumed and the model keeps working even if you delete the original. On a different filesystem (an external or network drive), it falls back to a full copy, which doubles usage. Check disk space before and after&nbsp;<code>ollama create</code>&nbsp;if you're not sure which case applies.</p>
+<h2 id="strategy-2-the-ollama-first-approach">Strategy 2: The "Ollama first" approach</h2>
+<p>Already have models pulled through Ollama? The blobs directory holds standard GGUF files. They just have hash-based names.</p>
+<h3 id="1-locate-the-blobs">1. Locate the blobs</h3>
+<p>Ollama stores models here by default:</p>
+<ul><li><strong>macOS:</strong>&nbsp;<code>~/.ollama/models/blobs</code></li>
+
+<li><strong>Linux:</strong>&nbsp;<code>/usr/share/ollama/.ollama/models/blobs</code></li>
+
+<li><strong>Windows:</strong>&nbsp;<code>C:\Users\&lt;username&gt;\.ollama\models\blobs</code></li>
+</ul>
+<h3 id="2-find-the-right-blob">2. Find the right blob</h3>
+<pre class="wp-block-code"><code>ollama show --modelfile &lt;model_name&gt;
+</code></pre>
+<p>Look for the&nbsp;<code>FROM</code>&nbsp;line: something like&nbsp;<code>FROM sha256:87048bcd...</code>.</p>
+<h3 id="3-run-it-directly-with-llamacpp">3. Run it directly with llama.cpp</h3>
+<p>llama.cpp identifies GGUF files by magic bytes, not the extension, so you can point it at the blob as-is:</p>
+<pre class="wp-block-code"><code>./llama-cli -m ~/.ollama/models/blobs/sha256-87048bcd55216712ef14c11c2c303728463207b165bf18440b9b84b07ec00f87
+</code></pre>
+<p>Warning</p>
+<p>Don't run&nbsp;<code>ollama rm &lt;model_name&gt;</code>&nbsp;while the blob is in use by llama.cpp. Ollama will delete the file.</p>
+<h2 id="comparison-of-methods">Comparison of methods</h2>
+<figure class="wp-block-table"><table><thead><tr><th>Feature</th><th>Strategy 1: central folder</th><th>Strategy 2: Ollama blobs</th></tr></thead><tbody><tr><td>Ease of use</td><td>High (human-readable names)</td><td>Low (searching for hashes)</td></tr><tr><td>Disk space</td><td>Minimal (one file)</td><td>Minimal (one file)</td></tr><tr><td>Persistence</td><td>Stable</td><td>Risks being deleted by&nbsp;<code>ollama rm</code></td></tr><tr><td>Flexibility</td><td>Works with all GGUF tools</td><td>Specific to Ollama management</td></tr></tbody></table></figure>
+<h2 id="advanced-tips">Advanced tips</h2>
+<h3 id="symlinking-for-sanity">Symlinking for sanity</h3>
+<p>If you're stuck with the Ollama-first approach, symbolic links make the hash filenames tolerable:</p>
+<pre class="wp-block-code"><code><em># macOS/Linux</em>
+ln -s ~/.ollama/models/blobs/sha256-87048... ~/models/llama3-8b.gguf
+</code></pre>
+<p>Any tool that accepts a GGUF path (llama.cpp, LM Studio, Jan) can use&nbsp;<code>~/models/llama3-8b.gguf</code>&nbsp;without duplicating the file.</p>
+<h3 id="relocating-ollamas-model-store">Relocating Ollama's model store</h3>
+<p>Setting the&nbsp;<code>OLLAMA_MODELS</code>&nbsp;environment variable before starting the service moves where Ollama stores everything. Handy if your home directory is on a small SSD and models belong on a bigger drive.</p>
+<pre class="wp-block-code"><code><em># macOS/Linux: add to ~/.zshrc or ~/.bashrc</em>
+export OLLAMA_MODELS=~/models/ollama
+</code></pre>
+<pre class="wp-block-code"><code><em># Windows</em>
+$env:OLLAMA_MODELS = "D:\models\ollama"
+</code></pre>
+<p>After restarting Ollama, new pulls go to the new location. Models at the old path need to be re-pulled or migrated manually by moving the&nbsp;<code>blobs</code>&nbsp;and&nbsp;<code>manifests</code>&nbsp;subdirectories.</p>
+<h2 id="caveats-to-watch-for">Caveats to watch for</h2>
+<p><strong>Version mismatch.</strong>&nbsp;Keep your llama.cpp build current. If Ollama bundles a model in a newer GGUF spec than your binary supports, the model won't load.</p>
+<p><strong>Quantization.</strong>&nbsp;Ollama often uses K-quants or IQ-quants. If a model loads but produces garbled output, check whether your llama.cpp binary supports that quantization type.</p>
+<p><strong>Missing prompt templates.</strong>&nbsp;A raw blob in llama.cpp has none of the system prompt or chat template from the Ollama Modelfile. Pass the template manually with&nbsp;<code>--chat-template</code>, or use&nbsp;<code>-p</code>&nbsp;for a one-shot system prompt.</p>
+<p>Strategy 1 is almost always the right call: download once, use everywhere. The Ollama-first approach works, but you're one&nbsp;<code>ollama rm</code>&nbsp;away from losing a model you still need in llama.cpp.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Buy less, choose well, make it last ."-Vivienne Westwood</div>

@@ -1,0 +1,1 @@
+<div class="badge"><time datetime="{{ include.post.date | date_to_xmlschema }}">{{ include.post.date | date: "%b %-d" }} <br>{{ include.post.date | date: "%Y" }}</time>{% if include.post.comments_list %}<a href="{{ include.post.url | relative_url }}#comments" title="Comments">{{ include.post.comments_list | size }} 💬</a>{% endif %}</div>

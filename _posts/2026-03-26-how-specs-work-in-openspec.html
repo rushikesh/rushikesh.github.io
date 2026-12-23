@@ -1,0 +1,81 @@
+---
+title: "How Specs Work in OpenSpec"
+date: 2026-03-26 10:23:14 -0800
+categories: ["tech"]
+tags: ["AI-assisted development", "BDD", "behavior-driven development", "change proposals", "delta specs", "EARS syntax", "GIVEN-WHEN-THEN", "Markdown", "OpenSpec", "Requirements Engineering", "software specifications", "specification-driven development"]
+wp_id: 3720
+render_with_liquid: false
+---
+<p>In <a href="https://github.com/Fission-AI/OpenSpec/" target="_blank" rel="noopener nofollow" title="">OpenSpec</a>, the standard spec format is a structured Markdown document that defines exactly what a system should do through requirements and how that behavior is verified through scenarios.</p>
+<h3 id="1-core-specification-structure-specmd">1. Core Specification Structure (spec.md)</h3>
+<p>The "Source of Truth" file (located in&nbsp;<code>openspec/specs/&lt;domain&gt;/spec.md</code>) follows a specific hierarchy:</p>
+<ul><li><strong>Header</strong>: The capability or feature name (e.g., # Auth Specification).</li>
+
+<li><strong>Purpose</strong>: A brief description of what this capability provides to the system.</li>
+
+<li><strong>Requirements</strong>: Formal statements of behavior using&nbsp;<strong>EARS-style</strong>&nbsp;(Easy Approach to Requirements Syntax) phrasing.<ul><li>Uses keywords like&nbsp;<strong>SHALL</strong>,&nbsp;<strong>MUST</strong>, or&nbsp;<strong>SHOULD</strong>&nbsp;(e.g., "The system SHALL issue a JWT token upon login").</li>
+</ul>
+</li>
+
+<li><strong>Scenarios</strong>: Concrete examples of a requirement in practice, written as a behavioral flow.</li>
+</ul>
+<h3 id="2-the-scenario-format-givenwhenthen">2. The Scenario Format (GIVEN/WHEN/THEN)</h3>
+<p>Scenarios are the most critical part for AI assistants because they provide unambiguous "tests" for the code. They use the standard BDD (Behavior-Driven Development) structure:</p>
+<ul><li><strong>GIVEN</strong>: The initial context or state (e.g., "Given a user is on the login page").</li>
+
+<li><strong>WHEN</strong>: The action or event that occurs (e.g., "When they submit valid credentials").</li>
+
+<li><strong>THEN</strong>: The expected outcome or result (e.g., "Then they are redirected to the dashboard").</li>
+</ul>
+<h3 id="3-change-proposals--delta-specs">3. Change Proposals &amp; Delta Specs</h3>
+<p>When you start a new feature with&nbsp;<code>/opsx:propose</code>, OpenSpec creates "Delta Specs" inside the&nbsp;<code>changes/</code>&nbsp;folder. These use specific headers to indicate how the main spec will be modified once the work is archived:</p>
+<ul><li><code>## ADDED Requirements</code>: New features or capabilities being introduced.</li>
+
+<li><code>## MODIFIED Requirements</code>: Updates to existing system behavior.</li>
+
+<li><code>## REMOVED Requirements</code>: Features being deleted from the system. [4, 8, 9]</li>
+</ul>
+<h3 id="4-supporting-artifacts">4. Supporting Artifacts</h3>
+<p>While&nbsp;<code>spec.md</code>&nbsp;defines behavior, two other files in a change proposal provide the implementation context:</p>
+<ul><li><code>proposal.md</code>: Explains the Why (intent), What (scope), and high-level Approach.</li>
+
+<li><code>design.md</code>: Details the How—technical architecture, database schemas, and specific library choices.</li>
+
+<li><code>tasks.md</code>: An atomic, numbered Checklist that the AI agent follows step-by-step during implementation.</li>
+</ul>
+<p>Here is a sample spec:</p>
+<pre class="wp-block-code"><code># auth-login Specification
+
+## Purpose
+Allow users to authenticate using email/password or third-party OAuth providers.
+
+## Requirements
+
+### Requirement: Email/password login
+The system SHALL allow users to log in with a registered email and password.
+
+#### Scenario: Successful login
+- **Given** a registered user with email `user@example.com`
+- **When** they submit valid credentials
+- **Then** the system returns an access token and refresh token
+- **And** the user is redirected to their dashboard
+
+#### Scenario: Invalid credentials
+- **Given** a registered user
+- **When** they submit an incorrect password
+- **Then** the system returns a 401 error
+- **And** displays "Invalid email or password"
+- **And** does NOT reveal whether the email exists
+
+### Requirement: OAuth login
+The system SHALL support Google and GitHub OAuth login.
+
+#### Scenario: First-time OAuth login
+- **Given** a user who has never logged in before
+- **When** they complete the OAuth flow with Google
+- **Then** the system creates a new account linked to their Google identity
+- **And** returns access and refresh tokens
+
+### Requirement: Rate limiting
+The system SHALL rate-limit login attempts to 5 per minute per IP address.</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"GIVEN a Spec, WHEN It's Structured Right, THEN AI Builds What You Want."-Rushi</div>

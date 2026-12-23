@@ -1,0 +1,237 @@
+---
+title: "How to Pick the Right Model to Run on Your Local Machine"
+date: 2026-05-31 19:10:01 -0800
+categories: ["tech"]
+tags: ["apple-silicon", "GGUF", "GPU", "hugging-face", "llm", "llmfit", "local-llm", "model-selection", "ollama", "on-device-ai", "quantization", "tutorial"]
+wp_id: 3916
+render_with_liquid: false
+---
+<p>You've heard the pitch: run AI privately, offline, on your own hardware — no API keys, no usage limits, no data leaving your machine. You open Hugging Face, find a model called&nbsp;<code>Qwen3-30B-A3B-GGUF</code>, download 20GB, try to run it, and your laptop grinds to a halt or produces nothing at all.</p>
+<p>The problem isn't that local AI is hard. It's that the model ecosystem has a lot of implicit knowledge baked into it — naming conventions, file formats, and hardware math that nobody explained to you. This post will fix that.</p>
+<p>A filename like&nbsp;<code>Llama-3.2-8B-Instruct-Q4_K_M.gguf</code>&nbsp;should make sense by the end. You'll know which hardware specs actually matter, and there's a tool called&nbsp;<code>llmfit</code>&nbsp;that does most of the matching work for you.</p>
+<h2 id="contents">Table Of Contents</h2>
+<ul><li><a href="#what-the-numbers-mean-parameters">What the Numbers Mean: Parameters</a></li>
+
+<li><a href="#decoding-model-names">Decoding Model Names</a><ul><li><a href="#family-and-base-name">Family and Base Name</a></li>
+
+<li><a href="#version-numbers">Version Numbers</a></li>
+
+<li><a href="#instruct-vs-base">Instruct vs. Base</a></li>
+
+<li><a href="#other-suffixes">Other Suffixes</a></li>
+</ul>
+</li>
+
+<li><a href="#file-format-and-quantization-the-most-misunderstood-part">File Format and Quantization: The Most Misunderstood Part</a><ul><li><a href="#what-gguf-is">What GGUF Is</a></li>
+
+<li><a href="#what-quantization-is">What Quantization Is</a></li>
+
+<li><a href="#reading-the-gguf-naming-scheme">Reading the GGUF Naming Scheme</a></li>
+
+<li><a href="#iq-quants-iq3_xs-iq4_nl-etc">IQ Quants</a></li>
+</ul>
+</li>
+
+<li><a href="#your-hardware-what-actually-matters">Your Hardware: What Actually Matters</a><ul><li><a href="#vram--the-primary-bottleneck">VRAM — The Primary Bottleneck</a></li>
+
+<li><a href="#system-ram--the-overflow-buffer">System RAM — The Overflow Buffer</a></li>
+
+<li><a href="#context-length--the-hidden-cost">Context Length — The Hidden Cost</a></li>
+
+<li><a href="#storage-and-disk-speed">Storage and Disk Speed</a></li>
+</ul>
+</li>
+
+<li><a href="#the-decision-framework-mapping-hardware-to-model">The Decision Framework: Mapping Hardware to Model</a></li>
+
+<li><a href="#tools-to-help-you-decide">Tools to Help You Decide</a><ul><li><a href="#llmfit--hardware-aware-model-matching">llmfit — Hardware-Aware Model Matching</a></li>
+
+<li><a href="#ollama--the-easiest-runtime">Ollama — The Easiest Runtime</a></li>
+
+<li><a href="#lm-studio--the-gui-option">LM Studio — The GUI Option</a></li>
+
+<li><a href="#llamacpp--maximum-control">llama.cpp — Maximum Control</a></li>
+</ul>
+</li>
+
+<li><a href="#trade-offs-to-know-before-you-start">Trade-offs to Know Before You Start</a></li>
+
+<li><a href="#putting-it-together-a-quick-checklist">Putting It Together: A Quick Checklist</a></li>
+
+<li><a href="#what-to-try-first">What to Try First</a></li>
+</ul>
+<h2 id="what-the-numbers-mean-parameters">What the Numbers Mean: Parameters</h2>
+<p>The first number you'll see in any model name —&nbsp;<code>7B</code>,&nbsp;<code>13B</code>,&nbsp;<code>70B</code>&nbsp;— is the&nbsp;<strong>parameter count</strong>, measured in billions. Parameters are the learned weights inside the neural network: numerical values the model adjusts during training to get better at predicting the next word.</p>
+<p>More parameters generally means a more capable model, but the relationship isn't linear. A well-trained 8B model can outperform a poorly-trained 13B model on many tasks. Parameter count is better understood as a proxy for&nbsp;<em>capacity</em>&nbsp;— how much the model can learn — not a direct quality guarantee.</p>
+<p>Here's a rough mental model for current (mid-2026) models:</p>
+<ul><li>1–3B: Fast, cheap to run, useful for simple tasks like classification, summarizing short text, and basic Q&amp;A. Will struggle with complex reasoning or long multi-step instructions.</li>
+
+<li>7–8B: The sweet spot for most use cases on consumer hardware. Models like Llama 3.2 8B and Qwen3 8B punch well above their size class.</li>
+
+<li>13–14B: Noticeably better at nuanced reasoning and following complex instructions. Requires a bit more hardware headroom.</li>
+
+<li>30–34B: Strong performance across most benchmarks, but starts requiring a dedicated GPU with 24GB+ VRAM for comfortable inference speeds.</li>
+
+<li>70B+: Near frontier quality for many tasks. Requires either very high-end consumer hardware (RTX 4090, M3 Max) or CPU-only inference, which is slow.</li>
+</ul>
+<p>There's also a newer architecture category —&nbsp;<strong>Mixture of Experts (MoE)</strong>&nbsp;— that changes this math. A model labeled&nbsp;<code>Qwen3-30B-A3B</code>&nbsp;has 30B&nbsp;<em>total</em>&nbsp;parameters, but only 3B are&nbsp;<em>active</em>&nbsp;per token (<code>A3B</code>&nbsp;means "3B active"). The rest are dormant experts that activate selectively depending on the input. This means a 30B MoE model can behave like a much larger model in terms of quality while requiring similar VRAM to a 7B dense model. More on this in the hardware section.</p>
+<h2 id="decoding-model-names">Decoding Model Names</h2>
+<p>Model names follow loose conventions rather than strict standards. Here's a breakdown of the parts you'll commonly see:</p>
+<h3 id="family-and-base-name">Family and Base Name</h3>
+<p><code>Llama</code>,&nbsp;<code>Qwen</code>,&nbsp;<code>Mistral</code>,&nbsp;<code>Gemma</code>,&nbsp;<code>Phi</code>,&nbsp;<code>DeepSeek</code>&nbsp;— these identify the architecture lineage and who trained the base model. They matter because different families have different strengths. As of mid-2026, Qwen3 and Llama 3.x are strong general-purpose choices; Qwen2.5-Coder and DeepSeek-Coder are particularly good for code; Phi-4 models are designed for efficiency at small sizes.</p>
+<h3 id="version-numbers">Version Numbers</h3>
+<p><code>Llama-3.2</code>&nbsp;vs&nbsp;<code>Llama-3.1</code>&nbsp;— minor version bumps often indicate updated training data, fine-tuning improvements, or context window expansion. Check the release notes rather than assuming newer is always better for your task. Sometimes older versions are better-documented and more compatible with existing tooling.</p>
+<h3 id="instruct-vs-base">Instruct vs. Base</h3>
+<p>This distinction matters more than most people realize.</p>
+<p>Base models are trained to predict the next token. They're good at completion tasks but won't follow instructions the way you expect a chat assistant to. If you prompt a base model with "Write me a poem about the ocean," it might respond with "Write me a poem about the sky" — continuing the style, not answering you.</p>
+<p>Instruct models (also called Chat models) are fine-tuned with reinforcement learning from human feedback (RLHF) or similar techniques to follow instructions and have conversations. They expect a specific prompt format, which the runtime usually handles for you.</p>
+<p>For most beginners, use an&nbsp;<strong>Instruct</strong>&nbsp;model. Base models are useful for specific research or fine-tuning workflows.</p>
+<h3 id="other-suffixes">Other Suffixes</h3>
+<ul><li>Vision — Multimodal; can process images alongside text</li>
+
+<li>Coder / Code — Fine-tuned on code; better for programming tasks</li>
+
+<li>Math — Fine-tuned on mathematical reasoning problems</li>
+
+<li>v2, v3, Turbo, Mini — Usually indicate capability tiers or speed-optimized variants within a family</li>
+</ul>
+<h2 id="file-format-and-quantization-the-most-misunderstood-part">File Format and Quantization: The Most Misunderstood Part</h2>
+<p>Once you know which model you want, you'll typically choose between a few different&nbsp;<em>files</em>&nbsp;representing the same model. This is where quantization enters the picture.</p>
+<h3 id="what-gguf-is">What GGUF Is</h3>
+<p><strong>GGUF</strong>&nbsp;is a file format for storing model weights, introduced by the llama.cpp project. It's the format you'll encounter most often for running models locally on CPU or with partial GPU offloading. An alternative format,&nbsp;<strong>GGML</strong>, is its predecessor and is now largely deprecated. On Apple Silicon, you'll also see&nbsp;<strong>MLX</strong>&nbsp;format files, which are optimized for Apple's Metal GPU framework and generally offer better performance on Macs.</p>
+<h3 id="what-quantization-is">What Quantization Is</h3>
+<p>Neural networks are trained with 32-bit or 16-bit floating-point weights — high-precision numbers that take up a lot of memory.&nbsp;<strong>Quantization</strong>&nbsp;converts those weights to lower precision (8-bit, 4-bit, etc.) at inference time. A quantized model uses significantly less RAM and VRAM, runs faster, and accepts only a small quality penalty.</p>
+<p>Here's a concrete sense of scale: a 7B parameter model in its original&nbsp;<code>F16</code>&nbsp;(16-bit float) format weighs about&nbsp;<strong>13.5GB</strong>. The same model quantized to 4-bit (<code>Q4_K_M</code>) weighs about&nbsp;<strong>4.1GB</strong>&nbsp;— 70% smaller — while retaining approximately 92–95% of the full-precision output quality on most benchmarks.</p>
+<h3 id="reading-the-gguf-naming-scheme">Reading the GGUF Naming Scheme</h3>
+<p>A filename like&nbsp;<code>Mistral-7B-Instruct-Q4_K_M.gguf</code>&nbsp;breaks down as:</p>
+<pre class="wp-block-code"><code>&#91;Model Family]-&#91;Size]-&#91;Type]-&#91;Quantization].&#91;Format]
+     Mistral      7B   Instruct    Q4_K_M    .gguf
+</code></pre>
+<p>The quantization tag decodes as follows:</p>
+<p>The number (Q2, Q3, Q4, Q5, Q6, Q8) is bits per weight on average. Q4 = 4 bits average, Q8 = 8 bits average. Higher is better quality, larger file size.</p>
+<p>The&nbsp;<code>_K</code>&nbsp;suffix means "K-quantization" — a smarter compression approach that allocates precision&nbsp;<em>unevenly</em>. Instead of quantizing every weight the same way, K-quants identify layers that are more sensitive to precision loss (typically attention layers and the final output layer) and keep those at higher precision while compressing less-critical weights more aggressively. The result is better quality at the same average bit-width compared to older legacy quants.</p>
+<p>The&nbsp;<code>_M</code>,&nbsp;<code>_S</code>,&nbsp;<code>_L</code>&nbsp;suffix after K:</p>
+<ul><li><code>_S</code>&nbsp;(Small) — More aggressive compression, smallest file, slightly lower quality</li>
+
+<li><code>_M</code>&nbsp;(Medium) — The balanced choice. Slightly larger than&nbsp;<code>_S</code>, noticeably better quality</li>
+
+<li><code>_L</code>&nbsp;(Large) — Less common; even better quality preservation, closer to the next quant tier</li>
+</ul>
+<p>So&nbsp;<code>Q4_K_M</code>&nbsp;means: average 4 bits per weight, K-quant smart allocation, medium size/quality variant.&nbsp;<code>Q5_K_S</code>&nbsp;means: 5 bits per weight, K-quant, small variant.</p>
+<p><code>Q8_0</code>&nbsp;is 8-bit quantization — the nearly lossless option. Quality is effectively indistinguishable from F16 on most tasks, but the file is twice the size of Q4. Use this if you have the VRAM and want maximum quality.</p>
+<p>For most beginners,&nbsp;<code>Q4_K_M</code>&nbsp;is the right default. If you're doing work where quality matters a lot (coding, complex reasoning), consider&nbsp;<code>Q5_K_M</code>. Only reach for&nbsp;<code>Q8_0</code>&nbsp;if you've confirmed your hardware has comfortable headroom.</p>
+<h3 id="iq-quants-iq3_xs-iq4_nl-etc">IQ Quants (iQ3_XS, iQ4_NL, etc.)</h3>
+<p>You'll also see a newer "importance matrix" quantization family prefixed with&nbsp;<code>iQ</code>&nbsp;or&nbsp;<code>IQ</code>. These use a calibration dataset during quantization to identify which weights matter most, squeezing out slightly better quality at the same bit-width compared to standard K-quants. They take longer to generate and aren't always available, but if you see an&nbsp;<code>iQ4_XS</code>&nbsp;file alongside the standard&nbsp;<code>Q4_K_M</code>, the IQ version will usually be higher quality at a similar or smaller size.</p>
+<h2 id="your-hardware-what-actually-matters">Your Hardware: What Actually Matters</h2>
+<p>Running a model locally comes down to three hardware constraints: VRAM, system RAM, and CPU. They interact, but VRAM is where most decisions get made.</p>
+<h3 id="vram--the-primary-bottleneck">VRAM — The Primary Bottleneck</h3>
+<p><strong>VRAM</strong>&nbsp;is the memory on your GPU (graphics card). GPUs are fast at the matrix math LLMs need, and the model has to fit in VRAM to run at GPU speed. If your model is 5GB and your GPU has 8GB VRAM, it fits. If the model is 9GB, it doesn't — and you fall back to a slower mode (CPU offloading or full CPU inference).</p>
+<p>Approximate VRAM needed by model size (assuming Q4_K_M quantization):</p>
+<figure class="wp-block-table"><table><thead><tr><th>Model Size</th><th>VRAM Needed (Q4_K_M)</th><th>Example Models</th></tr></thead><tbody><tr><td>3B</td><td>~2.5 GB</td><td>Phi-4-mini, Llama 3.2 3B</td></tr><tr><td>7–8B</td><td>~4.5–5.5 GB</td><td>Llama 3.2 8B, Mistral 7B, Qwen3 8B</td></tr><tr><td>13–14B</td><td>~8–10 GB</td><td>Qwen2.5 14B, Phi-4 14B</td></tr><tr><td>30B (dense)</td><td>~18–20 GB</td><td>Qwen2.5 32B</td></tr><tr><td>30B (MoE, A3B active)</td><td>~3–4 GB</td><td>Qwen3-30B-A3B</td></tr><tr><td>70B</td><td>~40–45 GB</td><td>Llama 3.3 70B</td></tr></tbody></table></figure>
+<p>The MoE row is not a typo.&nbsp;<code>Qwen3-30B-A3B</code>&nbsp;has 30B total parameters but only 3B active at inference time, so it fits in the same VRAM budget as a 3B dense model while delivering quality closer to a 30B model.</p>
+<p>Common GPU VRAM tiers:</p>
+<ul><li>6GB (RTX 3060, GTX 1660 Super): 7B models at Q4_K_M, or small MoE models</li>
+
+<li>8GB (RTX 3070, RTX 4060): 7–8B comfortably, 13B with some compromises</li>
+
+<li>12GB (RTX 3080 12GB, RTX 4070): 13B comfortably, some 20B with smaller quants</li>
+
+<li>16GB (RTX 4080, M2/M3 Max 16GB): up to ~20B comfortably</li>
+
+<li>24GB (RTX 3090, RTX 4090): 30B dense, or 70B with significant CPU offloading</li>
+
+<li>Apple Silicon unified memory: The entire system RAM is available to the GPU. An M3 Pro with 36GB can run 30B+ models that a 24GB discrete GPU couldn't.</li>
+</ul>
+<h3 id="system-ram--the-overflow-buffer">System RAM — The Overflow Buffer</h3>
+<p>When a model doesn't fully fit in VRAM, inference runtimes like llama.cpp and Ollama can offload layers to system RAM, running some layers on CPU and others on GPU. This hybrid mode works, but it's slower — typically 30–70% of full-GPU speed depending on how much got offloaded.</p>
+<p>Keep at least twice your model's file size available as free RAM. A 5GB model should ideally have 10GB+ free. That headroom covers the model weights plus the KV cache (the working memory for the current conversation context).</p>
+<p>On machines with no GPU, you can run models in pure CPU mode. Expect roughly 5–20 tokens/second for a 7B Q4 model on a modern 8-core laptop CPU — usable for chat, slow for generating long documents.</p>
+<h3 id="context-length--the-hidden-cost">Context Length — The Hidden Cost</h3>
+<p>Context length is the maximum amount of text a model can "see" at once: your conversation history, attached documents, and the model's own prior output. Common context windows range from 8K to 128K tokens (a token is roughly 0.75 words).</p>
+<p>Longer context costs memory. A model's base weight size is fixed, but the KV cache — which stores intermediate computations for everything in the current context — grows linearly with context length. Running a 7B model at 128K context requires roughly 6–8GB of additional VRAM on top of the model weights.</p>
+<p>If you're memory-constrained, cap your context. Most chat use cases don't need more than 8K–16K tokens. Tools like&nbsp;<code>llmfit</code>&nbsp;let you set a&nbsp;<code>--max-context</code>&nbsp;flag to estimate memory at a specific context length rather than the model's advertised maximum.</p>
+<h3 id="storage-and-disk-speed">Storage and Disk Speed</h3>
+<p>A 70B Q4 model is ~40GB on disk. Load time from an NVMe SSD is seconds; from a spinning hard drive, it can be minutes. Keep frequently-used models on your fastest drive.</p>
+<h2 id="the-decision-framework-mapping-hardware-to-model">The Decision Framework: Mapping Hardware to Model</h2>
+<p>Here's how to work through a model selection, step by step.</p>
+<ol><li>Determine your VRAM (or RAM, if no GPU). On a Mac: Apple menu → About This Mac → Memory. All of it is usable as VRAM. On Linux/Windows with NVIDIA:&nbsp;<code>nvidia-smi</code>&nbsp;in a terminal. Look for&nbsp;<code>Total</code>&nbsp;under memory. No GPU: use your free system RAM as the constraint.</li>
+
+<li>Apply the memory budget. Take your available VRAM and multiply by 0.85 — leave 15% headroom for the OS, KV cache, and other overhead. That's your usable budget.</li>
+
+<li>Pick a model size that fits at Q4_K_M. Use the table above. If your budget is 6GB, a 7B model at Q4_K_M (~4.5GB) fits. A 13B model (~8.5GB) doesn't.</li>
+
+<li>Consider going up to Q5_K_M if you have extra headroom. If the Q4 model leaves you 2–3GB to spare, the Q5 version is often worth the extra ~1GB for noticeably better output quality, especially for reasoning-heavy tasks.</li>
+
+<li>Check if there's a MoE option. For any model size you're targeting, check if there's a MoE variant. A&nbsp;<code>Qwen3-30B-A3B</code>&nbsp;that needs only ~4GB VRAM may outperform a dense 7B model while fitting in the same memory budget.</li>
+
+<li>Verify with a tool, not your intuition. Memory math is easy to get wrong. Use&nbsp;<code>llmfit</code>&nbsp;(covered below) to let hardware detection and scoring do the work.</li>
+</ol>
+<h2 id="tools-to-help-you-decide">Tools to Help You Decide</h2>
+<h3 id="llmfit--hardware-aware-model-matching">llmfit — Hardware-Aware Model Matching</h3>
+<p><a href="https://github.com/AlexsJones/llmfit" target="_blank" rel="noopener nofollow" title="">llmfit</a> (26.8k stars as of mid-2026) is a terminal tool that auto-detects your hardware and scores every model in its database across quality, speed, memory fit, and context dimensions. It's the fastest way to answer "what can I actually run?"</p>
+<p>Install it:</p>
+<pre class="wp-block-code"><code><em># macOS / Linux (Homebrew)</em>
+brew install llmfit
+
+<em># macOS / Linux (quick install)</em>
+curl -fsSL https://llmfit.axjns.dev/install.sh | sh
+
+<em># Windows (Scoop)</em>
+scoop install llmfit
+</code></pre>
+<p>Run it:</p>
+<pre class="wp-block-code"><code>llmfit
+</code></pre>
+<p>This launches an interactive TUI showing your detected hardware at the top (CPU, RAM, GPU name, VRAM) and a sortable table of models ranked by composite fit score. Each row shows the model's estimated tokens/second, best quantization for your hardware, run mode (GPU, CPU+GPU, CPU), memory usage percentage, and use case category.</p>
+<p>You can filter by use case from the command line:</p>
+<pre class="wp-block-code"><code><em># Get the top 5 models for coding, as JSON</em>
+llmfit recommend --json --use-case coding --limit 5
+
+<em># See what hardware a specific model would need</em>
+llmfit plan "Qwen/Qwen3-30B-A3B" --context 8192
+
+<em># Show your detected hardware specs</em>
+llmfit system
+</code></pre>
+<p>A few things llmfit does that aren't obvious from the description: it handles MoE architectures correctly (most calculators don't), selects quantization dynamically based on what actually fits rather than assuming a fixed quant, and has a Community Leaderboard (<code>b</code>&nbsp;key in the TUI) showing real-world tokens/second from other users on the same hardware — useful for sanity-checking its estimates.</p>
+<p>One caveat: llmfit's database is embedded at compile time, so the model list updates when you upgrade the tool (<code>brew upgrade llmfit</code>), not in real time. Newly released models may not appear until the next release.</p>
+<h3 id="ollama--the-easiest-runtime">Ollama — The Easiest Runtime</h3>
+<p><a href="https://ollama.com/" target="_blank" rel="noopener nofollow" title="">Ollama</a> is a runtime that handles model downloading, quantization selection, and serving a local API. You pull a model by name and run it — no manual GGUF downloads required.</p>
+<pre class="wp-block-code"><code>ollama pull llama3.2:8b
+ollama run llama3.2:8b
+</code></pre>
+<p>Ollama automatically chooses a quantization level based on your hardware and serves an API compatible with OpenAI's format at&nbsp;<code>localhost:11434</code>. llmfit integrates with Ollama — if Ollama is running, you'll see which models you already have installed in the TUI, and pressing&nbsp;<code>d</code>&nbsp;on any model will pull it directly.</p>
+<p>The downside: Ollama's built-in quantization selection is less granular than manually choosing a GGUF file. If you want fine-grained control (e.g., specifically Q5_K_M rather than whatever Ollama picks), you may want llama.cpp directly.</p>
+<h3 id="lm-studio--the-gui-option">LM Studio — The GUI Option</h3>
+<p><a href="https://lmstudio.ai/" target="_blank" rel="noopener nofollow" title="">LM Studio</a> provides a desktop GUI for searching, downloading, and running models. It's the lowest barrier to entry if you're not comfortable with terminals. It shows VRAM usage estimates in the download interface, which helps you avoid downloading models that won't fit.</p>
+<p>LM Studio also exposes a local API server, and llmfit can detect models you've installed through it.</p>
+<h3 id="llamacpp--maximum-control">llama.cpp — Maximum Control</h3>
+<p><a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener nofollow" title="">llama.cpp</a> is the underlying inference engine that most of the above tools use. Running it directly gives you the most control over quantization, context length, GPU layer offloading, and other parameters — at the cost of more setup. Worth knowing about, but not where most beginners should start.</p>
+<h2 id="trade-offs-to-know-before-you-start">Trade-offs to Know Before You Start</h2>
+<p>Quality vs. memory: every step down in quantization (Q8 → Q5 → Q4 → Q3) shrinks the model but costs capability. The drop from Q8 to Q4 is usually acceptable. The drop from Q4 to Q3 is where you may start noticing meaningful degradation on complex tasks. Q2 should be a last resort.</p>
+<p>Speed vs. quality at the same memory budget: you could run a 7B model at Q8 (~7GB) or a 13B model at Q4_K_M (~8.5GB) in roughly the same memory. The 13B model will often produce better output, but the 7B Q8 model will be faster. The right call depends on your task and how much latency matters to you.</p>
+<p>GPU inference vs. CPU inference: running on a GPU is 5–20x faster than CPU-only for most consumer hardware. If inference speed matters to you (real-time chat, interactive coding), prioritize getting the model into VRAM completely. Partial offloading is a reasonable middle ground, not an afterthought.</p>
+<p>Context length ambition vs. memory reality: advertising a 128K context window doesn't mean running at 128K is practical on your hardware. On a 16GB VRAM GPU, a 7B model at full 128K context may consume nearly all available memory, leaving nothing for other applications. In practice, 16K–32K working context is sufficient for most use cases and much cheaper on memory.</p>
+<p>Newer isn't always better for your hardware: frontier models released in 2026 target high-end hardware. A well-tuned 7B model from 2024 may outperform a newer 3B model in quality while running at similar speed. Check benchmarks that match your use case rather than assuming the latest release is the right choice.</p>
+<h2 id="putting-it-together-a-quick-checklist">Putting It Together: A Quick Checklist</h2>
+<p>Before downloading anything:</p>
+<ol><li>Know your VRAM or free RAM. Don't skip this step.</li>
+
+<li>Run&nbsp;<code>llmfit</code>&nbsp;or check&nbsp;<code>llmfit recommend --json --use-case [your task]</code>. Let it tell you what fits.</li>
+
+<li>Prefer Instruct models unless you specifically know you need a base model.</li>
+
+<li>Default to Q4_K_M unless you have headroom for Q5_K_M or a specific reason to go lower.</li>
+
+<li>Check for MoE options —&nbsp;<code>Qwen3-30B-A3B</code>&nbsp;and similar models can give you much more capability per GB of VRAM than dense models.</li>
+
+<li>Cap context to what you'll actually use — 8K–16K for most chat use cases.</li>
+
+<li>Start small and work up — a 7B model you can run fluidly is more useful than a 13B model that chokes your machine.</li>
+</ol>
+<h2 id="what-to-try-first">What to Try First</h2>
+<p>If you have 8GB VRAM or 16GB unified memory (Apple Silicon M-series): start with&nbsp;<code>llama3.2:8b</code>&nbsp;via Ollama or find the&nbsp;<code>Llama-3.2-8B-Instruct-Q5_K_M.gguf</code>&nbsp;on Hugging Face. This model is well-documented, broadly capable, and runs comfortably on that hardware.</p>
+<p>If you have 6GB VRAM: try&nbsp;<code>Qwen3-8B</code>&nbsp;at&nbsp;<code>Q4_K_M</code>&nbsp;(~4.8GB) — it's slightly larger than 7B but fits, and Qwen3 8B is a strong performer for its size. Alternatively, look at&nbsp;<code>Qwen3-30B-A3B-Q4_K_M</code>&nbsp;if you want to experiment with MoE efficiency.</p>
+<p>If you have no GPU:&nbsp;<code>Phi-4-mini</code>&nbsp;(3.8B, Q4_K_M, ~2.5GB) or&nbsp;<code>Llama-3.2-3B-Instruct-Q5_K_M</code>&nbsp;are usable at CPU speeds and won't take all day to respond.</p>
+<p>The best model is the one you can iterate with quickly. Start there.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Taste the freedom of a local LLM."-Rushi</div>

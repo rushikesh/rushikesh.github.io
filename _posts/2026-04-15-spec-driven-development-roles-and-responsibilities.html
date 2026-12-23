@@ -1,0 +1,159 @@
+---
+title: "Spec-driven development: roles and responsibilities"
+date: 2026-04-15 04:29:57 -0800
+categories: ["tech"]
+tags: ["AI coding agents", "API Contracts", "BDD", "contract testing", "design tokens", "development workflow", "Engineering Leadership", "frontend development", "OpenAPI", "product management", "quality assurance", "SDD", "Software Architecture", "software documentation", "software engineering", "software specifications", "Spec-Driven Development", "system of record", "TDD", "UI UX design"]
+wp_id: 3789
+render_with_liquid: false
+---
+<blockquote class="wp-block-quote"><p>Spec-driven development treats a structured specification—not the codebase—as the system of record. This post maps who does what when you work that way: from turning product intent into an agent-readable spec, through API contracts and UI rules, to validation that implementation still matches what you wrote down.</p>
+</blockquote>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#overview">Overview</a></li>
+
+<li><a href="#when-this-helps-and-when-it-does-not">When this helps (and when it does not)</a></li>
+
+<li><a href="#what-usually-lives-in-the-spec">What usually lives in the spec</a></li>
+
+<li><a href="#1-product-owner--product-manager">1. Product owner / product manager</a></li>
+
+<li><a href="#2-uiux-designer">2. UI/UX designer</a></li>
+
+<li><a href="#3-backend-engineer--architect">3. Backend engineer / architect</a></li>
+
+<li><a href="#4-frontend-engineer">4. Frontend engineer</a></li>
+
+<li><a href="#5-quality-assurance--tester">5. Quality assurance / tester</a></li>
+
+<li><a href="#6-engineering-lead--tech-lead">6. Engineering lead / tech lead</a></li>
+
+<li><a href="#tooling-and-automation">Tooling and automation</a></li>
+
+<li><a href="#common-pitfalls">Common pitfalls</a></li>
+
+<li><a href="#how-this-relates-to-bdd-and-tdd">How this relates to BDD and TDD</a></li>
+
+<li><a href="#summary-of-workflow">Summary of workflow</a></li>
+
+<li><a href="#key-difference-from-traditional-development">Key difference from traditional development</a></li>
+</ul>
+<h2 id="overview">Overview</h2>
+<p>Spec-driven development (SDD) is a way of working where a structured, often machine-readable document—the&nbsp;<strong>spec</strong>—is the single source of truth, not the running code. Requirements are pinned down before or alongside implementation; code is expected to follow the spec, and when reality diverges you fix the spec first (or consciously change it), then align the code.</p>
+<p>That discipline matters most when humans and coding agents share the same brief: ambiguity in the spec becomes wrong behavior in production. The sections below are a role-by-role split of who typically authors which parts and who checks them.</p>
+<h2 id="when-this-helps-and-when-it-does-not">When this helps (and when it does not)</h2>
+<p>SDD tends to pay off when:</p>
+<ul><li>Multiple teams (or people and agents) touch the same feature and need a shared contract.</li>
+
+<li>APIs and data shapes are stable enough that writing them down early saves rework.</li>
+
+<li>You need audit-friendly traces from “what we agreed” to “what shipped.”</li>
+</ul>
+<p>It is a weaker fit when:</p>
+<ul><li>The problem is still pure discovery (spikes, prototypes where throwaway code is the point).</li>
+
+<li>The spec would duplicate a product that changes daily without anyone updating the doc.</li>
+
+<li>“The spec” becomes so large that nobody reads it—then you have ceremony without clarity.</li>
+</ul>
+<h2 id="what-usually-lives-in-the-spec">What usually lives in the spec</h2>
+<p>A practical spec often mixes narrative and artifacts, for example:</p>
+<ul><li><strong>Intent:</strong>&nbsp;User journeys, goals, non-goals, and explicit out-of-scope items.</li>
+
+<li><strong>Behavior:</strong>&nbsp;Scenarios (Given/When/Then or similar), including errors and edge cases.</li>
+
+<li><strong>Interfaces:</strong>&nbsp;API descriptions (for example OpenAPI), event schemas, or integration points.</li>
+
+<li><strong>Data:</strong>&nbsp;Entities, validation rules, invariants, and migration or backward-compatibility notes.</li>
+
+<li><strong>Quality bar:</strong>&nbsp;Performance, security, accessibility, and observability expectations.</li>
+
+<li><strong>Acceptance:</strong>&nbsp;How you know the work is done (automated checks, manual sign-off, or both).</li>
+</ul>
+<p>The exact shape (one repo&nbsp;<code>SPEC.md</code>, RFCs, ADRs, or a folder of feature specs) matters less than versioning, ownership, and a habit of updating the spec when decisions change.</p>
+<h2 id="1-product-owner--product-manager">1. Product owner / product manager</h2>
+<p>The PO or PM usually owns the&nbsp;<strong>specify</strong>&nbsp;slice: turning business needs into a precise document that developers or agents can follow without inventing requirements.</p>
+<ul><li><strong>Defining behavior:</strong>&nbsp;User stories or scenarios in a structured form (for example Given/When/Then), not only high-level wishes.</li>
+
+<li><strong>Acceptance criteria:</strong>&nbsp;Success conditions plus edge cases, failure modes, and what “done” excludes.</li>
+
+<li><strong>Review before build:</strong>&nbsp;Acting as human-in-the-loop so implementation starts from an approved baseline, not a moving chat thread.</li>
+
+<li><strong>Living document:</strong>&nbsp;When priorities shift, the spec updates; tickets alone are not enough if the spec is supposed to be authoritative.</li>
+</ul>
+<h2 id="2-uiux-designer">2. UI/UX designer</h2>
+<p>Designers contribute enforceable intent, not only static mocks.</p>
+<ul><li><strong>Specs over handoffs:</strong>&nbsp;Alongside Figma (or similar), design tokens—spacing, color, type scales—are written into the spec so generated or hand-written UI can be checked against them.</li>
+
+<li><strong>Flows and states:</strong>&nbsp;Happy path, empty states, loading, errors, and permissions live in the spec so implementation is not guessed from a single frame.</li>
+
+<li><strong>Layout rules:</strong>&nbsp;Breakpoints, component hierarchy, and constraints (what must not change without a spec change) are explicit.</li>
+</ul>
+<h2 id="3-backend-engineer--architect">3. Backend engineer / architect</h2>
+<p>Backend work centers on&nbsp;<strong>contracts</strong>&nbsp;and&nbsp;<strong>invariants</strong>&nbsp;that other roles depend on.</p>
+<ul><li><strong>API-first:</strong>&nbsp;OpenAPI (or equivalent) in the spec enables parallel frontend work and gives QA a contract to test against.</li>
+
+<li><strong>Data modeling:</strong>&nbsp;Schemas, validation rules, and consistency guarantees are documented where the spec lives, not only in migrations.</li>
+
+<li><strong>Architecture boundaries:</strong>&nbsp;Stack choices, security rules (authn/z, PII handling), and integration assumptions are stated so agents and juniors do not override them silently.</li>
+</ul>
+<h2 id="4-frontend-engineer">4. Frontend engineer</h2>
+<p>Frontend engineers implement against the agreed structure and contracts.</p>
+<ul><li><strong>Reading the spec:</strong>&nbsp;Component boundaries, interaction rules, and token usage come from the spec; agents can scaffold from the same file if your team works that way.</li>
+
+<li><strong>Styling:</strong>&nbsp;Tokens and layout rules from the spec reduce one-off CSS drift.</li>
+
+<li><strong>Data alignment:</strong>&nbsp;UI maps to the API and event shapes defined in the spec, so integration surprises surface as spec violations, not mystery bugs.</li>
+</ul>
+<h2 id="5-quality-assurance--tester">5. Quality assurance / tester</h2>
+<p>QA shifts toward&nbsp;<strong>proving the implementation matches the spec</strong>.</p>
+<ul><li><strong>Executable specs:</strong>&nbsp;Where possible, behavior in the spec is reflected in automated checks (from BDD-style suites to tools that map natural language steps to tests—teams differ widely here).</li>
+
+<li><strong>Adversarial verification:</strong>&nbsp;Deliberate attempts to break documented behavior, including negative paths omitted from happy-path demos.</li>
+
+<li><strong>Contract testing:</strong>&nbsp;Services and consumers are checked against the published API spec so drift is caught before release.</li>
+</ul>
+<h2 id="6-engineering-lead--tech-lead">6. Engineering lead / tech lead</h2>
+<p>Leads enforce&nbsp;<strong>process around the spec</strong>, not only code review taste.</p>
+<ul><li><strong>Definition of ready:</strong>&nbsp;No significant build starts without a spec baseline and named owners for API, UX, and acceptance.</li>
+
+<li><strong>Traceability:</strong>&nbsp;Changes that skip the spec (or leave it stale) get flagged; the spec and PR should tell the same story.</li>
+
+<li><strong>Sizing and risk:</strong>&nbsp;Ambiguous specs are sent back for clarification rather than absorbed as hidden scope in implementation.</li>
+</ul>
+<h2 id="tooling-and-automation">Tooling and automation</h2>
+<p>Tooling varies by stack, but common patterns include:</p>
+<ul><li><strong>Contract artifacts:</strong>&nbsp;OpenAPI/AsyncAPI/JSON Schema checked into the repo and reviewed like code.</li>
+
+<li><strong>CI gates:</strong>&nbsp;Breaking API changes fail the build; contract tests run on PRs.</li>
+
+<li><strong>Linting and formatting:</strong>&nbsp;Specs in structured formats can be validated automatically; markdown specs can still use checklists and required sections.</li>
+
+<li><strong>Agent workflows:</strong>&nbsp;Plain language plus clear section headings and stable identifiers (feature IDs, scenario names) make specs easier for both humans and tools to parse.</li>
+</ul>
+<h2 id="common-pitfalls">Common pitfalls</h2>
+<ul><li><strong>Stale spec:</strong>&nbsp;Code and production behavior move; the document does not. Treat outdated specs as defects.</li>
+
+<li><strong>Over-specification:</strong>&nbsp;Documenting every pixel for a throwaway experiment slows you down; match depth to risk and lifespan.</li>
+
+<li><strong>Spec as wishlist:</strong>&nbsp;Vague phrases (“fast,” “secure,” “intuitive”) without measurable criteria do not reduce ambiguity.</li>
+
+<li><strong>Two sources of truth:</strong>&nbsp;If Jira and the repo spec disagree, teams will guess. Pick a primary artifact and link the other to it.</li>
+</ul>
+<h2 id="how-this-relates-to-bdd-and-tdd">How this relates to BDD and TDD</h2>
+<ul><li><strong>BDD:</strong>&nbsp;Scenario-style specs overlap heavily with SDD; the spec often&nbsp;<em>is</em>&nbsp;or feeds the behavioral examples you automate.</li>
+
+<li><strong>TDD:</strong>&nbsp;You can still write tests first; in SDD those tests should trace to documented behavior. The spec answers&nbsp;<em>what</em>&nbsp;must hold; tests prove the code obeys it.</li>
+</ul>
+<p>SDD does not replace tests—it tells everyone, including agents, what the tests (and code) are supposed to enforce.</p>
+<h2 id="summary-of-workflow">Summary of workflow</h2>
+<ol><li><strong>Specify:</strong>&nbsp;PO and design define&nbsp;<em>what</em>&nbsp;to build in a versioned spec (often markdown plus embedded schemas).</li>
+
+<li><strong>Plan:</strong>&nbsp;Backend and architecture define&nbsp;<em>how</em>&nbsp;at the contract and data layer; interfaces land in the spec.</li>
+
+<li><strong>Implement:</strong>&nbsp;Engineers and/or agents build from the spec. When coding turns up gaps, contradictions, or new edge cases, those findings go into the spec first (or you consciously change the product decision there), then the code follows.</li>
+
+<li><strong>Validate:</strong>&nbsp;QA and automation show that behavior matches the spec and contracts.</li>
+</ol>
+<h2 id="key-difference-from-traditional-development">Key difference from traditional development</h2>
+<p>In many traditional setups, the running code and tribal knowledge act as the source of truth. In SDD,&nbsp;<strong>the spec is the source of truth</strong>: if behavior is wrong, you decide whether the spec or the code is wrong, update the spec when the product decision changes, then align implementation. That loop keeps agents, new hires, and future you from guessing what “correct” was supposed to mean.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"<em>A specification is a document that helps bring order to a conversation.</em>"-Joel Spolsky</div>

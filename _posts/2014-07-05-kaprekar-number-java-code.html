@@ -1,0 +1,184 @@
+---
+title: "Kaprekar Number: Java Code "
+date: 2014-07-05 23:02:40 -0800
+categories: ["tech"]
+tags: ["1", "142857", "148149", "17344", "181819", "187110", "208495", "22222", "2223", "2728", "297", "318682", "329967", "351352", "356643", "38962", "390313", "45", "461539", "466830", "4879", "4950", "499500", "500500", "5050", "5292", "533170", "538461", "55", "609687", "627615", "643357", "648648", "670033", "681318", "703", "7272", "7777", "77778", "791505", "812890", "818181", "82656", "851851", "857143", "9", "95121", "961038", "99", "994708", "999", "9999", "99999", "999999", "amth", "kaprekar number", "mathematics", "recreational mathematics"]
+wp_id: 1899
+render_with_liquid: false
+---
+<p>In mathematics, a Kaprekar number for a given base is a non-negative integer, the representation of whose square in that base can be split into two parts that add up to the original number again. For instance, 45 is a Kaprekar number, because 45² = 2025 and 20+25 = 45. The Kaprekar numbers are named after <a href="http://en.wikipedia.org/wiki/D._R._Kaprekar" target="_blank">D. R. Kaprekar</a>.</p>
+<p>There are a lot of code examples on the internet which deal with computing Kaprekar Numbers. One of the methods is to compute the quotient and dividend then add them to see if its Kaprekar. The problem with this approach is it incorrectly says number like 4879, 5272 etc to be non Kaprekar's number. </p>
+<p>Here is a solution which computes Kaprekars Number(Base 10), this solution does not miss out on numbers like 4879,5252 etc:</p>
+<pre><code class="language-java">public class Kaprekar{
+	public static void main(String[] args){
+                //Computing upto a million numbers, 
+                //can increase it to your liking or
+                //use scanner api to take input from keyboard
+		for(long i=1;i&lt;1000000;i++){
+			isKaprekarNum(i);
+		}
+	}
+        // This method works by splitting the
+        // the squared number into half,
+        // then adding the two parts. If two parts sum is
+        // the input number we decide its kaprekar number, else
+        // we move the pivot to the left and do the operation again until
+        // its kaprekar or we run to beginning of number.
+	public static boolean isKaprekarNum(long num){
+		boolean isKaprekar = false;
+		String sqr = ""+(num*num);
+		int length = sqr.length();
+		int mid = length/2;
+		long tmp1=0,tmp2=0;
+		String tmp1Str,tmp2Str;
+		for(int i=mid;i&gt;=0;i--){
+			tmp1Str = sqr.substring(0,i);
+			tmp2Str = sqr.substring(i,length);
+			tmp1 = convertStrToLong(tmp1Str);			
+			tmp2 = convertStrToLong(tmp2Str);
+			if(num == tmp1+tmp2){
+				System.out.println(num+"="+tmp1Str+"+"+tmp2Str);
+				System.out.println("----------------------");
+				isKaprekar =  true;
+				break;
+			}
+		}
+		return isKaprekar;
+	}
+
+	public static long convertStrToLong(String str){
+		long rtrn = 0;
+		try{
+			rtrn = Long.parseLong(str);
+		}catch(NumberFormatException e){
+			//hide it under carpet and return 0
+		}
+		return rtrn;
+	}
+
+}</code></pre>
+<p><strong>Here is the Output:</strong></p>
+<div style="height:300px;overflow:scroll">
+1=0+1<br />
+----------------------<br />
+9=8+1<br />
+----------------------<br />
+45=20+25<br />
+----------------------<br />
+55=30+25<br />
+----------------------<br />
+99=98+01<br />
+----------------------<br />
+297=88+209<br />
+----------------------<br />
+703=494+209<br />
+----------------------<br />
+999=998+001<br />
+----------------------<br />
+2223=494+1729<br />
+----------------------<br />
+2728=744+1984<br />
+----------------------<br />
+4879=238+04641<br />
+----------------------<br />
+4950=2450+2500<br />
+----------------------<br />
+5050=2550+2500<br />
+----------------------<br />
+5292=28+005264<br />
+----------------------<br />
+7272=5288+1984<br />
+----------------------<br />
+7777=6048+1729<br />
+----------------------<br />
+9999=9998+0001<br />
+----------------------<br />
+17344=3008+14336<br />
+----------------------<br />
+22222=4938+17284<br />
+----------------------<br />
+38962=1518+037444<br />
+----------------------<br />
+77778=60494+17284<br />
+----------------------<br />
+82656=68320+14336<br />
+----------------------<br />
+95121=90480+04641<br />
+----------------------<br />
+99999=99998+00001<br />
+----------------------<br />
+142857=20408+122449<br />
+----------------------<br />
+148149=21948+126201<br />
+----------------------<br />
+181819=33058+148761<br />
+----------------------<br />
+187110=35010+152100<br />
+----------------------<br />
+208495=43470+165025<br />
+----------------------<br />
+318682=101558+217124<br />
+----------------------<br />
+329967=108878+221089<br />
+----------------------<br />
+351352=123448+227904<br />
+----------------------<br />
+356643=127194+229449<br />
+----------------------<br />
+390313=152344+237969<br />
+----------------------<br />
+461539=213018+248521<br />
+----------------------<br />
+466830=217930+248900<br />
+----------------------<br />
+499500=249500+250000<br />
+----------------------<br />
+500500=250500+250000<br />
+----------------------<br />
+533170=284270+248900<br />
+----------------------<br />
+538461=289940+248521<br />
+----------------------<br />
+609687=371718+237969<br />
+----------------------<br />
+627615=39390+0588225<br />
+----------------------<br />
+643357=413908+229449<br />
+----------------------<br />
+648648=420744+227904<br />
+----------------------<br />
+670033=448944+221089<br />
+----------------------<br />
+681318=464194+217124<br />
+----------------------<br />
+791505=626480+165025<br />
+----------------------<br />
+812890=660790+152100<br />
+----------------------<br />
+818181=669420+148761<br />
+----------------------<br />
+851851=725650+126201<br />
+----------------------<br />
+857143=734694+122449<br />
+----------------------<br />
+961038=923594+037444<br />
+----------------------<br />
+994708=989444+005264<br />
+----------------------<br />
+999999=999998+000001<br />
+----------------------
+</div>
+<div>
+<strong>Kaprekar Numbers in first million integers are :</strong><br />
+1,9,45,55,99,297,703,999,2223,2728,4879,4950,5050,5292,7272,7777,9999,<br />
+17344,22222,38962,77778,82656,95121,99999,142857,148149,181819,187110,<br />
+208495,318682,329967,351352,356643,390313,461539,466830,499500,500500,<br />
+533170,538461,609687,627615,643357,648648,670033,681318,791505,812890,<br />
+818181,851851,857143,961038,994708,999999
+</div>
+<p><strong>References:</strong><br />
+<a href="http://oeis.org/A006886" target="_blank">Online Encyclopedia Of Integer Sequences</a><br />
+<a href="http://en.wikipedia.org/wiki/Kaprekar_number" target="_blank">Kaprekar Number Wikipedia Page</a></p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Mathematics allows for no hypocrisy and no vagueness.”<br />
+-Stendhal
+</div>

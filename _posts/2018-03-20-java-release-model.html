@@ -1,0 +1,75 @@
+---
+title: "Java Release Model"
+date: 2018-03-20 18:21:16 -0800
+categories: ["java", "tech"]
+tags: ["cadence", "java", "java release model", "jdk release model"]
+wp_id: 3065
+render_with_liquid: false
+---
+<p>To make the Java language remain competitive while maintaining its core values of compatibility, reliability, and thoughtful evolution, the community has adopted the rapid-cadence release model.<br />
+<img loading="lazy" src="/wp-content/uploads/2018/03/JDK-Release-Model-1.png" alt="JDK Release Model" width="793" height="420" class="aligncenter size-full wp-image-3067" /><br />
+In short rapid-cadence release model makes java releases more predictable. This is a time-based model with a new feature release every six months, update releases every quarter, and a long-term support release every three years.</p>
+<ul>
+<li>Feature releases can contain any type of feature, including not just new and improved APIs but also language and JVM features. New features will be merged only when they’re nearly finished, so that the release currently in development is feature-complete at all times. Feature releases will ship in March and September of each year, starting in March of 2018.</li>
+<li>
+	Update releases will be strictly limited to fixes of security issues, regressions, and bugs in newer features. Each feature release will receive two updates before the next feature release. Update releases will ship quarterly in January, April, July, and October</li>
+<li>
+	Every three years, starting in September of 2018, the feature release will be a long-term support release. Updates for these releases will be available for at least three years and quite possibly longer, depending upon your vendor.</li>
+</ul>
+<p>Long term release (LTS) is for the people/businesses who prefer having one java version for all the applications. LTS allows such entities to plan ahead for migrations for next LTS every 3 years. All the releases follow the form $YEAR.$MONTH. Thus September long-term support release will be 18.9 (Java 11), the next LTS will be 18.9+3 years = 21.9 (Java 17).</p>
+<p>Every feature release renders the previous version obsolete, by this we mean, oracle will not provide any security updates for this version. Technically other JDK vendors like OpenJDK might or might not provide updates for this particular release.</p>
+<p>An easy to follow release table:</p>
+<table>
+<tr>
+<th>JDK Version</th>
+<th>Release Date</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>9</td>
+<td>Sep 2017</td>
+<td>Starting of Cadence release model</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Mar 2018</td>
+<td>After this release java 9 is obsolete.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Sep 2018</td>
+<td>Long Term Support (18.9), year.month. Also After this release java 10 is obsolete.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Mar 2019</td>
+<td>Feature Release</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Sep 2019</td>
+<td>After this release java 12 is obsolete.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Mar 2020</td>
+<td>After this release java 13 is obsolete.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Sep 2020</td>
+<td>After this release java 14 is obsolete.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Mar 2021</td>
+<td>After this release java 15 is obsolete.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Sep 2021</td>
+<td>Long Term Support (21.9) year.month. After this release java 16 is obsolete.</td>
+</tr>
+</table>
+<p>&nbsp;</p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“In certain cases being predictable is advantageous.”<br /> -Rushi</div>

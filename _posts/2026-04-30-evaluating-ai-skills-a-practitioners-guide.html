@@ -1,0 +1,144 @@
+---
+title: "Evaluating AI Skills: A Practitioner's Guide"
+date: 2026-04-30 13:01:56 -0800
+categories: ["tech"]
+tags: ["Agent Skills", "AI skills", "context window", "developer tools", "evaluation", "execution quality", "false negatives", "false positives", "fixtures", "GitHub stars", "LLMs", "machine learning engineering", "maintenance", "MCP", "open source", "plugins", "prompt engineering", "regression testing", "testing", "token cost", "trigger accuracy", "trust and safety"]
+wp_id: 3832
+render_with_liquid: false
+---
+<p>The ecosystem of "AI skills" — modular instruction packs that extend an LLM with task-specific know-how, whether they're called Skills, plugins, agents, MCP servers, system-prompt templates, or tool bundles — has exploded fast enough that "which one should I use?" has become the dominant question. The answer is rarely obvious from a README, and almost never from a star count.</p>
+<p>This guide is opinionated. Its core claim is that skill evaluation is fundamentally a function of&nbsp;<em>your</em>&nbsp;tasks, not of the skill, and that most popular shortcuts (stars, recency, feature lists) are weak proxies that mislead more often than they help.</p>
+<h2 id="table-of-contents">Table Of Contents</h2>
+<ul><li><a href="#1-what-evaluating-a-skill-actually-means">1. What "evaluating a skill" actually means</a></li>
+
+<li><a href="#2-a-framework-that-actually-works">2. A framework that actually works</a><ul><li><a href="#trigger-accuracy">Trigger accuracy</a></li>
+
+<li><a href="#execution-quality">Execution quality</a></li>
+
+<li><a href="#cost">Cost</a></li>
+
+<li><a href="#trust">Trust</a></li>
+
+<li><a href="#how-to-actually-run-the-evaluation">How to actually run the evaluation</a></li>
+</ul>
+</li>
+
+<li><a href="#3-choosing-between-skills-that-seem-to-do-the-same-thing">3. Choosing between skills that seem to do the same thing</a><ul><li><a href="#they-almost-never-actually-do-the-same-thing">They almost never actually do the same thing</a></li>
+
+<li><a href="#decision-heuristics">Decision heuristics</a></li>
+
+<li><a href="#when-you-should-run-both">When you should run both</a></li>
+</ul>
+</li>
+
+<li><a href="#4-github-stars-what-they-actually-tell-you">4. GitHub stars: what they actually tell you</a></li>
+
+<li><a href="#5-a-consolidated-checklist">5. A consolidated checklist</a></li>
+
+<li><a href="#6-the-meta-point">6. The meta-point</a></li>
+</ul>
+<h2 id="1-what-evaluating-a-skill-actually-means">1. What "evaluating a skill" actually means</h2>
+<p>A skill has to do two things, and they fail independently:</p>
+<ol><li><strong>Activate at the right moment.</strong>&nbsp;The skill must be invoked when it's relevant and stay quiet when it isn't.</li>
+
+<li><strong>Produce correct output once activated.</strong>&nbsp;Given the right context, it must do the job well.</li>
+</ol>
+<p>Most evaluations conflate these. A skill can have flawless execution and still be useless because it never fires; another can fire reliably and produce mediocre work. Always score both, separately.</p>
+<p>There's also a third dimension people forget:&nbsp;<strong>cost</strong>. Skills are not free. They consume context window, add latency, can conflict with other skills, and impose maintenance burden. A skill that's 70% as good as the alternative but a quarter of the size may be the right pick.</p>
+<p>So the real evaluation matrix is roughly:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Dimension</th><th>Question it answers</th></tr></thead><tbody><tr><td>Trigger accuracy</td><td>Does it fire when it should, and only then?</td></tr><tr><td>Execution quality</td><td>Given correct activation, is the output correct, complete, and robust?</td></tr><tr><td>Cost</td><td>What does using this skill take from me — tokens, latency, attention, conflicts?</td></tr><tr><td>Trust</td><td>Can I verify what it does, and is the author maintaining it?</td></tr></tbody></table></figure>
+<p>If you can't answer all four for a candidate skill, you haven't evaluated it. You've read its README.</p>
+<h2 id="2-a-framework-that-actually-works">2. A framework that actually works</h2>
+<h3 id="trigger-accuracy">Trigger accuracy</h3>
+<p>The skill's&nbsp;<em>description</em>&nbsp;is its trigger. The model decides whether to invoke a skill primarily by matching the user's request against the description text. Two skills with identical capabilities but different descriptions will have radically different fire rates.</p>
+<p>Two failure modes to measure:</p>
+<ul><li><strong>False negatives</strong>&nbsp;— the skill should have fired and didn't. Symptoms: the model attempts the task with general knowledge, missing the constraints the skill encodes. Often caused by descriptions that are too narrow, too jargon-heavy, or missing the synonyms users actually employ.</li>
+
+<li><strong>False positives</strong>&nbsp;— the skill fires for unrelated tasks, or for tasks adjacent enough that it derails the answer. Symptoms: irrelevant scaffolding appears in responses, token cost balloons, the model gets confused by conflicting instructions. Caused by descriptions that are too broad, that lean on common verbs ("create," "analyze," "help with") without disambiguating nouns, or that don't specify what's&nbsp;<em>out</em>&nbsp;of scope.</li>
+</ul>
+<p>To test, write a fixture of, say, 40 prompts: 20 that should trigger the skill, 20 that shouldn't but are close enough to be tempting. Run them. Compute a confusion matrix. The skills that do well in the wild are usually the ones whose description spends as much energy saying "do not use this when…" as "use this when…".</p>
+<h3 id="execution-quality">Execution quality</h3>
+<p>Once a skill fires, you're evaluating&nbsp;<em>its work product</em>, not the model's. The right tool here is a regression suite, not vibes:</p>
+<ul><li>A handful of representative tasks with known-good outputs.</li>
+
+<li>A handful of edge cases — empty input, malformed input, input at the boundary of the skill's stated scope.</li>
+
+<li>A handful of adversarial inputs — prompt injection embedded in user data, conflicting instructions, ambiguous goals.</li>
+</ul>
+<p>What you're measuring is not just "did it work" but the&nbsp;<em>shape of the failure when it doesn't</em>. Skills that fail loudly and recoverably (refuse, ask, surface the problem) are dramatically more useful in production than skills that fail silently with plausible-looking but wrong output. The latter category is genuinely dangerous and is everywhere.</p>
+<p>Run each test multiple times. LLM outputs vary. A skill with 80% success at low variance is often better than one with 90% success at high variance, because the second one is harder to build on top of.</p>
+<h3 id="cost">Cost</h3>
+<p>Three costs are typically underweighted:</p>
+<ul><li><strong>Token tax.</strong>&nbsp;A skill's instructions are loaded into context for every invocation (or every relevant conversation, depending on the system). A 4,000-token skill that fires on 30% of conversations is a substantial recurring expense. Read the skill file. If it's bloated with examples, hedges, and prose where a sentence would do, that bloat is being paid by every user, every time.</li>
+
+<li><strong>Conflict surface.</strong>&nbsp;Skills can contradict each other or layer instructions in ways that produce worse output than no skill at all. The more opinionated a skill is, the higher its conflict surface. Test it alongside the other skills you actually use, not in isolation.</li>
+
+<li><strong>Maintenance debt.</strong>&nbsp;A skill that pins an external API, a library version, or a model version is a future bug. Note the dependencies; price in the rot.</li>
+</ul>
+<h3 id="trust">Trust</h3>
+<p>For any skill you'd use beyond personal experimentation:</p>
+<ul><li>Who wrote it, and what's their track record?</li>
+
+<li>Does it execute code? Fetch URLs? Touch credentials? What's the blast radius if it's wrong or compromised?</li>
+
+<li>When was it last updated, and was that update substantive or cosmetic?</li>
+
+<li>Are there enough other eyes on it that a problem would have been caught?</li>
+</ul>
+<p>A skill from a thoughtful individual who maintains it actively is usually safer than a skill from an anonymous repo with twice the popularity. "Many users" is not the same as "many auditors."</p>
+<h3 id="how-to-actually-run-the-evaluation">How to actually run the evaluation</h3>
+<p>The single highest-leverage practice is keeping a&nbsp;<strong>fixture set</strong>&nbsp;— a folder of representative prompts and expected outputs that you rerun every time you change skills. It doesn't have to be elaborate. Twenty prompts is plenty to start. The fixture is what turns evaluation from a vibe into a measurement, and it's also what lets you re-evaluate when the skill author ships an update.</p>
+<p>Without a fixture, every "evaluation" is a fresh impression, easily swayed by the last interaction you had.</p>
+<h2 id="3-choosing-between-skills-that-seem-to-do-the-same-thing">3. Choosing between skills that seem to do the same thing</h2>
+<h3 id="they-almost-never-actually-do-the-same-thing">They almost never actually do the same thing</h3>
+<p>When two skills look like duplicates, the duplication is almost always at the surface. Look one layer down and they differ in one or more of:</p>
+<ul><li><strong>Scope.</strong>&nbsp;One skill creates PDFs; the other reads them; both call themselves "PDF skill." One does flowcharts; the other does both flowcharts and architecture diagrams. The common case may be identical but the long tail diverges sharply.</li>
+
+<li><strong>Prescriptiveness.</strong>&nbsp;One skill enforces a house style (specific fonts, layouts, defaults); the other gives the model freedom. Neither is wrong — they just optimize for different users. The opinionated one is better if its opinions match yours and worse if they don't.</li>
+
+<li><strong>Trigger boundary.</strong>&nbsp;One fires for "make a chart"; the other only fires for "make a chart from this data." This is invisible from a feature comparison and decisive in practice.</li>
+
+<li><strong>Failure modes.</strong>&nbsp;One skill, when uncertain, asks a clarifying question; the other guesses. Both can be defensible; you should know which you're getting.</li>
+</ul>
+<p>The exercise: open both SKILL.md files (or whatever the equivalent is) side by side and mark every sentence that diverges. The differences you find there are the real differences. The features list is marketing.</p>
+<h3 id="decision-heuristics">Decision heuristics</h3>
+<p>When the diff is small and you still have to pick:</p>
+<ol><li><strong>Optimize for your most common case, then your worst case.</strong>&nbsp;Pick the skill that wins on the task you do every day. Then sanity-check it on the case where being wrong hurts most.</li>
+
+<li><strong>Prefer narrow + composable over broad + monolithic.</strong>&nbsp;A skill that does one thing well plays nicely with others. A skill that tries to own a whole domain tends to crowd the context and conflict with neighbors.</li>
+
+<li><strong>Smaller breaks ties.</strong>&nbsp;All else equal, the skill with a tighter SKILL.md is the better citizen.</li>
+
+<li><strong>Recent meaningful activity breaks ties.</strong>&nbsp;Not commits — meaningful commits. A repo with three issue replies in the last month tells you more than a repo with a hundred green-square commits that are all README polish.</li>
+
+<li><strong>Test on your worst input, not the demo input.</strong>&nbsp;The README's example is the case the author optimized for. The interesting question is what happens on the case they didn't.</li>
+</ol>
+<h3 id="when-you-should-run-both">When you should run both</h3>
+<p>Rarely, but it does happen: two skills cover overlapping but non-identical traffic, and the cost of either one missing its case is high. In that situation you can keep both, but you should explicitly engineer the trigger boundaries so they don't fight each other — for instance, by editing the descriptions to make the partition clear. If you can't make the partition clear, you have one skill too many.</p>
+<h2 id="4-github-stars-what-they-actually-tell-you">4. GitHub stars: what they actually tell you</h2>
+<p>GitHub stars are a bookmark-and-attention metric, not a certificate of quality, production reliance, or maintenance. At best they hint at coarse popularity within a niche; they also persist on abandoned repos, spike with hype, skew by category and language community, and can be gamed. Glance if you like, then weight recency and substance of commits, issue response, contributors, dependents, releases, and tests.</p>
+<h2 id="5-a-consolidated-checklist">5. A consolidated checklist</h2>
+<p>Before adopting a skill:</p>
+<ul><li>&nbsp;I have read the SKILL.md (or equivalent) end to end, not just the README.</li>
+
+<li>&nbsp;I know what tasks it's meant to fire on and what tasks it's&nbsp;<em>not</em>&nbsp;meant to fire on.</li>
+
+<li>&nbsp;I have a fixture of at least 20 prompts — half should-fire, half shouldn't-fire — and I've run them.</li>
+
+<li>&nbsp;I have a small set of known-good output tests for the execution path.</li>
+
+<li>&nbsp;I've measured the token footprint and decided I can afford it on every relevant turn.</li>
+
+<li>&nbsp;I've checked it doesn't conflict with the other skills I rely on.</li>
+
+<li>&nbsp;I know who the maintainer is and when they last shipped something meaningful.</li>
+
+<li>&nbsp;If it executes code or touches credentials, I've read what it actually does.</li>
+
+<li>&nbsp;I have not, at any point, made a final decision based on a star count.</li>
+</ul>
+<h2 id="6-the-meta-point">6. The meta-point</h2>
+<p>The reason most skill evaluations are bad isn't lack of effort — it's that they're trying to ask "is this skill good?" as if the answer were a property of the skill. It isn't. A skill is a fit between a tool and a workload, and "good" is a relation, not an attribute. The same skill can be excellent for one team and a net negative for the next, with no contradiction.</p>
+<p>The practical consequence is that the highest-value thing you can build for yourself is not a list of "the best skills" — it's a small, durable test fixture that represents your work. Once you have that, evaluation becomes mechanical. You stop arguing about stars and start measuring outcomes, and the right skill — for you — becomes obvious.</p>
+<p>Everything else in this guide is a way of buying time until you have that fixture.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Knowing how to evaluate a skill is itself a skill."-Rushi</div>

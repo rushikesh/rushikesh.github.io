@@ -1,0 +1,109 @@
+---
+title: "A developer's guide to Gemma 4 and Google's open model play"
+date: 2026-04-03 10:08:22 -0800
+categories: ["tech"]
+tags: ["ai-strategy", "apache-2.0", "deepmind", "gemma4", "Google", "llm", "local-llm", "machine-learning", "mixture-of-experts", "moe", "multimodal", "ollama", "on-device-ai", "open-source"]
+wp_id: 3742
+render_with_liquid: false
+---
+<p>Google DeepMind released Gemma 4 on April 2, 2026 under Apache 2.0. It's their fourth-generation open model family, and it runs locally with surprisingly little friction. Here are three ways to get it going, depending on what hardware you have in front of you.</p>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li>Howto run Gemma4 locally<ul><li><a href="#option-1-on-your-phone">Option 1: On your phone</a></li>
+
+<li><a href="#option-2-on-your-laptop">Option 2: On your laptop</a></li>
+
+<li><a href="#option-3-for-production-and-agentic-workflows">Option 3: For production and agentic workflows</a></li>
+</ul>
+</li>
+
+<li><a href="#whats-in-the-model-family">What's in the model family</a></li>
+
+<li><a href="#architecture-details">Architecture details</a><ul><li><a href="#the-moe-design">The MoE design</a></li>
+</ul>
+</li>
+
+<li><a href="#benchmarks">Benchmarks</a></li>
+
+<li><a href="#why-this-matters-practically">Why this matters practically</a></li>
+
+<li><a href="#googles-two-track-ai-strategy">Google's two-track AI strategy</a></li>
+</ul>
+<h2 id="option-1-on-your-phone">Option 1: On your phone</h2>
+<ol><li>Download&nbsp;<strong>Google AI Edge Gallery</strong>&nbsp;from the Play Store</li>
+
+<li>Select Gemma 4 E2B or E4B</li>
+
+<li>It downloads and runs entirely offline</li>
+</ol>
+<p>No account, no API key, no internet needed after the initial download. The E2B and E4B models are small (2.3B and 4.5B effective parameters respectively) but they handle text, image, video, and audio input natively.</p>
+<h2 id="option-2-on-your-laptop">Option 2: On your laptop</h2>
+<p>Install&nbsp;<a href="https://ollama.com/" target="_blank" rel="noopener nofollow" title="">Ollama</a>&nbsp;or&nbsp;<a href="https://lmstudio.ai/" target="_blank" rel="noopener nofollow" title="">LM Studio</a>, then pull the model:</p>
+<pre class="wp-block-code"><code>ollama pull gemma-4-27b
+</code></pre>
+<p>This is the 26B MoE variant. 25.2B total parameters, but only 3.8B active during inference. It runs on a MacBook with 16GB RAM and gives you a 256K context window.</p>
+<h2 id="option-3-for-production-and-agentic-workflows">Option 3: For production and agentic workflows</h2>
+<ol><li>Open&nbsp;<a href="https://aistudio.google.com/" target="_blank" rel="noopener nofollow" title="">Google AI Studio</a></li>
+
+<li>Select Gemma 4 31B (the dense flagship, 30.7B parameters, 60 layers)</li>
+
+<li>Use the function-calling API for agentic workflows, or deploy on Vertex AI for production</li>
+</ol>
+<p>The 26B MoE variant is the sweet spot for most people. Enough capability to be useful, small enough to run on consumer hardware.</p>
+<h2 id="whats-in-the-model-family">What's in the model family</h2>
+<p>Gemma 4 is four models, not one. Each targets a different use case:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Model</th><th>Parameters</th><th>Active params</th><th>Layers</th><th>Context</th><th>Modalities</th></tr></thead><tbody><tr><td>E2B</td><td>5.1B (w/ embeddings)</td><td>2.3B</td><td>35</td><td>128K</td><td>text, image, audio, video</td></tr><tr><td>E4B</td><td>8B (w/ embeddings)</td><td>4.5B</td><td>42</td><td>128K</td><td>text, image, audio, video</td></tr><tr><td>26B A4B (MoE)</td><td>25.2B</td><td>3.8B</td><td>30</td><td>256K</td><td>text, image, video</td></tr><tr><td>31B (Dense)</td><td>30.7B</td><td>30.7B</td><td>60</td><td>256K</td><td>text, image</td></tr></tbody></table></figure>
+<p>The E2B and E4B models use Per-Layer Embeddings (PLE) and are the only variants with native audio support. The 26B MoE and 31B dense models trade audio for longer context and stronger reasoning.</p>
+<h2 id="architecture-details">Architecture details</h2>
+<p>All four models are decoder-only transformers with a hybrid attention design. They alternate between local sliding-window attention and global full-context attention in a fixed ratio (5:1 or 4:1 depending on the variant).</p>
+<p>The two layer types are structurally different:</p>
+<ul><li><strong>Sliding (local) layers</strong>:&nbsp;<code>head_dim=256</code>, more KV heads, standard RoPE with&nbsp;<code>theta=10K</code>, window sizes of 512-1024 tokens</li>
+
+<li><strong>Full (global) layers</strong>:&nbsp;<code>head_dim=512</code>, fewer KV heads, partial RoPE with&nbsp;<code>theta=1M</code>&nbsp;and&nbsp;<code>partial=0.25</code>, K=V weight sharing</li>
+</ul>
+<p>The final layer is always global attention, so the model gets a full-context pass before generating output.</p>
+<h3 id="the-moe-design">The MoE design</h3>
+<p>The 26B A4B variant does something unusual. Each layer runs a dense GeGLU feed-forward network in parallel with a 128-expert MoE layer (top-8 routing). The outputs are summed. So you get always-on dense capacity plus sparse expert specialization in every layer. This is why 3.8B active parameters can punch well above their weight.</p>
+<p>At 4-bit quantization, capability loss is under 2.8%, which makes it practical to run quantized on consumer GPUs without much degradation.</p>
+<h2 id="benchmarks">Benchmarks</h2>
+<p>The numbers are a significant jump from Gemma 3. Here's what the 31B dense model scores:</p>
+<p><strong>Reasoning</strong></p>
+<ul><li>MMLU-Pro: 82.4% (+17.6 pts over Gemma 3)</li>
+
+<li>GPQA Diamond: 68.7% (+41.9 pts over Gemma 3)</li>
+
+<li>BigBench Extra Hard: 74.4% (+55.1 pts over Gemma 3)</li>
+</ul>
+<p><strong>Math</strong></p>
+<ul><li>AIME 2026: 89.2% (+68.4 pts over Gemma 3)</li>
+
+<li>GSM8K: 94.1%</li>
+</ul>
+<p><strong>Code</strong></p>
+<ul><li>LiveCodeBench: 80.0% (+50.9 pts over Gemma 3)</li>
+
+<li>HumanEval: 78.6%</li>
+
+<li>Codeforces ELO: 2150 (Gemma 3 scored 110)</li>
+</ul>
+<p><strong>Multilingual</strong></p>
+<ul><li>FLORES-200: 89.4% across 200+ languages</li>
+
+<li>MGSM: 88.7%</li>
+</ul>
+<p>The 26B MoE variant scores an Arena AI rating of 1441 with only 3.8B active parameters. The dense 31B hits 1452. For context, the MoE model is competitive with previous-generation 70B+ open models while using about 60% less VRAM.</p>
+<p>A built-in thinking mode enables 4,000+ tokens of step-by-step reasoning, which is what drives those AIME math scores.</p>
+<h2 id="why-this-matters-practically">Why this matters practically</h2>
+<p>A few things stand out:</p>
+<p><strong>It outperforms larger models at a fraction of the compute.</strong>&nbsp;The MoE architecture means you're getting 70B-class performance from a model that fits in 16GB of RAM. That changes who can run capable models and where.</p>
+<p><strong>Multimodal out of the box.</strong>&nbsp;The smaller models handle text, image, video, and audio. No separate pipelines, no stitching models together. You feed it an image or audio clip and it reasons over it.</p>
+<p><strong>256K context on the larger models.</strong>&nbsp;Long document analysis, large codebases, multi-turn agent conversations -- the context window is big enough that you're not constantly fighting truncation.</p>
+<p><strong>Apache 2.0 with no usage restrictions.</strong>&nbsp;Full commercial use. Fine-tune it, deploy it, ship products with it. No "open but actually not" licensing games.</p>
+<p><strong>22% lower latency than Gemma 3.</strong>&nbsp;Faster inference on top of better results.</p>
+<h2 id="googles-two-track-ai-strategy">Google's two-track AI strategy</h2>
+<p>Nobody is framing this correctly.</p>
+<p><strong>Track 1: Gemini</strong>&nbsp;-- closed, paid, cloud-only.</p>
+<p><strong>Track 2: Gemma</strong>&nbsp;-- open, free, runs anywhere.</p>
+<p>Both are built from the same research. Gemma 4 literally uses Gemini 3's architecture. This isn't a coincidence, it's the strategy.</p>
+<p>Gemini captures enterprise revenue. Gemma captures the entire open-source ecosystem. Developers build on Gemma, get comfortable with Google's toolchain (AI Studio, Edge Gallery, Firebase, Vertex), and the ones who outgrow local hardware graduate to Gemini.</p>
+<p>Apple did something similar with Swift. Give away the language, sell the hardware and services. Google is doing it with the intelligence itself. The monetization layer is everything around it: compute, hosting, API calls, and a developer ecosystem that defaults to Google when it's time to scale.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"All this knowledge and data at your fingertips, what do you do with it?"-Rushi</div>

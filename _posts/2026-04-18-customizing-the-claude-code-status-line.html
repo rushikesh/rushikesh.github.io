@@ -1,0 +1,64 @@
+---
+title: "Customizing the Claude Code status line"
+date: 2026-04-18 07:56:55 -0800
+categories: ["nontech"]
+tags: ["`/statusline`", "anthropic", "ccstatusline", "Claude Code", "claude-statusline", "CLI", "configuration", "developer tools", "git", "metricc", "Model", "productivity", "rate limit", "session cost", "shell scripting", "status line", "terminal", "token usage", "tui"]
+wp_id: 3781
+render_with_liquid: false
+---
+<p>Claude Code can show a <a href="https://code.claude.com/docs/en/statusline" target="_blank" rel="noopener nofollow" title=""><strong>status line</strong> </a>at the bottom of the terminal: a thin bar that updates as you work. It is easy to ignore until you start hitting context limits or wondering what a session actually cost. The bar keeps that kind of signal in peripheral vision so the main transcript stays focused on the task.</p>
+<p>This post is about how the status line fits into daily use and how to tune it.</p>
+<h2 id="why-bother">Why bother</h2>
+<p>Most of the value is density without noise. A good status line answers quick questions you would otherwise ask the model or dig through logs for:</p>
+<ul><li><strong>Am I on the branch I think I am?</strong>&nbsp;Wrong repo or branch is a classic source of “why did that file change?” confusion.</li>
+
+<li><strong>Which model is actually active?</strong>&nbsp;If you switch between Sonnet, Opus, or other profiles, the name in the bar is a sanity check.</li>
+
+<li><strong>How hard am I pushing the context window?</strong>&nbsp;Token usage relative to the limit is the difference between “one more big paste” and a forced compaction or new session.</li>
+
+<li><strong>What is this session costing?</strong>&nbsp;If you bill time or just want guardrails, a running USD total (often with thresholds) beats guessing from the dashboard later.</li>
+
+<li><strong>Am I about to hit rate limits?</strong>&nbsp;Some setups show progress toward rolling windows (for example 5-hour and 7-day resets) so you are not surprised by a 429 mid-refactor.</li>
+</ul>
+<p>None of that needs to live in the chat. The status line is a reasonable place for it.</p>
+<h2 id="enable-and-configure">Enable and configure</h2>
+<p>The straightforward path is the built-in flow inside Claude Code:</p>
+<ol><li>At the prompt, run&nbsp;<strong><code>/statusline</code></strong>.</li>
+
+<li>Follow the short interactive setup: pick which fields you want (directory, Git branch, model name, tokens, cost, and so on, depending on what your build exposes).</li>
+
+<li>If you need something the wizard does not cover, you can point configuration at a&nbsp;<strong>custom shell script</strong>&nbsp;and own the formatting yourself.</li>
+</ol>
+<p>Settings are stored in your user config, typically&nbsp;<strong><code>~/.claude/settings.json</code></strong>, under a key such as&nbsp;<code>statusLine</code>&nbsp;(exact schema follows whatever version of Claude Code you run; if an upgrade changes keys, check the docs or&nbsp;<code>/help</code>&nbsp;for that release). Editing the file by hand is fine once you know the shape you want.</p>
+<h3 id="custom-scripts">Custom scripts</h3>
+<p>Pointing&nbsp;<code>statusLine</code>&nbsp;at a script is the escape hatch when you want:</p>
+<ul><li>Colors or icons consistent with your dotfiles</li>
+
+<li>Extra fields (hostname, kube context, task ID) that the stock wizard does not list</li>
+
+<li>Different layouts for narrow vs wide terminals</li>
+</ul>
+<p>The script runs in your shell environment, so anything you can print in one line (or a few ANSI segments) is fair game. Keep it fast: the bar refreshes often; heavy&nbsp;<code>git</code>&nbsp;or network calls will make the UI feel sluggish.</p>
+<h2 id="what-people-commonly-show">What people commonly show</h2>
+<p>These are the usual suspects, not a mandatory checklist:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Signal</th><th>What it gives you</th></tr></thead><tbody><tr><td>Token usage</td><td>Distance to context limit; useful before large pastes or tool-heavy turns</td></tr><tr><td>Session cost</td><td>Running USD for the session; often yellow or red past thresholds you define</td></tr><tr><td>Model</td><td>Confirms Sonnet vs Opus (or other) without opening settings</td></tr><tr><td>Git</td><td>Branch and sometimes repo name; catches wrong-directory mistakes</td></tr><tr><td>Rate limits</td><td>Visual progress for rolling API windows when your setup exposes them</td></tr></tbody></table></figure>
+<p>Thresholds for cost (for example warn at $1, stronger warn at $5) are convention, not a standard. Pick numbers that match how you work.</p>
+<figure class="wp-block-image size-full"><a href="/wp-content/uploads/2026/04/Screenshot-2026-04-20-at-11.35.29 AM.png"><img loading="lazy" src="/wp-content/uploads/2026/04/Screenshot-2026-04-20-at-11.35.29 AM.png" alt="" class="wp-image-3785"/></a></figure>
+<h2 id="community-options">Community options</h2>
+<p>If you do not want to maintain shell glue, there are community projects aimed at prettier or richer bars. Treat them like any third-party dotfile dependency: read what they execute, pin versions if you care about reproducibility, and assume they may lag Claude Code API or config changes.</p>
+<ul><li><strong><a href="https://github.com/sirmalloc/ccstatusline" target="_blank" rel="noopener nofollow" title="">ccstatusline</a></strong>&nbsp;— TUI-oriented, many widgets; good if you want a dashboard feel in the bar.</li>
+
+<li><strong><a href="https://github.com/kamranahmedse/claude-statusline" target="_blank" rel="noopener nofollow" title="">claude-statusline</a></strong>&nbsp;— Often cited as easy to install; emphasizes color-coded context and cost.</li>
+</ul>
+<h2 id="practical-tips">Practical tips</h2>
+<ul><li><strong>Start minimal.</strong>&nbsp;Add fields only after you notice you are missing them. A crowded bar is as bad as a noisy chat.</li>
+
+<li><strong>Match terminal width.</strong>&nbsp;Long Git branch names and paths truncate awkwardly; shorter labels or abbreviations help.</li>
+
+<li><strong>Debug the script outside Claude.</strong>&nbsp;Run it in a normal shell and confirm exit code, speed, and output before wiring it into&nbsp;<code>settings.json</code>.</li>
+
+<li><strong>After upgrades.</strong>&nbsp;If the bar disappears or shows errors after a Claude Code update, compare your&nbsp;<code>settings.json</code>&nbsp;with the current docs; keys and script contracts do change sometimes.</li>
+</ul>
+<h2 id="closing-thought">Closing thought</h2>
+<p>The status line is a small feature, but it is the right layer for operational awareness: money, limits, and identity of the session, always visible and out of the way. Spending ten minutes on&nbsp;<code>/statusline</code>&nbsp;or a short script often saves more than that on avoidable mistakes later.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Out of Sight, out of mind."-Anon</div>

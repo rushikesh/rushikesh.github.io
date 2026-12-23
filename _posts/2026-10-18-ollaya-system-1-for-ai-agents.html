@@ -1,0 +1,139 @@
+---
+title: "Ollaya: System 1 for AI Agents"
+date: 2026-10-18 11:55:00 -0800
+categories: ["tech"]
+tags: ["AI agents", "AI Guardrails", "AI infrastructure", "Apache 2.0", "decision models", "developer tools", "llm", "Local AI", "machine learning", "ollama", "Ollaya", "Ollaya vs Ollama", "open source", "routing", "self-hosted AI", "Structured Output", "triage"]
+wp_id: 4109
+render_with_liquid: false
+---
+<p>Picture hiring a senior lawyer to sort your mail. They'd do it well, but it would be slow and expensive, and you'd get a memo back when all you wanted was "bills" or "junk."</p>
+<p>A lot of AI agents work this way today. Every small call, like <em>is this message urgent?</em>, <em>should this tool call be allowed?</em>, or <em>which team gets this ticket?</em>, goes to a full large language model (LLM). <strong>Ollaya</strong> is an open-source project that tries to fix that.</p>
+<h2>Table of Contents</h2>
+<ul><li><a href="#what-is-it">What is it?</a></li>
+
+<li><a href="#why-does-it-matter">Why does it matter?</a></li>
+
+<li><a href="#how-does-it-work">How does it work?</a><ul><li><a href="#1-install-it">1. Install it</a></li>
+
+<li><a href="#2-ask-it-something">2. Ask it something</a></li>
+
+<li><a href="#3-plug-it-into-your-app">3. Plug it into your app</a></li>
+</ul>
+</li>
+
+<li><a href="#the-fine-print">The fine print</a></li>
+
+<li><a href="#wait-isnt-this-just-ollama">Wait, isn't this just Ollama?</a><ul><li><a href="#where-ollaya-comes-out-ahead">Where Ollaya comes out ahead</a></li>
+
+<li><a href="#where-ollama-comes-out-ahead">Where Ollama comes out ahead</a></li>
+
+<li><a href="#do-you-have-to-pick-one">Do you have to pick one?</a></li>
+</ul>
+</li>
+
+<li><a href="#the-bottom-line">The bottom line</a></li>
+</ul>
+<h2 id="what-is-it">What is it?</h2>
+<p><a href="https://ollaya.dev/" target="_blank" rel="noopener nofollow" title="">Ollaya</a> runs small <strong>decision models</strong> on your own machine. Its homepage calls it "the decision layer for AI agents," or <strong>"System 1 for AI agents."</strong> The second name comes from psychology: System 1 is the fast, instinctive part of thinking, and System 2 is the slow, deliberate part.</p>
+<p>The split works like this:</p>
+<ul><li><strong>The big LLM (System 2)</strong> handles the hard work: reasoning, writing, and planning.</li>
+
+<li><strong>Ollaya (System 1)</strong> handles the quick calls: routing, guardrails, triage, and approving tool use.</li>
+</ul>
+<p>A decision model doesn't write anything. You give it some input, called the <em>state</em> (an email, a support ticket, a chunk of JSON), plus a few <strong>typed questions</strong>. It answers each one in a fixed format:</p>
+<figure class="wp-block-table"><table><tbody><tr><th>Question type</th><th>What you get back</th><th>Example</th></tr><tr><td><strong>Choice</strong></td><td>A probability for every option</td><td>"invoice" 0.98, "refund" 0.003, "other" 0.01</td></tr><tr><td><strong>Score</strong></td><td>An expected level on a scale</td><td>Frustration: 2.89 / 3</td></tr><tr><td><strong>Yes/No</strong></td><td>The probability that the statement is true</td><td>Is urgent: 0.92</td></tr></tbody></table></figure>
+<h2 id="why-does-it-matter">Why does it matter?</h2>
+<p>Using a full LLM for small decisions causes three problems:</p>
+<ol><li><strong>It's slow.</strong> An LLM writes its answer one token at a time, even when the answer is a single word.</li>
+
+<li><strong>It costs money.</strong> Hosted models bill per token, and an agent can make thousands of these calls a day.</li>
+
+<li><strong>The answers are messy.</strong> You ask for "yes" or "no" and might get "Yes, it appears that…", which your code then has to parse.</li>
+</ol>
+<p>Ollaya avoids all three:</p>
+<ul><li><strong>It's fast.</strong> Each question needs a single forward pass through the model instead of a token-by-token answer. The site reports about <strong>18 ms for five questions</strong> on a GPU.</li>
+
+<li><strong>There's no per-token bill.</strong> It runs on your hardware, and your data stays there too.</li>
+
+<li><strong>The output is clean and calibrated.</strong> You get numbers instead of prose, so you can write a rule like <em>"escalate if churn risk &gt; 0.8"</em> and skip the parsing.</li>
+</ul>
+<h2 id="how-does-it-work">How does it work?</h2>
+<h3 id="1-install-it">1. Install it</h3>
+<p><strong>macOS / Linux:</strong></p>
+<pre class="wp-block-code"><code>curl -fsSL https://ollaya.dev/install.sh | sh</code></pre>
+<p><strong>Windows (PowerShell):</strong></p>
+<pre class="wp-block-code"><code>irm https://ollaya.dev/install.ps1 | iex</code></pre>
+<p>There are also desktop apps, a Docker image, and a systemd service for Linux servers.</p>
+<h3 id="2-ask-it-something">2. Ask it something</h3>
+<pre class="wp-block-code"><code>ollaya run winnow:e4b "Third time this year you've double-charged me. Refund it today or I'm cancelling and moving to a competitor."</code></pre>
+<p>One command returns five judgments:</p>
+<pre class="wp-block-code"><code>intent            refund        0.91
+is_urgent         yes           0.92
+frustration       2.89 / 3      0.86
+refund_requested  yes           0.99
+churn_risk        yes           0.99</code></pre>
+<p>Getting the same result from an LLM would take a prompt, a generated reply, and code to parse it.</p>
+<h3 id="3-plug-it-into-your-app">3. Plug it into your app</h3>
+<p>Ollaya runs a local API on port <code>11435</code>. Send it a state and your questions:</p>
+<pre class="wp-block-code"><code>curl http://localhost:11435/v1/systemone -d '{
+  "model": "winnow:e4b",
+  "state": "Can I get an invoice for last month?",
+  "questions": {
+    "intent": {
+      "type": "choice",
+      "instructions": "What does the customer want?",
+      "criteria": {
+        "invoice": "Needs an invoice or receipt",
+        "refund": "Wants money back",
+        "other": "Anything else"
+      }
+    }
+  }
+}'</code></pre>
+<p>The answer comes back as structured JSON:</p>
+<pre class="wp-block-code"><code>"intent": {
+  "choice": "invoice",
+  "confidence": 0.9801,
+  "probabilities": { "invoice": 0.9868, "refund": 0.0026, "other": 0.0106 }
+}</code></pre>
+<p>The response also reports <code>"output_tokens": 0</code>, because nothing was generated.</p>
+<p>If you already use TypeSafe's hosted decision API (called Jev), you can switch to Ollaya by changing three environment variables. Your code stays the same.</p>
+<h2 id="the-fine-print">The fine print</h2>
+<ul><li><strong>Models:</strong> about 30 open model families, pulled by name and pinned by checksum so the same version runs every time.</li>
+
+<li><strong>Platforms:</strong> macOS (Apple silicon), Windows, Linux, WSL 2, and Docker. GPUs speed things up, but small models also run on CPU.</li>
+
+<li><strong>Price:</strong> free, under the Apache-2.0 license. A hosted "Ollaya Cloud" has a waitlist.</li>
+
+<li><strong>Accuracy:</strong> on a benchmark of 3,880 human-labeled questions, the top model scored <strong>0.824</strong>. That figure is reported by Ollaya itself, so test it on your own data.</li>
+</ul>
+<h2 id="wait-isnt-this-just-ollama">Wait, isn't this just Ollama?</h2>
+<p>The names are close, and the resemblance is deliberate. Ollaya copies Ollama's design: one program with <code>pull</code>, <code>run</code>, and <code>serve</code> commands, plus Modelfiles for configuration. Even the ports sit next to each other, <strong>11434</strong> for Ollama and <strong>11435</strong> for Ollaya. Ollaya is still a separate project with no affiliation to Ollama.</p>
+<p>The core difference is focus. <strong>Ollama is mainly for chat and generative models</strong>, the kind that write text, and its recent versions also serve a handful of decision models. <strong>Ollaya serves only decision models</strong> and tries to do that one job thoroughly.</p>
+<figure class="wp-block-table"><table><tbody><tr><th></th><th><strong>Ollaya</strong></th><th><strong>Ollama</strong></th></tr><tr><td><strong>Main job</strong></td><td>Decision models only</td><td>Chat/generative models, plus some decision models</td></tr><tr><td><strong>Decision models available</strong></td><td>30 families</td><td>9</td></tr><tr><td><strong>Best accuracy (3,880 questions)</strong></td><td>0.824</td><td>0.816</td></tr><tr><td><strong>Median latency</strong></td><td>232 ms</td><td>96 ms (faster)</td></tr><tr><td><strong>Probabilities</strong></td><td>Calibrated with each model author's temperature</td><td>Raw softmax scores</td></tr><tr><td><strong>Max options / questions per request</strong></td><td>255 / 256</td><td>26 / 64 for most models</td></tr><tr><td><strong>Weights</strong></td><td>The authors' original files, checksum-verified</td><td>Converted and re-hosted GGUF files</td></tr><tr><td><strong>License</strong></td><td>Apache-2.0</td><td>MIT</td></tr></tbody></table></figure>
+<p><em>Figures are from Ollaya's own comparison, run on the same RTX 5090 GPU.</em></p>
+<h3 id="where-ollaya-comes-out-ahead">Where Ollaya comes out ahead</h3>
+<ul><li><strong>More accurate probabilities.</strong> Ollaya applies the calibration settings each model's authors published, and you can refit them on your own data. Ollama mostly reports raw scores. This matters when your code acts on a cutoff like "escalate above 0.8."</li>
+
+<li><strong>The original weights.</strong> Ollaya downloads weights unchanged from the authors' Hugging Face pages, pins them to a specific commit, and checks them against a sha256 checksum. Ollama converts them to its own GGUF format.</li>
+
+<li><strong>More models and bigger requests.</strong> Ollaya offers more decision model families, including several small encoder models that run quickly on an ordinary CPU, and it accepts more questions and answer options in a single request.</li>
+
+<li><strong>A wider API.</strong> Ollaya supports three of TypeSafe's endpoints plus its own <code>/api/decide</code> and an MCP server. Ollama supports only one of TypeSafe's endpoints.</li>
+</ul>
+<h3 id="where-ollama-comes-out-ahead">Where Ollama comes out ahead</h3>
+<ul><li><strong>Speed.</strong> Ollaya's own site says that on the same model weights, Ollama is <strong>5 to 8× faster</strong>. Ollama runs compressed (quantized) copies of the models, while Ollaya runs the full-precision originals. Accuracy barely differs: one model scored 0.752 at 42 ms on Ollama and 0.748 at 328 ms on Ollaya.</li>
+
+<li><strong>Large models.</strong> Ollama can serve a 27-billion-parameter decision model that would need about 54 GB of memory in Ollaya's runtime.</li>
+
+<li><strong>Range.</strong> Ollama also runs chat models, so one background service covers both kinds of work.</li>
+</ul>
+<h3 id="do-you-have-to-pick-one">Do you have to pick one?</h3>
+<p>No. They use different ports, so both can run on the same machine. A sensible split is Ollama for chatting and text generation, and Ollaya when an agent needs a fast, well-calibrated yes/no or category decision.</p>
+<h2 id="the-bottom-line">The bottom line</h2>
+<p>Many agent decisions are simple and need a quick, structured answer. Ollaya handles those locally and returns probabilities you can set thresholds on, which leaves the big model for the work that needs it.</p>
+<p>To try it, run the install command, ask it a question, and compare the answer with what your LLM returns. You can also test it in the browser at <a href="https://ollaya.dev/try" target="_blank" rel="noopener nofollow" title="">ollaya.dev/try</a>.</p>
+<p><strong>Links:</strong> <a href="https://ollaya.dev/" target="_blank" rel="noopener nofollow" title="">Website</a> · <a href="https://ollaya.dev/docs" target="_blank" rel="noopener nofollow" title="">Docs</a> · <a href="https://ollaya.dev/docs/faq" target="_blank" rel="noopener nofollow" title="">FAQ (incl. Ollama)</a> · <a href="https://github.com/ollaya-dev/ollaya" target="_blank" rel="noopener nofollow" title="">GitHub</a> · <a href="https://ollaya.dev/search" target="_blank" rel="noopener nofollow" title="">Models</a></p>
+<p></p>
+<p><!-- /wp:paragraph --></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“What's in a name? everything!”-Anon</div>

@@ -1,0 +1,43 @@
+---
+title: "const,let and never var"
+date: 2019-06-26 13:24:25 -0800
+categories: ["javascript", "tech"]
+tags: ["const", "ES2015", "es6", "execution-contexts", "let", "LexicalEnvironment", "var", "VariableEnvironment"]
+wp_id: 3300
+render_with_liquid: false
+---
+<p>In ES2015(ES6) and above, the advice given for variable declaration is <strong>"If possible, use <em>const</em>. Only use <em>let</em> if you know its value needs to change and never ever use <em>var</em>. (You can always go back and change a <em>const</em> to a <em>let</em> if it later turns out you need to change its value.)</strong></p>
+<p>Lets consider a common situation of pre ES6 frontend js code that you wrote in one of your web-application</p>
+<pre><code class="language-javascript">var a=1; var b=2; var c=3; console.log(window.a,window.b,window.c);</code></pre>
+<p>and you refactoring it to ES6</p>
+<pre><code class="language-javascript">const a=1; const b=2; const c=3; console.log(window.a,window.b,window.c);</code></pre>
+<p>The results are not what you expect and voila you learn something new today.<br />
+<img loading="lazy" src="/wp-content/uploads/2019/06/oopshouse.gif" alt="oops" width="300" height="169" class="aligncenter size-medium wp-image-3314" /><br />
+Now consider this code, you can run this in node REPL or the browser console or run it as a script:</p>
+<p><strong>Example 1:</strong></p>
+<pre><code class="language-javascript">var a=1; var b=2; var c=3; console.log(this.a,this.b,this.c);
+// 1 2 3</code></pre>
+<p>The same above code substitue the <em>this</em> with the <em>window</em> object when running in browser console, this is for better clarity( what clarity, you will know in a bit ;-) ):</p>
+<p><strong>Example 2:</strong></p>
+<pre><code class="language-javascript">var a=1; var b=2; var c=3; console.log(window.a,window.b,window.c);
+// 1 2 3</code></pre>
+<p>Now being the good developer you are, if you refactor the code and heed to the advice of never using var, you are in for surprises:</p>
+<p><strong>Example 3:</strong></p>
+<pre><code class="language-javascript">const a=1; const b=2; const c=3; console.log(window.a,window.b,window.c);
+// undefined undefined undefined
+const a=1; let b=2; var c=3; console.log(a,b,c);
+// 1 2 3</code></pre>
+<p><strong>Example 4:</strong></p>
+<pre><code class="language-javascript">const a=1; let b=2; var c=3; console.log(window.a,window.b,window.c);
+// undefined undefined 3</code></pre>
+<p>wait!! what's happening here. Let's break it down:</p>
+<p>The common term used when describing the scope availability of let,const is that they are blocked scope and var is global scope or the scope enclosed in the given function.</p>
+<p>The precise way of describing this concept is <em><strong>let</strong> and <strong>const</strong> declarations define variables that are scoped to the <a href="https://www.ecma-international.org/ecma-262/6.0/#sec-execution-contexts" rel="noopener" target="_blank">running execution context</a>'s <a href="https://www.ecma-international.org/ecma-262/6.0/#sec-execution-contexts" rel="noopener" target="_blank">LexicalEnvironment</a>, and <strong>var</strong> are scoped in the <a href="https://www.ecma-international.org/ecma-262/6.0/#sec-execution-contexts" rel="noopener" target="_blank">VariableEnvironment</a>.</em></p>
+<p>Now going back to the <strong>Example 4</strong> the variables a and b are not scoped to the window object but they are scoped to the LexicalEnvironment of the current execution context, <del datetime="2020-06-18T12:55:20+00:00" title="Updated On 2020-06-18">now is there a way to get that current execution context and see what all it has? If you know a way, please enlighten me.</del></p>
+<p><strong>Today(2020-06-18)</strong> while debugging a cross browser issue, I found out that Google Chrome V83 (My primary browser is firefox and it does not have this yet) lists a <strong>scope property [[Scopes]]</strong> when viewing the object in the Developer tools. It has a script scope and a Global scope, this clearly indicates what is available on which scope. The mystery of running execution context's scope is solved.<br />
+For Example, type the following in the Chrome Dev Tools and check the [[Scopes]] property :</p>
+<pre><code class="language-javascript">const a=1; let b=2; var c=3;
+function f(){}
+console.dir(f);</code></pre>
+<p><img loading="lazy" src="/wp-content/uploads/2019/06/2020-06-18-08_15_02-DevTools-chrome-search___local-ntp_local-ntp.html-1024x691.png" alt="const let var scope" width="750" height="506" class="aligncenter size-large wp-image-3411" /></p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Any fool can know. The point is to understand.”<br /> -Albert Einstein</div>

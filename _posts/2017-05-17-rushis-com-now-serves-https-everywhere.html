@@ -1,0 +1,35 @@
+---
+title: "Rushis.com now serves Https Everywhere"
+date: 2017-05-17 21:52:46 -0800
+categories: ["tech"]
+tags: ["dreamhost", "https", "Https Everywhere", "lets encrypt", "mixed content", "protocol relative url"]
+wp_id: 2966
+render_with_liquid: false
+---
+<p>Today I made all my sites 'Https Everywhere', that is, every URL on these sites enforce the HTTPS (SSL) protocol. Non-secure HTTP requests get redirected to HTTPS. Here's some notes on that journey.<br />
+A big thanks to the folks @ <a href="https://letsencrypt.org/" target="_blank">Let’s Encrypt</a> for providing the necessary certificates and support, all for free. I also owe a big thanks to my hosting provider <a href="https://www.dreamhost.com/" target="_blank">DreamHost</a> for making the entire process hassle free.<br />
+I had to make small changes to my wordpress installations in order to get the browsers display green Secure text in the address bar (mixed content was the culprit). In my case the mixed content was primarily because of the form url and the http references to images.</p>
+<p>By Default all the built in search forms on wordpress have the form tag like this:</p>
+<pre><code class="language-bash">&lt;form role="search" method="get" class="search-form" action="&lt;?php echo esc_url( home_url( '/') ); ?&gt;"&gt;</code></pre>
+<p>you need to add one more parameter to the home_url method i.e <strong>'relative'</strong>, this automatically changes the form submission to whatever protocol the site is served on.</p>
+<pre><code class="language-bash">&lt;form role="search" method="get" class="search-form" action="&lt;?php echo esc_url( home_url( '/','relative' ) ); ?&gt;"&gt;</code></pre>
+<p>I have been blogging for sometime now and many of my blog posts have reference to images that are on http. I had to run a sql  update command on my database to make all those url's to <strong>protocol relative url</strong></p>
+<pre><code class="language-bash">http://rushis.com/wp-content/uploads/2017/05/sorting-algorithms.gif</code></pre>
+<p>would now look like</p>
+<pre><code class="language-bash">//rushis.com/wp-content/uploads/2017/05/sorting-algorithms.gif</code></pre>
+<p>The following needs to be added to the <strong>.htaccess</strong> file, this will automatically serve the requests on https even though the request is made on unsecure protocol.</p>
+<pre><code class="language-bash"># for https start
+RewriteEngine On
+
+# If we receive a forwarded http request from a proxy...
+RewriteCond %{HTTP:X-Forwarded-Proto} =http [OR]
+
+# ...or just a plain old http request directly from the client
+RewriteCond %{HTTP:X-Forwarded-Proto} =""
+RewriteCond %{HTTPS} !=on
+
+# Redirect to https version
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# for https end</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Distrust and caution are the parents of security.”<br /> -Benjamin Franklin</div>

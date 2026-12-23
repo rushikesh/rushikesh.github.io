@@ -1,0 +1,20 @@
+[
+ {
+  "id": 408,
+  "parent": 0,
+  "type": "comment",
+  "author": "vrob",
+  "url": "http://robidev.com",
+  "date": "2012-02-16 01:14:34 -0800",
+  "html": "<p>Awesome! Thanks! I am jumping for joy:)</p>"
+ },
+ {
+  "id": 471,
+  "parent": 0,
+  "type": "pingback",
+  "author": "ZenCoding becomes Emmet | Rushi's",
+  "url": "/zencoding-becomes-emmet/",
+  "date": "2012-12-28 01:59:08 -0800",
+  "html": "<p>[...] is a web-developer’s toolkit that can greatly improve your HTML &amp; CSS workflow. Last year my blogpost gives insight on Zen Coding with Notepad++. Things have changed since last year and for better. I [...]</p>"
+ }
+]

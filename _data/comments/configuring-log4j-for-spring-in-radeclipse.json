@@ -1,0 +1,20 @@
+[
+ {
+  "id": 385,
+  "parent": 0,
+  "type": "comment",
+  "author": "Renegado369",
+  "url": "",
+  "date": "2011-12-08 07:40:41 -0800",
+  "html": "<p>I'm using WAS 7.</p>\n<p>The server can't start because it doesn't find the class org.apache.commons.logging.impl.Log4jFactory and I get a ClassNotFound Exception. I tried put the commons-logging.jar into the same dir than properties file but didn't work.</p>\n<p>Where this jar have to been ?</p>\n<p>Thank you in advanced</p>"
+ },
+ {
+  "id": 389,
+  "parent": 385,
+  "type": "comment",
+  "author": "Rushi",
+  "url": "",
+  "date": "2011-12-12 05:42:32 -0800",
+  "html": "<p>Make sure you have the log4j jar in your webapp classpath. Open the EAR deployment descriptor and click on the deployment tab at the bottom. Then scroll down to the Applications section at the bottom of the page and change the classloader mode from PARENT_FIRST to PARENT_LAST.</p>"
+ }
+]

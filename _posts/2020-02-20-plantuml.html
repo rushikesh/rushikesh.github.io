@@ -1,0 +1,83 @@
+---
+title: "PlantUML"
+date: 2020-02-20 16:01:44 -0800
+categories: ["tech"]
+tags: ["Activity diagram", "Archimate diagram", "Class diagram", "Component diagram", "Deployment diagram", "Ditaa diagram", "Entity Relationship diagram", "Gantt diagram", "Graphviz", "Mathematic with AsciiMath or JLaTeXMath notation", "MindMap diagram", "Object diagram", "Plant UML", "PlantUML", "Sequence diagram", "Specification and Description Language (SDL)", "State diagram", "Timing diagram", "UML", "UML as code", "Usecase diagram", "Wireframe graphical interface", "Work Breakdown Structure diagram"]
+wp_id: 3364
+render_with_liquid: false
+---
+<p><a href="https://plantuml.com/" rel="noopener" target="_blank">PlantUML</a> is an open source tool where you can specify your UML diagrams in a text format. Diagrams are defined using a simple and intuitive language.<br />
+All popular IDE's and Text editors have PlantUML plugins.<strong><a href="/plantuml-with-vscode/" rel="noopener" target="_blank">Here is a post on installing PlatUML for VSCode</a></strong>.The advantages far outweigh the very minor hiccup of learning the PlantUML language syntax. Now the team has an incredible advantage of performing version control of every UML diagram associated with the project. Once you get a hang of writing UML this way, the understanding of your diagrams feels more declarative and intuitive. To draw an analogy, this is very similar to using <a href="https://emmet.io/" rel="noopener" target="_blank">EMMET</a> for coding your webpages. The biggest advantage is now everyone can read UML as code.</p>
+<p>Here is a basic example(You can try <a href="http://www.plantuml.com/plantuml" rel="noopener" target="_blank">online</a>):</p>
+<pre>
+'Everything that starts with a simple quote 'is a comment. You can also put comments on several lines using/'to start and '/to end.
+
+'Start of UML diagram
+@startuml
+header Awesome PlantUML
+footer Page %page% of %lastpage%
+
+title Sequence Diagram
+' Scale determines the size of the output
+scale 1
+
+' A single dash in the arrow gives solid line
+Alice -> Bob: Authentication Request
+
+' A double dash in the arrow gives dotted line
+Bob --> Alice: Authentication Response
+
+Alice -> Bob: Another authentication Request
+Alice <-- Bob: Another authentication Response
+@enduml
+' End of UML diagram
+</pre>
+<p><img loading="lazy" src="/wp-content/uploads/2020/02/PlantUML.png" alt="PlantUML" width="288" height="292" class="aligncenter size-full wp-image-3365" /></p>
+<p>Although there are other text formats for UML modelling, Plant UML is one of the most popular formats: It supports many diagram types, automatically lays out your diagram elements, and has a simple, human-readable language.</p>
+<p>PlantUML uses the Graphviz software to layout your diagram where the layout algorithm aims connectors in the same direction (top to bottom, or left to right) and attempts to avoid crossed or connectors to make the diagram more readable. Graphviz DOT code can also be used to create flow charts, graphs and more.</p>
+<p>PlantUML can do the following:</p>
+<ul>
+<li><a  rel="noopener" target="_blank" href="https://plantuml.com/sequence-diagram">Sequence diagram</a></li>
+<li><a  rel="noopener" target="_blank" href="https://plantuml.com/use-case-diagram">Usecase diagram</a></li>
+<li><a  rel="noopener" target="_blank" href="https://plantuml.com/class-diagram">Class diagram</a></li>
+<li><a  rel="noopener" target="_blank" href="https://plantuml.com/activity-diagram-beta">Activity diagram</a></li>
+<li><a  rel="noopener" target="_blank" href="https://plantuml.com/component-diagram">Component diagram</a></li>
+<li><a  rel="noopener" target="_blank" href="https://plantuml.com/state-diagram">State diagram</a></li>
+<li><a  rel="noopener" target="_blank" href="https://plantuml.com/object-diagram">Object diagram</a></li>
+<li><a  rel="noopener" target="_blank" href="https://plantuml.com/deployment-diagram">Deployment diagram</a></li>
+<li><a  rel="noopener" target="_blank" href="https://plantuml.com/timing-diagram">Timing diagram</a></li>
+</ul>
+<p><strong>The following non-UML diagrams are also supported:</strong></p>
+<ul>
+<li><a rel="noopener" target="_blank" href="https://plantuml.com/salt">Wireframe graphical interface</a></li>
+<li><a rel="noopener" target="_blank" href="https://plantuml.com/archimate-diagram">Archimate diagram</a></li>
+<li><a rel="noopener" target="_blank" href="https://plantuml.com/activity-diagram-beta#sdl">Specification and Description Language (SDL)</a></li>
+<li><a rel="noopener" target="_blank" href="https://plantuml.com/ditaa">Ditaa diagram</a></li>
+<li><a rel="noopener" target="_blank" href="https://plantuml.com/gantt-diagram">Gantt diagram</a></li>
+<li><a rel="noopener" target="_blank" href="https://plantuml.com/mindmap-diagram">MindMap diagram</a></li>
+<li><a rel="noopener" target="_blank" href="https://plantuml.com/wbs-diagram">Work Breakdown Structure diagram</a></li>
+<li><a rel="noopener" target="_blank" href="https://plantuml.com/ascii-math">Mathematic with AsciiMath or JLaTeXMath notation</a></li>
+<li><a rel="noopener" target="_blank" href="https://plantuml.com/ie-diagram">Entity Relationship diagram</a></li>
+</ul>
+<p><strong>Installing PlantUML Locally:</strong><br />
+You need the following to run PlantUML:</p>
+<ul>
+<li><a href="https://www.java.com/en/download/" rel="noopener" target="_blank">Java</a></li>
+<li><a href="https://plantuml.com/graphviz-dot" rel="noopener" target="_blank">Graphviz</a> (optional if you only need sequence diagrams and activity (beta) diagrams)</li>
+</ul>
+<p>Now download <a href="http://sourceforge.net/projects/plantuml/files/plantuml.jar/download" rel="noopener" target="_blank">plantuml.jar</a> and run it to open PlantUML's graphical user interface.</p>
+<p><strong>Run PlantUML from the command line</strong></p>
+<ol>
+<li>First, create a text file with PlantUML commands, like this example called sequenceDiagram.txt
+<pre>
+    @startuml
+    Alice -> Bob: test
+    @enduml
+</pre>
+</li>
+<li>Then, run (or have your software call) PlantUML, using sequenceDiagram.txt as input. The output is an image, which either appears in the other software, or is written to an image file on disk.
+<pre>java -jar plantuml.jar sequenceDiagram.txt</pre>
+<p>This outputs your sequence diagram to a file called sequenceDiagram.png.
+</li>
+</ol>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“To build a software that your users understand, capture the language of that users in a class diagram.”<br /> -Michael Jesse Chonoles, UML 2 for Dummies </div>

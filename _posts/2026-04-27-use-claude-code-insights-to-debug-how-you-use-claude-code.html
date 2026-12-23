@@ -1,0 +1,35 @@
+---
+title: "Use Claude Code Insights to debug how you use Claude Code"
+date: 2026-04-27 09:45:34 -0800
+categories: ["tech"]
+tags: ["`/insights`", "AI coding assistants", "Claude Code", "Claude Cowork", "developer productivity", "engineering practices", "habits", "meta-workflow", "self-review", "workflow"]
+wp_id: 3822
+render_with_liquid: false
+---
+<p>The most underrated trick I have landed on is treating Claude Code as a coach for&nbsp;<em>using</em>&nbsp;Claude Code. The tooling already sees how you work: sessions, prompts, tools, and where time goes. The part most people skip is closing the loop: turn that signal into habits, not just a pretty chart.</p>
+<h2 id="the-workflow">The workflow</h2>
+<ol><li>Run&nbsp;<strong><code>/insights</code></strong>. Claude Code analyzes local session history and writes an interactive HTML report. Typical panels include dashboards, timelines, token and tool patterns, and satisfaction notes; the exact set depends on your build.</li>
+
+<li>Open the report. On many installs it ends up under something like&nbsp;<code>~/.claude/usage-data/report.html</code>&nbsp;(paths can change with updates, so if that folder is empty, use the path the command prints or your settings).</li>
+
+<li>Start a&nbsp;<strong>fresh</strong>&nbsp;session, attach the report (or paste the relevant sections), and ask something concrete, for example:&nbsp;<em>Read this report. What are the five worst habits in how I use Claude Code, and what is one specific fix for each?</em></li>
+</ol>
+<p>You can punt the bookkeeping to&nbsp;<strong>Claude Cowork</strong>: give it a prompt with your cadence and what you want (run&nbsp;<code>/insights</code>, locate the HTML from step 2, bring it to your attention when it is ready). Cowork carries the repetition; you only show up for the review chat.</p>
+<p>Every time I review, something new shows up: over-relying on one tool, burning context on restarts, prompts that fight the model instead of the problem, rules that never made it into&nbsp;<code>CLAUDE.md</code>. The report is the instrument panel; the follow-up chat is where you actually steer.</p>
+<h2 id="why-a-new-session">Why a new session</h2>
+<p>Mixing "analyze my usage" into the same thread where you are mid-feature invites two failures. You pollute the task context with meta discussion, and the model leans on what it already "knows" about this chat instead of treating the report as primary evidence. A clean session makes the file the source of truth.</p>
+<h2 id="what-you-are-looking-for-in-the-report">What you are looking for in the report</h2>
+<p>Reports vary by version, but the useful themes are usually the same:</p>
+<ul><li><strong>Session shape</strong>&nbsp;Are you fragmenting work across dozens of tiny threads or letting one conversation sprawl until it is expensive and confused? Both have fixes; the report makes the pattern visible.</li>
+
+<li><strong>Tool and token patterns</strong>&nbsp;Spikes often mean repeated back-and-forth that a better initial spec, a skill, or a smaller task split would have avoided.</li>
+
+<li><strong>Friction notes</strong>&nbsp;When the product surfaces "friction" or similar hints, it is pointing at places your workflow fought the tool. That is not necessarily about being "bad at prompting"; often your defaults are wrong for how you work.</li>
+
+<li><strong>Rules and docs</strong>&nbsp;Suggestions about&nbsp;<code>CLAUDE.md</code>, project rules, or features you never tried are low effort, high leverage. They are the closest thing to a personalized README for&nbsp;<em>your</em>&nbsp;repo and&nbsp;<em>your</em>&nbsp;habits.</li>
+</ul>
+<h2 id="going-further">Going further</h2>
+<p>Some people pipe the same data into small CLIs or scripts (for example community tools that parse insight exports) to generate tasks, rule drafts, or skill stubs. That is optional; the core idea does not depend on it. Even hand-copying two screens from the report into a planning note beats never looking.</p>
+<h2 id="the-through-line">The through-line</h2>
+<p>Most advice about AI coding tools is generic.&nbsp;<strong><code>/insights</code>&nbsp;is specific:</strong>&nbsp;it reflects&nbsp;<em>your</em>&nbsp;usage over time. Feeding it back into the model turns a dashboard into a feedback loop: less ritual, more correction. If you only run the command and file the HTML away, you are leaving the best part on the table.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"<span class="font-semibold" data-streamdown="strong">Treat&nbsp;<code class="md-inline-path-filename-like"><span class="md-inline-path-prefix">/</span><span class="md-inline-path-filename">insights</span></code>&nbsp;like a retrospective, not a dashboard</span>."-Rushi</div>

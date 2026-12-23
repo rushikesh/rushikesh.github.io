@@ -1,0 +1,24 @@
+---
+title: "Extract part of audio/video file using ffmpeg or avconv "
+date: 2015-07-28 01:03:06 -0800
+categories: ["tech"]
+tags: ["audi", "avconv", "clipping", "ffmpeg", "video"]
+wp_id: 2479
+render_with_liquid: false
+---
+<p>ffmpeg/avconv  is a command-line tool that converts audio or video formats. It can also grab and encode in real-time from various sources such as a TV card etc.<br />
+To extract a part of audio/video file into a new file, you can do the following:<br />
+Assuming you have <a href="https://www.ffmpeg.org/download.html" target="_blank">ffmpeg</a> or <a href="https://libav.org/download/" target="_blank">avconv</a> installed on your system(windows,*nix):<br />
+If you have ffmpeg instead of avconv, below commands can be used as is replacing avconv with ffmpeg</p>
+<p><strong>Audio:</strong></p>
+<pre><code class="language-bash">avconv -i SourceAudio.mp3 -ss HH:MM:SS -t numberOfSeconds -acodec copy DestinationAudio.mp3</code></pre>
+<p><strong>Video:</strong></p>
+<pre><code class="language-bash">avconv -i SourceAudio.mp4 -ss HH:MM:SS -t numberOfSeconds -vcodec copy -acodec copy DestinationAudio.mp4</code></pre>
+<p>In the above line replace the parameters according to your needs:<br />
+Here SourceAudio.mp3/mp4 is the source audio from which you want to extract the audio<br />
+HH:MM:SS is the start time from which you want to start extracting.<br />
+numberOfSeconds is the length of audio you need to extract from start point.<br />
+DestinationAudio.mp3/mp4 is the file into which you want to write the extracted audio to.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“You might not know it, but chances are you use ffmpeg in some or the other way everyday”<br />
+-Rushi
+</div>

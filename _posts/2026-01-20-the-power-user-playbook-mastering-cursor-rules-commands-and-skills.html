@@ -1,0 +1,44 @@
+---
+title: "The Power User Playbook: Mastering Cursor Rules, Commands, and Skills"
+date: 2026-01-20 12:56:51 -0800
+categories: ["tech"]
+tags: ["agent.md", "Agentic Workflows", "AI Development", "Code Architecture", "Cursor Rules", "cursorrules", "developer productivity", "LLM Context Management", "Progressive Disclosure", "prompt engineering", "skill.md", "Skills-as-a-Service", "Workflow Automation"]
+wp_id: 3619
+render_with_liquid: false
+---
+<p>As we move deeper into the era of AI-native development, the "chat box" is quickly becoming the floor, not the ceiling. As a heavy user of Cursor, I’ve spent the last year thinking about how to move from simple prompt-response cycles to true agentic workflows.</p>
+<p>The core of this evolution lies in how we manage the agent's context. If you treat the system prompt like a junk drawer, the agent gets confused and your context window disappears. To solve this, I've leaned into the three-pillared system available in Cursor:&nbsp;<strong>Rules</strong>,&nbsp;<strong>Commands (Instructions)</strong>, and&nbsp;<strong>Skills</strong>.</p>
+<h2 id="1-rules-the-non-negotiable-guardrails">1. Rules: The Non-Negotiable Guardrails</h2>
+<p><strong>Location:</strong>&nbsp;<code>.cursor/rules/</code>&nbsp;</p>
+<p><strong>Nature:</strong>&nbsp;Always-On &amp; Permanent</p>
+<p>Rules are your project's "Constitution." They define the non-negotiables—security protocols, code style, or architectural patterns that should never break.</p>
+<p><strong>The Trade-off:</strong>&nbsp;Rules are always "on." They live in the system prompt for every interaction, which means they are "expensive" in terms of context window usage.</p>
+<ul><li><strong>Best Practice:</strong>&nbsp;Keep your rules tight and focused. If your rules list exceeds 300-400 lines, you're likely over-engineering and bloating the prompt, which can lead to the agent ignoring middle-of-the-list instructions.</li>
+
+<li><strong>Primary Use Case:</strong>&nbsp;Enforcing consistent code standards (e.g., "All components must use TypeScript strict mode").</li>
+
+<li><strong>Invocation:</strong>&nbsp;Automatic. Included in every interaction.</li>
+</ul>
+<h2 id="2-commands-the-mission--persona-instructions">2. Commands: The Mission &amp; Persona (Instructions)</h2>
+<p><strong>Location:</strong>&nbsp;<code>.cursor/commands/</code>&nbsp;</p>
+<p><strong>Nature:</strong>&nbsp;Task-Specific &amp; Manual</p>
+<p>In the Cursor ecosystem,&nbsp;<strong>Instructions are essentially Commands</strong>. While Rules are the constraints, Commands are the "Mission." They tell the agent who it needs to be and what it needs to accomplish&nbsp;<em>right now</em>.</p>
+<p>Instead of re-typing complex workflows, you invoke a Command to set a specific persona (like "DevOps Lead") or to provide a step-by-step playbook for a current task. This keeps the agent focused on the mission without the overhead of permanent rules.</p>
+<ul><li><strong>Primary Use Case:</strong>&nbsp;Executing specific workflows like&nbsp;<code>/review-pr</code>&nbsp;or&nbsp;<code>/security-audit</code>.</li>
+
+<li><strong>Invocation:</strong>&nbsp;Manual. Triggered by the user using the&nbsp;<code>/</code>&nbsp;prefix in Chat or Composer.</li>
+</ul>
+<h2 id="3-skills-just-in-time-intelligence">3. Skills: Just-in-Time Intelligence</h2>
+<p><strong>Location:</strong>&nbsp;<code>.cursor/skills/</code>&nbsp;</p>
+<p><strong>Nature:</strong>&nbsp;Dynamic &amp; Modular</p>
+<p>Skills represent the most advanced way to extend your agent:&nbsp;<strong>Progressive Disclosure</strong>. You don’t tell the agent&nbsp;<em>how</em>&nbsp;to do a complex data migration unless it actually needs to do one.</p>
+<p>When you use Skills, the agent only knows the&nbsp;<em>name</em>&nbsp;and a quick&nbsp;<em>summary</em>&nbsp;of the skill initially. If the agent determines the skill is relevant to your current request, it "loads" the full capability. This is "just-in-time" intelligence that keeps the context window clean—the agent isn't bothered with the intricacies of a data pipeline while it's simply fixing a CSS bug.</p>
+<ul><li><strong>Primary Use Case:</strong>&nbsp;Specialized domain expertise (e.g., the&nbsp;<code>humanizer</code>&nbsp;skill for natural writing or complex third-party API integrations).</li>
+
+<li><strong>Invocation:</strong>&nbsp;Dynamic. The agent autonomously decides when a skill is relevant and loads it on demand.</li>
+</ul>
+<h2 id="strategic-comparison">Strategic Comparison</h2>
+<figure class="wp-block-table"><table><thead><tr><th>Feature</th><th>Role</th><th>Activation</th><th>Context Cost</th></tr></thead><tbody><tr><td><strong>Rules</strong></td><td>Guardrails &amp; Style</td><td>Always Active</td><td><strong>High</strong>&nbsp;(Always eating space)</td></tr><tr><td><strong>Commands</strong></td><td>Mission &amp; Persona</td><td>On-Demand (Manual)</td><td><strong>Moderate</strong>&nbsp;(Task-focused)</td></tr><tr><td><strong>Skills</strong></td><td>Deep Expertise</td><td>On-Demand (Auto)</td><td><strong>Low</strong>&nbsp;(Only loads full content when needed)</td></tr></tbody></table></figure>
+<h2 id="the-bottom-line">The Bottom Line</h2>
+<p>We're no longer just writing prompts; we're designing how agents think. By keeping your&nbsp;<strong>Rules</strong>&nbsp;tight, your&nbsp;<strong>Commands</strong>&nbsp;focused on the mission, and your deep expertise modularized into&nbsp;<strong>Skills</strong>, you create an agent that is significantly more reliable and context-aware.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"A tool is only as powerful as your understanding of it; mastery of the 'how' is what determines the quality of the 'what'."-Rushi</div>

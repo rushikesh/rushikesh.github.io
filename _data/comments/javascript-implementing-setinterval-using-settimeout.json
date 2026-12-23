@@ -1,0 +1,11 @@
+[
+ {
+  "id": 2412,
+  "parent": 0,
+  "type": "comment",
+  "author": "CobNinja",
+  "url": "",
+  "date": "2017-12-04 11:56:00 -0800",
+  "html": "<p>This is pretty good, but It would be better if Id was stored using 'this' context, and clearCstmInterval was returned from the function.</p>"
+ }
+]

@@ -1,0 +1,362 @@
+---
+title: "Setting Up My MacBook for Web/Mobile Development"
+date: 2024-12-20 02:05:12 -0800
+categories: ["tech"]
+tags: ["agile development", "application development", "back-end development", "coding", "coding best practices", "command line interface", "continuous deployment", "continuous integration", "cross-platform development", "developer environment", "developer tools", "development tools", "development workflow", "DevOps", "front-end development", "full-stack development", "git", "Homebrew", "IDE setup", "JavaScript development", "MacBook setup", "macOS", "mobile applications", "mobile development", "node.js", "NVM", "Oh My Zsh", "open source", "productivity", "programming", "programming languages", "SDKMAN", "software development", "software engineering", "software installation", "software management", "system configuration", "tech setup", "tech stack", "tech tutorials", "terminal customization", "version control", "web applications", "web development", "Zsh"]
+wp_id: 3477
+render_with_liquid: false
+---
+<p>Every 2 years or so, for work or personal purposes, I invariably end up setting up a MacBook. As a developer, setting up my macOS for development is an exciting journey that enhances my productivity. I start by ensuring my system is up to date and then install essential tools like Homebrew, Node.js, and my favorite code editor. Customizing my terminal and integrating version control are also key steps in creating an efficient workflow. With the right setup, I can focus on building amazing applications with ease.</p>
+<p>Here is my typical setup process:</p>
+<div id="index">
+<ol>
+<li><a href="#update">Update macOS</a></li>
+<li><a href="#homebrew">Install Homebrew</a></li>
+<li><a href="#nvm">Install NVM through Homebrew</a></li>
+<li><a href="#nodejs">Install Node.js using NVM</a></li>
+<li><a href="#apps">Install various CLI/GUI apps</a></li>
+<li><a href="#shell">Shell &amp; Theme</a></li>
+<li><a href="#git">Git</a></li>
+<li><a href="#macosdefaults">macOS Sensible Defaults</a></li>
+<li><a href="#sdkman">SDKMAN</a></li>
+<li><a href="#ssh">SSH</a></li>
+</ol>
+</div>
+<p><!--1--></p>
+<div id="update">
+<h2>1. Update macOS</h2>
+<p>Before you start, ensure that your macOS is up to date. Open the <strong>System Preferences</strong> and<br />
+click on <strong>Software Update</strong>. Install any available updates.</p>
+</div>
+<p><!--2--></p>
+<div id="homebrew">
+<h2>2. Install Homebrew</h2>
+<p>Homebrew is a package manager for macOS that simplifies the installation, management, and removal of software on your system. To install Homebrew, open your terminal (you can find it in <strong>Applications &gt; Utilities &gt; Terminal</strong>) and run the following command:</p>
+<pre><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code></pre>
+<p>After installation, ensure that Homebrew is set up correctly by running:</p>
+<pre><code>brew doctor</code></pre>
+<p>Make sure everything is up to date:</p>
+<pre><code>brew update</code></pre>
+<h3>Common Commands:</h3>
+<ul>
+<li><code>brew install &lt;package_name&gt;</code> - Install a package</li>
+<li><code>brew update</code> - Update Homebrew</li>
+<li><code>brew upgrade</code> - Upgrade installed packages</li>
+<li><code>brew search &lt;package_name&gt;</code> - Search for a package</li>
+<li><code>brew uninstall &lt;package_name&gt;</code> - Remove a package</li>
+</ul>
+<p>Overall, Homebrew is an essential tool for anyone looking to streamline their software management on macOS, especially for developers who frequently work with various programming languages and frameworks.</p>
+</div>
+<p><!--3--></p>
+<div id="nvm">
+<h2>3. Install NVM through Homebrew</h2>
+<p>NVM allows you to manage multiple versions of Node.js easily, making it a valuable tool for<br />
+managing, switching, and testing between different Node.js versions.</p>
+<p>To install NVM (Node Version Manager) using Homebrew, open your terminal and run the following command:</p>
+<pre><code>brew install nvm</code></pre>
+<p>After installation, create a directory for NVM:</p>
+<pre><code>mkdir ~/.nvm</code></pre>
+<p>Next, add the following lines to your <code>.zshrc</code> (or <code>.bash_profile</code> if you use Bash) to<br />
+configure NVM:</p>
+<pre><code>export NVM_DIR="$HOME/.nvm"
+[ -s "$HOME/.nvm/nvm.sh" ] &amp;&amp; \. "$HOME/.nvm/nvm.sh" # This loads nvm
+[ -s "$HOME/.nvm/bash_completion" ] &amp;&amp; \. "$HOME/.nvm/bash_completion" # This loads nvm bash_completion</code></pre>
+<p>After adding these lines, run:</p>
+<pre><code>source ~/.zshrc</code></pre>
+<p>or</p>
+<pre><code>source ~/.bash_profile</code></pre>
+</div>
+<p><!--4--></p>
+<div id="nodejs">
+<h2>4. Install Node.js using NVM</h2>
+<p>Now that NVM is installed, you can easily install Node.js. To see the available Node.js versions, run:</p>
+<pre><code>nvm ls-remote</code></pre>
+<p>To install the latest version of Node.js, use:</p>
+<pre><code>nvm install node</code></pre>
+<p>Alternatively, to install a specific version (e.g., version 14.17.0), run:</p>
+<pre><code>nvm install 14.17.0</code></pre>
+<p>To install the latest LTS version:</p>
+<pre><code>nvm install --lts</code></pre>
+<p>To verify the installation, check the installed version of Node.js:</p>
+<pre><code>node -v</code></pre>
+<p>And to check the installed version of npm:</p>
+<pre><code>npm -v</code></pre>
+<p>To list installed versions:</p>
+<pre><code>nvm ls</code></pre>
+<p>To use a specific version:</p>
+<pre><code>nvm use [version-number]</code></pre>
+</div>
+<div id="apps">
+<h2>5. Install various CLI/GUI apps</h2>
+<p>Here are a few shell programs I use:</p>
+<table>
+<thead>
+<tr>
+<th>Shell Program</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://git-scm.com/docs/git-shell" target="_blank" rel="nofollow noopener">git</a></td>
+<td>Version control</td>
+</tr>
+<tr>
+<td><a href="https://pngquant.org/" target="_blank" rel="nofollow noopener">pngquant</a></td>
+<td>PNG image optimizing utility</td>
+</tr>
+<tr>
+<td><a href="https://jqlang.github.io/jq/" target="_blank" rel="nofollow noopener">jq</a></td>
+<td>Lightweight and flexible command-line JSON processor</td>
+</tr>
+<tr>
+<td><a href="https://ffmpeg.org/" target="_blank" rel="nofollow noopener">ffmpeg</a></td>
+<td>Play, record, convert, and stream audio and video</td>
+</tr>
+<tr>
+<td><a href="https://imagemagick.org/index.php" target="_blank" rel="nofollow noopener">imagemagick</a></td>
+<td>Tools and libraries to manipulate images in many formats</td>
+</tr>
+</tbody>
+</table>
+<p>Here are a few GUI programs I use:</p>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://code.visualstudio.com/" target="_blank" rel="nofollow noopener">Visual Studio Code</a></td>
+<td>Text editor</td>
+</tr>
+<tr>
+<td><a href="https://www.google.com/chrome/" target="_blank" rel="nofollow noopener">Google Chrome</a></td>
+<td>Web browser</td>
+</tr>
+<tr>
+<td><a href="https://www.mozilla.org/en-US/firefox/products/" target="_blank" rel="nofollow noopener">Firefox</a></td>
+<td>Web browser</td>
+</tr>
+<tr>
+<td><a href="https://rectangleapp.com/" target="_blank" rel="nofollow noopener">Rectangle</a></td>
+<td>Window resizing</td>
+</tr>
+<tr>
+<td><a href="https://iterm2.com/" target="_blank" rel="nofollow noopener">iTerm2</a></td>
+<td>Terminal</td>
+</tr>
+<tr>
+<td><a href="https://www.docker.com/" target="_blank" rel="nofollow noopener">Docker</a></td>
+<td>Development</td>
+</tr>
+<tr>
+<td><a href="https://www.videolan.org/vlc/" target="_blank" rel="nofollow noopener">VLC</a></td>
+<td>Multimedia player</td>
+</tr>
+<tr>
+<td><a href="https://developer.android.com/studio" target="_blank" rel="nofollow noopener">Android Studio</a></td>
+<td>Tools for building Android applications</td>
+</tr>
+<tr>
+<td><a href="https://www.gimp.org/" target="_blank" rel="nofollow noopener">Gimp</a></td>
+<td>The Free &amp; Open Source Image Editor</td>
+</tr>
+<tr>
+<td><a href="https://www.postgresql.org/" target="_blank" rel="nofollow noopener">Postgres</a></td>
+<td>Database</td>
+</tr>
+<tr>
+<td><a href="https://www.postman.com/" target="_blank" rel="nofollow noopener">Postman</a></td>
+<td>API tool</td>
+</tr>
+<tr>
+<td><a href="https://github.com/logseq/logseq" target="_blank" rel="nofollow noopener">Logseq</a></td>
+<td>Privacy-first, open-source platform for knowledge sharing and management</td>
+</tr>
+<tr>
+<td><a href="https://www.jetbrains.com/idea/" target="_blank" rel="nofollow noopener">IntelliJ IDEA CE</a></td>
+<td>IDE for Java development - community edition</td>
+</tr>
+<tr>
+<td><a href="https://ngrok.com/" target="_blank" rel="nofollow noopener">ngrok</a></td>
+<td>Reverse proxy, secure introspectable tunnels to localhost</td>
+</tr>
+<tr>
+<td><a href="https://www.sourcetreeapp.com/" target="_blank" rel="nofollow noopener">Sourcetree</a></td>
+<td>Graphical client for Git version control</td>
+</tr>
+</tbody>
+</table>
+<h3>App installation En masse</h3>
+<pre><code>
+# Shell Programs
+$ brew install git \
+    pngquant \
+    jq \
+    ffmpeg \
+    imagemagick  
+
+# GUI programs
+$ brew install --cask \
+    visual-studio-code \
+    google-chrome \
+    firefox \
+    rectangle \
+    iterm2 \
+    docker \
+    vlc \
+    android-studio \
+    gimp \
+    postgres \
+    logseq \
+    intellij-idea-ce \
+    ngrok \
+    sourcetree 
+        </code></pre>
+</div>
+<div id="shell">
+<h2>6. Shell &amp; Theme</h2>
+<h3>Install Oh My Zsh</h3>
+<p>macOS comes with <a href="http://zsh.sourceforge.net/" target="_blank" rel="nofollow noopener">zsh</a> as the default shell. Install <a href="https://ohmyz.sh/" target="_blank" rel="nofollow noopener">Oh My Zsh</a> for sensible defaults.</p>
+<pre><code>sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"</code></pre>
+<p><strong>Oh My Zsh</strong> is an open-source, community-driven framework for managing your Zsh configuration.</p>
+<h3>Install Powerlevel10k Theme</h3>
+<p>Clone the repository:</p>
+<pre><code>git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k</code></pre>
+<p>Open <code>~/.zshrc</code>, find the line that sets <code>ZSH_THEME</code>, and change its value to<br />
+<code>"powerlevel10k/powerlevel10k"</code>.</p>
+<p>Powerlevel10k doesn't require custom fonts but can take advantage of them if they are available.<br />
+It works well with <a href="https://github.com/ryanoasis/nerd-fonts" target="_blank" rel="nofollow noopener">Nerd Fonts</a>, <a href="https://github.com/adobe-fonts/source-code-pro" target="_blank" rel="nofollow noopener">Source Code Pro</a>, <a href="https://fontawesome.com/" target="_blank" rel="nofollow noopener">Font Awesome</a>, <a href="https://github.com/powerline/fonts" target="_blank" rel="nofollow noopener">Powerline</a>, and even<br />
+the default system fonts. The full choice of style options is available only when using <a href="https://github.com/ryanoasis/nerd-fonts" target="_blank" rel="nofollow noopener">Nerd Fonts</a>.</p>
+<p>On iTerm2, type the following to initiate the p10k configuration wizard and make your choices:</p>
+<pre><code>$ p10k configure</code></pre>
+<p><img loading="lazy" style="max-width: 100%; display: inline-block;" src="https://raw.githubusercontent.com/romkatv/powerlevel10k-media/master/configuration-wizard.gif" alt="Powerlevel10k Configuration Wizard"></p>
+</div>
+<div id="git">
+<h2>7. Git</h2>
+<p>From the terminal, set your global name and email:</p>
+<pre><code>
+git config --global user.name "Your Name"
+git config --global user.email "you@your-domain.com"
+        </code></pre>
+<p>Improve your git log:</p>
+<pre><code>
+git config --global alias.lg "log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)&lt;%an&gt;%Creset' --abbrev-commit"
+        </code></pre>
+<p>Now use:</p>
+<pre><code>git lg</code></pre>
+<p>Set the default branch to main instead of master:</p>
+<pre><code>
+git config --global init.defaultBranch main
+        </code></pre>
+<p>Print your global git configuration:</p>
+<pre><code>
+git config --list
+# or alias
+# gitconfig
+        </code></pre>
+</div>
+<p><!--8--></p>
+<div id="macosdefaults">
+<h2>8. macOS Sensible Defaults</h2>
+<pre><code>
+# Show Library folder
+chflags nohidden ~/Library
+
+# Show hidden files
+defaults write com.apple.finder AppleShowAllFiles YES
+
+# Show path bar
+defaults write com.apple.finder ShowPathbar -bool true
+
+# Show status bar
+defaults write com.apple.finder ShowStatusBar -bool true
+
+# Save screenshots to the desktop/scrnshot
+defaults write com.apple.screencapture location -string "${HOME}/Desktop/scrnshot"
+
+# Save screenshots in PNG format (other options: BMP, GIF, JPG, PDF, TIFF)
+defaults write com.apple.screencapture type -string "png"
+
+# Disable shadow in screenshots
+defaults write com.apple.screencapture disable-shadow -bool true
+
+# Show indicator lights for open applications in the Dock
+defaults write com.apple.dock show-process-indicators -bool true
+
+# Hot corners
+# Top left screen corner
+defaults write com.apple.dock wvous-tl-corner -int 0
+defaults write com.apple.dock wvous-tl-modifier -int 0
+# Top right screen corner
+defaults write com.apple.dock wvous-tr-corner -int 0
+defaults write com.apple.dock wvous-tr-modifier -int 0
+# Bottom left screen corner → Desktop
+defaults write com.apple.dock wvous-bl-corner -int 4
+defaults write com.apple.dock wvous-bl-modifier -int 0
+        </code></pre>
+<p>For a more exhaustive list, here is a <a href="https://github.com/mathiasbynens/dotfiles/blob/master/.macos">link</a></p>
+<p>The plist file to check if you are curious is: <code>~/Library/Preferences/com.apple.dock</code></p>
+</div>
+<div id="sdkman">
+<h2>9. SDKMAN</h2>
+<p>SDKMAN is a tool for managing parallel versions of multiple Software Development Kits on any Unix-based system. It provides a convenient command-line interface for installing, switching, removing, and listing candidates.</p>
+<p>Installing SDKMAN! on UNIX is a breeze. It effortlessly sets up on macOS, Linux, and Windows (with WSL). Plus, it's compatible with both Bash and ZSH shells.</p>
+<p>Just launch a new terminal and type in:</p>
+<pre><code>curl -s "https://get.sdkman.io" | bash</code></pre>
+<p>Follow the on-screen instructions to wrap up the installation. Afterward, open a new terminal or run the<br />
+following in the same shell:</p>
+<pre><code>source "$HOME/.sdkman/bin/sdkman-init.sh"</code></pre>
+<p>Lastly, run the following snippet to confirm the installation's success:</p>
+<pre><code>sdk version</code></pre>
+<p>You should see output containing the latest script and native versions:</p>
+<pre><code>SDKMAN 5.18.2</code></pre>
+<p>The list command shows all the available candidates, identified by a unique name, the description, the<br />
+official website, and the installation command:</p>
+<pre><code>$ sdk list</code></pre>
+<p>To list the available versions of Java, use the list command. The result is a table of entries grouped by the vendor and sorted by version:</p>
+<pre><code>$ sdk list java</code></pre>
+<p>Install a specific Java version:</p>
+<pre><code>$ sdk install java 21.0.1-zulu</code></pre>
+<p>SDKMAN! will download and unzip this version into a directory on your computer. Also, it will update<br />
+environment variables so that you can use Java in the terminal immediately.</p>
+<p>To switch between installed versions, you simply do the following:</p>
+<pre><code>sdk use java [java-version]</code></pre>
+</div>
+<div id="ssh">
+<h2>10. SSH</h2>
+<p>Although, this process uses GitHub. The same is applicable for any other service.</p>
+<p>You can generate a new SSH key on your local machine. After you generate the key, you can add the public key to your account on GitHub.com to enable authentication for Git operations over SSH.</p>
+<p>Paste the text below on the terminal, replacing the email used in the example with your GitHub email address.</p>
+<pre><code>ssh-keygen -t ed25519 -C "your_email@example.com"</code></pre>
+<p>This creates a new SSH key, using the provided email as a label.</p>
+<pre><code>&gt; Generating public/private ALGORITHM key pair.</code></pre>
+<p>When you're prompted to "Enter a file in which to save the key", you can press Enter to accept the default file location. Please note that if you created SSH keys previously, ssh-keygen may ask you to rewrite another key, in which case it is advisable to creating a custom-named SSH key. To do so, type the default file location and replace id_ALGORITHM with your custom key name.</p>
+<pre><code>&gt; Enter a file in which to save the key (/Users/YOU/.ssh/id_ALGORITHM): [Press enter]</code></pre>
+<p>At the prompt, type a secure passphrase.</p>
+<pre><code>
+&gt; Enter passphrase (empty for no passphrase): [Type a passphrase]
+&gt; Enter same passphrase again: [Type passphrase again]
+</code></pre>
+<p>In your <code>~/.ssh/config</code> file, add the new SSH key, so that it can get picked up for every terminal session automatically:</p>
+<p>If the file doesn't exist, create the file.</p>
+<pre><code>touch ~/.ssh/config</code></pre>
+<pre><code>
+Host *
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentityFile ~/.ssh/github
+</code></pre>
+<p>Add SSH key to MacOS' keychain:</p>
+<pre><code>ssh-add --apple-use-keychain ~/.ssh/github</code></pre>
+<p>Add the public key to your GitHub settings</p>
+<p>Now we are all set to interact with GitHub via SSH. The process is broadly the same for any other service that needs ssh access.</p>
+</div>
+<div>
+<h2>Conclusion</h2>
+<p>With these steps, my MacBook is fully set up for web and mobile development. From installing essential tools to customizing my environment, I can now focus on building and deploying applications efficiently. This setup not only enhances my productivity but also ensures that I have the right tools at my fingertips for any development task.</p>
+</div>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Your tools are your biggest asset"-Rushi</div>

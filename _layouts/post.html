@@ -1,0 +1,18 @@
+---
+layout: default
+---
+<article class="entry">
+{% include badge.html post=page %}
+<div>
+<h1 class="title">{{ page.title | escape }}</h1>
+<div class="content">
+{{ content }}
+</div>
+{% include terms.html post=page %}
+</div>
+</article>
+<nav class="pager" aria-label="Posts">
+{% if page.previous %}<a href="{{ page.previous.url | relative_url }}">← {{ page.previous.title | escape }}</a>{% else %}<span></span>{% endif %}
+{% if page.next %}<a href="{{ page.next.url | relative_url }}">{{ page.next.title | escape }} →</a>{% endif %}
+</nav>
+{% include comments.html list=page.comments_list %}

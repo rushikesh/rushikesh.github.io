@@ -1,0 +1,174 @@
+---
+title: "ARD: Agentic Resource Discovery"
+date: 2026-09-13 06:16:57 -0800
+categories: ["tech"]
+tags: ["Agent Finder", "agentic AI", "Agentic Resource Discovery", "AI agents", "AI infrastructure", "AI interoperability", "ai tools", "API Discovery", "ARD", "developer tools", "dns", "Enterprise AI", "Federated Search", "llm", "MCP", "Model Context Protocol", "open source", "open standards", "Service Discovery", "Tool Discovery", "UDDI", "Web Services"]
+wp_id: 4076
+render_with_liquid: false
+---
+<p>Picture a warehouse stocked with every power tool ever made. Now picture the lights off, no labels, and no inventory list. That's roughly where AI assistants are today.</p>
+<p>Modern AI clients like Claude, ChatGPT, Copilot, and Gemini aren't limited to what the model knows anymore. They can plug into external tools, MCP servers, APIs, Skills, workflows, and even other agents. The catch? <strong>They can't use what they don't know exists.</strong></p>
+<p>That's the gap the <a href="https://agenticresourcediscovery.org/" target="_blank" rel="noopener nofollow" title=""><strong>Agentic Resource Discovery Specification (ARD)</strong></a> is built to close.</p>
+<h2>Table of contents</h2>
+<ul><li><a href="#the-what-a-search-engine-protocol-for-ai-capabilities">The What: A Search Engine Protocol for AI Capabilities</a><ul><li><a href="#wait-whats-an-agentic-resource">Wait, what's an "agentic resource"?</a></li>
+
+<li><a href="#what-ard-is-not">What ARD is <em>not</em></a></li>
+</ul>
+</li>
+
+<li><a href="#the-why-discovery-is-the-new-bottleneck">The Why: Discovery Is the New Bottleneck</a></li>
+
+<li><a href="#the-how-five-moving-parts">The How: Five Moving Parts</a><ul><li><a href="#1-describe-each-resource">1. Describe each resource</a></li>
+
+<li><a href="#2-build-a-collection">2. Build a collection</a></li>
+
+<li><a href="#3-put-a-standard-search-interface-on-top">3. Put a standard search interface on top</a></li>
+
+<li><a href="#4-search-whenever-it-makes-sense">4. Search whenever it makes sense</a></li>
+
+<li><a href="#5-connect-it-to-your-chatbot">5. Connect it to your chatbot</a></li>
+</ul>
+</li>
+
+<li><a href="#publishing-your-own-tool-three-steps">Publishing Your Own Tool: Three Steps</a></li>
+
+<li><a href="#havent-we-seen-this-before-a-short-history-of-discovery">Haven't We Seen This Before? A Short History of Discovery</a><ul><li><a href="#the-family-tree">The family tree</a></li>
+
+<li><a href="#the-cautionary-tale-uddi">The cautionary tale: UDDI</a></li>
+
+<li><a href="#what-ard-borrows">What ARD borrows</a></li>
+
+<li><a href="#what-ard-does-differently">What ARD does differently</a></li>
+</ul>
+</li>
+
+<li><a href="#whos-behind-it">Who's Behind It?</a></li>
+
+<li><a href="#the-bottom-line">The Bottom Line</a></li>
+</ul>
+<h2 class="wp-block-heading" id="the-what-a-search-engine-protocol-for-ai-capabilities">The What: A Search Engine Protocol for AI Capabilities</h2>
+<p>ARD is an <strong>open protocol</strong> that lets an AI client ask one simple question:</p>
+<blockquote class="wp-block-quote"><p><em>"What's available that can help with this task?"</em></p>
+</blockquote>
+<p>A discovery service answers with a list of matching resources, telling the client what each one does, who provides it, where it lives, and how to reach it.</p>
+<p>Think of it as DNS meets Google, but for AI capabilities.</p>
+<h3 class="wp-block-heading" id="wait-whats-an-agentic-resource">Wait, what's an "agentic resource"?</h3>
+<p>Anything external an AI can call on to get work done:</p>
+<ul><li>An <strong>MCP server</strong> (e.g., a weather data server)</li>
+
+<li>A <strong>Skill</strong> or <strong>Plugin</strong></li>
+
+<li>A plain old <strong>API</strong></li>
+
+<li>A <strong>workflow</strong></li>
+
+<li>Another <strong>AI agent</strong></li>
+</ul>
+<p>If you can describe it, ARD can help an AI find it.</p>
+<h3 class="wp-block-heading" id="what-ard-is-not">What ARD is <em>not</em></h3>
+<p>This part matters, so let's be clear:</p>
+<ul><li><strong>It's not a runtime.</strong> ARD doesn't replace MCP, A2A, Skills, or APIs. It just helps you <em>find</em> the right one. Once found, the resource is called through its own native mechanism.</li>
+
+<li><strong>It's not one giant central catalog.</strong> There will be many discovery services. A company can run its own private one (like an intranet search engine), and the public web can have several, some focused on quality and trust, others on coverage.</li>
+</ul>
+<p>ARD lives entirely in the moment <em>before</em> a tool gets used. It's the matchmaker, not the date.</p>
+<h2 class="wp-block-heading" id="the-why-discovery-is-the-new-bottleneck">The Why: Discovery Is the New Bottleneck</h2>
+<p>Here's how AI tooling works today: someone (a user, a developer, an IT admin) has to manually hunt down a tool, decide if it's trustworthy, wire it into the AI client, and keep that connection maintained.</p>
+<p>That's fine when you have five tools. It falls apart when every vendor, team, and company is publishing their own.</p>
+<p>The problems stack up fast:</p>
+<ul><li><strong>The AI can't use a tool it's never heard of.</strong></li>
+
+<li><strong>Users can't ask for a tool they don't know exists.</strong></li>
+
+<li><strong>Enterprises can't expect every employee</strong> to memorize which internal tools, approved vendors, and private workflows fit which task.</li>
+
+<li><strong>You can't just dump everything into the AI's context.</strong> Thousands of tool schemas won't fit in a context window, and even if they did, the model would drown in noise.</li>
+</ul>
+<p>Calling tools is a solved problem. <strong>Finding the right one is not.</strong> ARD tackles exactly that.</p>
+<h2 class="wp-block-heading" id="the-how-five-moving-parts">The How: Five Moving Parts</h2>
+<h3 class="wp-block-heading" id="1-describe-each-resource">1. Describe each resource</h3>
+<p>Every resource gets an <strong>ARD entry</strong>: one consistent, extensible format that says what it does, who's behind it, where it lives, and how to connect. Same shape whether it's an API or a full-blown agent.</p>
+<h3 class="wp-block-heading" id="2-build-a-collection">2. Build a collection</h3>
+<p>Someone gathers entries into a collection. It can be:</p>
+<ul><li><strong>Wide open:</strong> anything published on the web</li>
+
+<li><strong>Tightly curated:</strong> an approved, governed set (what most enterprises will want)</li>
+
+<li><strong>Anything in between</strong></li>
+</ul>
+<p>ARD doesn't dictate what goes in or how it's ranked. That's up to whoever runs the service.</p>
+<h3 class="wp-block-heading" id="3-put-a-standard-search-interface-on-top">3. Put a standard search interface on top</h3>
+<p>This is the heart of the spec. ARD defines a small, predictable API:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Endpoint</th><th>What it does</th></tr></thead><tbody><tr><td><code>POST /search</code></td><td>"What can help me do X?" (<strong>required</strong>)</td></tr><tr><td><code>POST /explore</code></td><td>Browse and filter the collection (optional)</td></tr><tr><td><code>GET /agents</code></td><td>List all entries (optional)</td></tr></tbody></table></figure>
+<p>Any collection exposed this way becomes a <strong>discovery service</strong>, sometimes called an <strong>Agent Finder</strong>.</p>
+<h3 class="wp-block-heading" id="4-search-whenever-it-makes-sense">4. Search whenever it makes sense</h3>
+<p>You can search at <strong>build time</strong> (picking which tools to wire into an agent) or at <strong>run time</strong> (the agent looks something up mid-task). Your call.</p>
+<h3 class="wp-block-heading" id="5-connect-it-to-your-chatbot">5. Connect it to your chatbot</h3>
+<p>Your AI client reaches an Agent Finder through a <strong>Skill</strong> or a <strong>remote MCP connector</strong>. Ask it to find something, it shows you matches, and <strong>you decide what to install</strong>. The human stays in the loop.</p>
+<h2 class="wp-block-heading" id="publishing-your-own-tool-three-steps">Publishing Your Own Tool: Three Steps</h2>
+<p>Want your tool to be findable? It's refreshingly low-ceremony.</p>
+<p><strong>Step 1: Write a manifest called </strong><code>ard.json</code><strong>.</strong> Here's a simplified example:</p>
+<pre class="wp-block-code"><code>{
+  "entries": &#91;
+    {
+      "identifier": "urn:air:example.com:server:invoices",
+      "displayName": "Example Invoice Assistant",
+      "type": "application/mcp-server+json",
+      "url": "https://api.example.com/mcp/invoices.json",
+      "capabilities": &#91;"CreateInvoice", "LookupInvoice"],
+      "description": "Creates and looks up customer invoices.",
+      "representativeQueries": &#91;
+        "create an invoice for a new client",
+        "find last month's unpaid invoices"
+      ]
+    }
+  ]
+}</code></pre>
+<p>Two fields worth calling out:</p>
+<ul><li><code>identifier</code> follows a domain-anchored format: <code>urn:air:&lt;your-domain&gt;:&lt;namespace&gt;:&lt;name&gt;</code>. Your domain is your namespace, so no name collisions.</li>
+
+<li><code>representativeQueries</code> are 2 to 5 natural-language examples of what people might ask. These power semantic search, so write them like real user requests.</li>
+</ul>
+<p><strong>Step 2: Host it</strong> at <code>https://&lt;your-domain&gt;/.well-known/ard.json</code> over HTTPS, served as <code>application/json</code> with a permissive CORS header so crawlers can fetch it.</p>
+<p><strong>Step 3 (optional): Use DNS.</strong> Can't host at that path? Point a DNS <code>TXT</code> record at wherever the file lives. Running a live search service? Advertise it with an <code>SRV</code> record.</p>
+<p>One honest caveat: publishing makes you <em>discoverable</em>, not <em>guaranteed</em>. Each discovery service decides what it indexes.</p>
+<h2 class="wp-block-heading" id="havent-we-seen-this-before-a-short-history-of-discovery">Haven't We Seen This Before? A Short History of Discovery</h2>
+<p>Yes, and that's a good thing. Every era of computing has eventually needed its own "phone book." ARD is the latest entry in a long line, and it borrows heavily from the ones that came before.</p>
+<h3 class="wp-block-heading" id="the-family-tree">The family tree</h3>
+<figure class="wp-block-table"><table><thead><tr><th>Technology</th><th>Era</th><th>What it helped you find</th><th>How you searched</th></tr></thead><tbody><tr><td><strong>DNS</strong> (plus <code>SRV</code>/<code>TXT</code> records)</td><td>1980s onward</td><td>Servers and services behind a domain name</td><td>Exact name lookup</td></tr><tr><td><strong>UDDI + WSDL + SOAP</strong></td><td>Early 2000s</td><td>Enterprise web services</td><td>Business name and category codes in a central registry</td></tr><tr><td><strong>Bonjour / mDNS / DNS-SD</strong></td><td>Mid 2000s</td><td>Printers, speakers, devices on your local network</td><td>Service type broadcast on the LAN</td></tr><tr><td><strong>Microservice registries</strong> (Consul, Eureka, etcd, Kubernetes DNS)</td><td>2010s</td><td>Healthy instances of internal services</td><td>Service name</td></tr><tr><td><strong>OpenAPI/Swagger + API marketplaces</strong></td><td>2010s</td><td>Public and partner APIs</td><td>Humans browsing a directory</td></tr><tr><td><strong><code>.well-known</code> URIs + web crawlers</strong></td><td>2010s onward</td><td>Site config (<code>robots.txt</code>, OpenID settings, sitemaps)</td><td>Fixed, predictable paths</td></tr><tr><td><strong>Early AI manifests</strong> (ChatGPT plugin manifests, A2A Agent Cards, MCP registries)</td><td>2023 onward</td><td>AI plugins, agents, and tools</td><td>Per-ecosystem directories</td></tr></tbody></table></figure>
+<h3 class="wp-block-heading" id="the-cautionary-tale-uddi">The cautionary tale: UDDI</h3>
+<p>UDDI is the closest ancestor, and the most instructive. In the early 2000s, web services were going to be "dynamically discovered" from a global registry, a kind of Yellow Pages for software. IBM, Microsoft, and SAP even ran a public UDDI Business Registry.</p>
+<p>It flopped. The public registry was shut down in 2006. The schemas were heavy, the registry was centralized, it was tied to one tech stack (SOAP), and in practice developers found services by asking colleagues and reading docs, not by querying a registry.</p>
+<p>ARD's design reads like a list of lessons learned from that story.</p>
+<h3 class="wp-block-heading" id="what-ard-borrows">What ARD borrows</h3>
+<ul><li><strong>A standard description format.</strong> WSDL and OpenAPI described <em>how to call</em> a service. ARD entries describe <em>what a resource is for</em>, in a common envelope.</li>
+
+<li><strong>A search API over a registry.</strong> UDDI had an inquiry API; ARD has <code>POST /search</code>.</li>
+
+<li><strong>Predictable locations.</strong> ARD reuses the <code>.well-known</code> convention (the same trick behind <code>robots.txt</code> and OpenID configuration).</li>
+
+<li><strong>Plain old DNS.</strong> ARD's optional <code>TXT</code> and <code>SRV</code> records are the same building blocks DNS-SD and Bonjour have used for years.</li>
+
+<li><strong>Crawl-and-index.</strong> Publish on your own domain and let indexers come to you, exactly how web search engines work.</li>
+</ul>
+<h3 class="wp-block-heading" id="what-ard-does-differently">What ARD does differently</h3>
+<ul><li><strong>The searcher is an AI, not a developer or a load balancer.</strong> Older systems looked things up by exact name ("give me <code>payment-service</code>") or by category code. ARD searches by <em>intent</em>: "what can help me book a flight?" That's why entries include <code>representativeQueries</code> for semantic matching.</li>
+
+<li><strong>It's built for a context window.</strong> Previous systems returned everything that matched. An AI can't swallow thousands of tool schemas, so ARD's real job is narrowing the field to the few that fit the task.</li>
+
+<li><strong>It's stack-agnostic.</strong> WSDL only spoke SOAP, and a Consul registry only knows your own services. ARD wraps anything (MCP servers, A2A agents, REST APIs, Skills) using media types, and lets each protocol keep its own details.</li>
+
+<li><strong>Federated, not central.</strong> UDDI wanted one registry; MCP and plugin directories today are each their own island. ARD flips it: describe your resource once on your own domain, and any number of discovery services can index it. Existing registries don't go away; they just become ARD discovery services.</li>
+
+<li><strong>Discovery only, by design.</strong> UDDI was tangled up with the whole SOAP stack. ARD stops at "here's what exists." Authentication, invocation, and installation are left to each resource's own protocol, with a human typically approving what gets installed.</li>
+</ul>
+<p>In short: the idea of a phone book for software isn't new. What's new is who's reading it. ARD takes decades of discovery plumbing and points it at a customer that searches in plain English and has very limited attention.</p>
+<h2 class="wp-block-heading" id="whos-behind-it">Who's Behind It?</h2>
+<p>ARD is being developed by a working group with participants from <strong>Microsoft, Google, Hugging Face, GoDaddy</strong>, and others, with contributors including GitHub, Cisco, Databricks, Nvidia, Salesforce, ServiceNow, and Snowflake.</p>
+<p>There are already real implementations: <strong><a href="https://github.com/agentfinder" target="_blank" rel="noopener nofollow" title="">GitHub's Agent Finder</a></strong>, <strong><a href="https://github.com/huggingface/hf-discover" target="_blank" rel="noopener nofollow" title="">Hugging Face's Discover</a></strong>, and the self-hostable <strong>ANS Finder</strong>.</p>
+<p>It's open source under the <strong>Apache 2.0</strong> license, and community contributions are welcome.</p>
+<h2 class="wp-block-heading" id="the-bottom-line">The Bottom Line</h2>
+<p>The AI ecosystem is exploding with tools, and nobody can keep track of them all by hand. ARD doesn't try to be the tool, the runtime, or the one catalog to rule them all. It does one job: <strong>help an AI find the right capability for the task in front of it.</strong></p>
+<p>Publish once, get discovered by many clients. Search once, find tools well beyond what you already knew about.</p>
+<p>Simple idea. Big unlock.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“New Problems often have solutions borrowed from history.”-Rushi</div>

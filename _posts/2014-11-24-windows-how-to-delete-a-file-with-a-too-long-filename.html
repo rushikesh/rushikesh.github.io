@@ -1,0 +1,24 @@
+---
+title: "Windows: How to delete a file with a too long filename"
+date: 2014-11-24 21:26:19 -0800
+categories: ["tech"]
+tags: ["cmd", "delete", "long", "subst", "too long", "Windows"]
+wp_id: 2041
+render_with_liquid: false
+---
+<p>Sometimes a simple task of deleting a file or folder will turn into a challenge when working on Windows. It might give you error messages like these:</p>
+<pre><code class="language-batchfile">Destination Path Too Long.
+
+The file name(s) would be too long for the destination folder. 
+You can shorten file name and try again, or try a location that has a shorter path.</code></pre>
+<p>You may run into issues like these on Windows if you have too big a file name or if the file is nested deep into subfolders. <a href="http://msdn.microsoft.com/en-us/library/windows/desktop/aa365247%28v=vs.85%29.aspx#maxpath" target="_blank">The technical reason being the path including file name is longer than 255 characters</a>. There are tools that can do the job for you, however here I present a simpler solutions invovling you to run some commands. The idea here is to create a driveletter asccociation with part of the path( keep in mind of the 255 character limit, so associate the path as deep as possible). To do this we use the subst command that comes with Windows.</p>
+<ol>
+<li>Fire up the commandprompt (no admin privileges needed).</li>
+<li>Use cd to navigate to the folder you want to go (you can use tab to autocomplete names)</li>
+<li>Type <strong>subst z: .</strong> to create the driveletter association. (instead of the <strong>.</strong> you can also type the entire path)</li>
+<li>Now in explorer you have a new letter. Go to it and do whatever you need to do to the with the files.</li>
+<li>Go back to your cmd window and type <strong>subst /d z:</strong> to remove the drive or alternatively, restart your pc.</li>
+</ol>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“A little bit of console knowledge goes a long way.”<br />
+-Rushi
+</div>

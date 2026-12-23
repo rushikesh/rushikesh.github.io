@@ -1,0 +1,62 @@
+---
+title: "AngularJS Text-Transform Directive: uppercase, lowercase, capitalize"
+date: 2015-05-12 20:47:37 -0800
+categories: ["nontech"]
+tags: ["angularjs", "capitalize", "Directive", "LowerCase", "Text-Transform", "UpperCase"]
+wp_id: 2378
+render_with_liquid: false
+---
+<p>In the lines of css text-transform property, here are three directives that would transform the text in the input as you type/paste.<br />
+The code takes care of the cursor position as well.</p>
+<pre><code class="language-javascript"> app .service('textTransformService', function () {
+        return {
+            transform: function (element, ngModelController, callBack) {
+                element.on('input', function () {
+
+                    var currentViewValue = ngModelController.$viewValue;
+                    var modifiedViewValue = callBack(currentViewValue);
+
+                    var start = this.selectionStart;
+                    var end = this.selectionEnd + modifiedViewValue.length - currentViewValue.length;
+
+                    ngModelController.$setViewValue(modifiedViewValue);
+                    ngModelController.$render();
+                    this.setSelectionRange(start, end);
+                });
+            }
+        };
+    })
+    .directive('textTransformUppercase', ['textTransformService', function (srvc) {
+        return {
+            restrict: 'A',
+            require: '?ngModel',
+            link: function (scope, element, attrs, ngModelController) {
+                srvc.transform(element, ngModelController, angular.uppercase);
+            }
+        };
+    }]).directive('textTransformLowercase', ['textTransformService', function (srvc) {
+        return {
+            restrict: 'A',
+            require: '?ngModel',
+            link: function (scope, element, attrs, ngModelController) {
+                srvc.transform(element, ngModelController, angular.lowercase);
+            }
+        };
+    }]).directive('textTransformCapitalize', ['textTransformService', function (srvc) {
+        return {
+            restrict: 'A',
+            require: '?ngModel',
+            link: function (scope, element, attrs, ngModelController) {
+                function capitalizeCallback(currentViewValue) {
+                    function capitalize(txt) {
+                        return angular.uppercase(txt.charAt(0)) + txt.substr(1);
+                    }
+                    return currentViewValue.replace(/\w\S*/g, capitalize);
+                }
+                srvc.transform(element, ngModelController, capitalizeCallback);
+            }
+        };
+    }]);</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“AngularJS: The superheroic JS Framework”<br />
+-AngularJS Team
+</div>

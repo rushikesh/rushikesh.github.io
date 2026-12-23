@@ -1,0 +1,5 @@
+{% if include.list %}<section id="comments"><h2>Comments</h2>
+<ol>{% for c in include.list %}<li id="comment-{{ c.id }}"{% if c.parent != 0 %} class="reply"{% endif %}>
+<p class="by">{% if c.type == 'pingback' %}Pingback: {% endif %}{% if c.url != '' %}<a rel="nofollow ugc" href="{% assign first = c.url | slice: 0 %}{% if first == '/' %}{{ c.url | relative_url }}{% else %}{{ c.url | escape }}{% endif %}">{{ c.author | escape }}</a>{% else %}{{ c.author | escape }}{% endif %} · {{ c.date | date: "%b %-d, %Y" }}</p>
+{{ c.html }}
+</li>{% endfor %}</ol></section>{% endif %}

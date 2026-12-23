@@ -1,0 +1,41 @@
+---
+title: "PowerShell Script To Cut Single Audio Jukebox File Into Individual Audio Files"
+date: 2015-07-28 02:28:00 -0800
+categories: ["nontech"]
+tags: ["audio", "ffmpeg", "Jukebox", "ps1", "youtube"]
+wp_id: 2490
+render_with_liquid: false
+---
+<p>Let's just say you have one big audio file which you want to extract parts of it into individual files. Typical usecase is youtube jukebox videos where you would get a song name and the start time of the song. After downloading the audio file, which is one big file, you can use the below bash script to extract the individual files:<br />
+Here we use ffmpeg to accomplish this task, <a href='https://www.ffmpeg.org/download.html' target='_blank'>download ffmpeg from here</a> and have it on your environment path.</p>
+<p>Save the following file with any file name ending in .ps1 extension.<br />
+While trying to run the powershell script, if you get "execution of scripts is disabled on this system." error, then do the following:<br />
+<strong>Set-ExecutionPolicy RemoteSigned</strong><br />
+Read the comments in the following code to do some minor changes that suits your needs.</p>
+<pre><code class="language-bash">#replace the following with file names that you need
+$names= "file1","file2"
+
+#these are the start times of the audio, observe one extra last element here, that is the total audio length
+$timelength = "00:00:00","00:04:59","00:08:23"
+
+for($i=0;$i-le $names.length-1;$i++){ 
+
+	$output = $names[$i]+".mp3"
+
+	$Time1 = $timelength[$i]
+	$Time2 = $timelength[$i+1]
+
+	$TimeDiff = New-TimeSpan $Time1 $Time2
+
+	$Hrs = $TimeDiff.Hours * 3600
+	$Mins = $TimeDiff.Minutes * 60
+	$Secs = $TimeDiff.Seconds
+
+	$tot = $Hrs+$Mins+$Secs
+
+	#replace input.mp3 with your audio file
+	ffmpeg -i input.mp3 -ss $timelength[$i] -t $tot -acodec copy $output
+}</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“You might not know it, but chances are you use ffmpeg in some or the other way everyday”<br />
+-Rushi
+</div>

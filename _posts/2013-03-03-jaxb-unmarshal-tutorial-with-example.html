@@ -1,0 +1,581 @@
+---
+title: "JAXB UnMarshal Tutorial With Example"
+date: 2013-03-03 06:42:12 -0800
+categories: ["tech"]
+tags: ["@XmlElement", "@XmlRootElement", "assert", "assertTrue", "comparator", "fail", "java", "JAXB", "JAXBContext", "junit", "marshal", "test", "unmarshal", "Unmarshaller", "XML", "xmlattribute"]
+wp_id: 1424
+render_with_liquid: false
+---
+<p>Java Architecture for XML Binding (JAXB) allows Java developers to map Java classes to XML representations. JAXB provides two main features: the ability to marshal Java objects into XML and, to unmarshal XML back into Java objects.</p>
+<p>Let's quickly dive into an example:</p>
+<p>Here is the xml file</p>
+<pre><code class="language-xml">&lt;?xml version="1.0"?&gt;
+&lt;catalog&gt;
+	&lt;book id="bk101"&gt;
+		&lt;author&gt;Gambardella, Matthew&lt;/author&gt;
+		&lt;title&gt;XML Developer's Guide&lt;/title&gt;
+		&lt;genre&gt;Computer&lt;/genre&gt;
+		&lt;price&gt;44.95&lt;/price&gt;
+		&lt;publish_date&gt;2000-10-01&lt;/publish_date&gt;
+		&lt;description&gt;An in-depth look at creating applications
+			with XML.
+		&lt;/description&gt;
+	&lt;/book&gt;
+	&lt;book id="bk102"&gt;
+		&lt;author&gt;Ralls, Kim&lt;/author&gt;
+		&lt;title&gt;Midnight Rain&lt;/title&gt;
+		&lt;genre&gt;Fantasy&lt;/genre&gt;
+		&lt;price&gt;5.95&lt;/price&gt;
+		&lt;publish_date&gt;2000-12-16&lt;/publish_date&gt;
+		&lt;description&gt;A former architect battles corporate zombies,
+			an evil
+			sorceress, and her own childhood to become queen
+			of the world.
+		&lt;/description&gt;
+	&lt;/book&gt;
+	&lt;book id="bk103"&gt;
+		&lt;author&gt;Corets, Eva&lt;/author&gt;
+		&lt;title&gt;Maeve Ascendant&lt;/title&gt;
+		&lt;genre&gt;Fantasy&lt;/genre&gt;
+		&lt;price&gt;5.95&lt;/price&gt;
+		&lt;publish_date&gt;2000-11-17&lt;/publish_date&gt;
+		&lt;description&gt;After the collapse of a nanotechnology
+			society in England,
+			the young survivors lay the
+			foundation for a new society.
+		&lt;/description&gt;
+	&lt;/book&gt;
+	&lt;book id="bk104"&gt;
+		&lt;author&gt;Corets, Eva&lt;/author&gt;
+		&lt;title&gt;Oberon's Legacy&lt;/title&gt;
+		&lt;genre&gt;Fantasy&lt;/genre&gt;
+		&lt;price&gt;5.95&lt;/price&gt;
+		&lt;publish_date&gt;2001-03-10&lt;/publish_date&gt;
+		&lt;description&gt;In post-apocalypse England, the mysterious
+			agent known
+			only as Oberon helps to create a new life
+			for the inhabitants of
+			London. Sequel to Maeve
+			Ascendant.
+		&lt;/description&gt;
+	&lt;/book&gt;
+	&lt;book id="bk105"&gt;
+		&lt;author&gt;Corets, Eva&lt;/author&gt;
+		&lt;title&gt;The Sundered Grail&lt;/title&gt;
+		&lt;genre&gt;Fantasy&lt;/genre&gt;
+		&lt;price&gt;5.95&lt;/price&gt;
+		&lt;publish_date&gt;2001-09-10&lt;/publish_date&gt;
+		&lt;description&gt;The two daughters of Maeve, half-sisters,
+			battle one
+			another for control of England. Sequel to
+			Oberon's Legacy.
+		&lt;/description&gt;
+	&lt;/book&gt;
+	&lt;book id="bk106"&gt;
+		&lt;author&gt;Randall, Cynthia&lt;/author&gt;
+		&lt;title&gt;Lover Birds&lt;/title&gt;
+		&lt;genre&gt;Romance&lt;/genre&gt;
+		&lt;price&gt;4.95&lt;/price&gt;
+		&lt;publish_date&gt;2000-09-02&lt;/publish_date&gt;
+		&lt;description&gt;When Carla meets Paul at an ornithology
+			conference,
+			tempers fly as feathers get ruffled.
+		&lt;/description&gt;
+	&lt;/book&gt;
+	&lt;book id="bk107"&gt;
+		&lt;author&gt;Thurman, Paula&lt;/author&gt;
+		&lt;title&gt;Splish Splash&lt;/title&gt;
+		&lt;genre&gt;Romance&lt;/genre&gt;
+		&lt;price&gt;4.95&lt;/price&gt;
+		&lt;publish_date&gt;2000-11-02&lt;/publish_date&gt;
+		&lt;description&gt;A deep sea diver finds true love twenty
+			thousand leagues
+			beneath the sea.
+		&lt;/description&gt;
+	&lt;/book&gt;
+	&lt;book id="bk108"&gt;
+		&lt;author&gt;Knorr, Stefan&lt;/author&gt;
+		&lt;title&gt;Creepy Crawlies&lt;/title&gt;
+		&lt;genre&gt;Horror&lt;/genre&gt;
+		&lt;price&gt;4.95&lt;/price&gt;
+		&lt;publish_date&gt;2000-12-06&lt;/publish_date&gt;
+		&lt;description&gt;An anthology of horror stories about roaches,
+			centipedes,
+			scorpions and other insects.
+		&lt;/description&gt;
+	&lt;/book&gt;
+	&lt;book id="bk109"&gt;
+		&lt;author&gt;Kress, Peter&lt;/author&gt;
+		&lt;title&gt;Paradox Lost&lt;/title&gt;
+		&lt;genre&gt;Science Fiction&lt;/genre&gt;
+		&lt;price&gt;6.95&lt;/price&gt;
+		&lt;publish_date&gt;2000-11-02&lt;/publish_date&gt;
+		&lt;description&gt;After an inadvertant trip through a Heisenberg
+			Uncertainty Device, James Salway discovers the problems
+			of being
+			quantum.
+		&lt;/description&gt;
+	&lt;/book&gt;
+	&lt;book id="bk110"&gt;
+		&lt;author&gt;O'Brien, Tim&lt;/author&gt;
+		&lt;title&gt;Microsoft .NET: The Programming Bible&lt;/title&gt;
+		&lt;genre&gt;Computer&lt;/genre&gt;
+		&lt;price&gt;36.95&lt;/price&gt;
+		&lt;publish_date&gt;2000-12-09&lt;/publish_date&gt;
+		&lt;description&gt;Microsoft's .NET initiative is explored in
+			detail in this
+			deep programmer's reference.
+		&lt;/description&gt;
+	&lt;/book&gt;
+	&lt;book id="bk111"&gt;
+		&lt;author&gt;O'Brien, Tim&lt;/author&gt;
+		&lt;title&gt;MSXML3: A Comprehensive Guide&lt;/title&gt;
+		&lt;genre&gt;Computer&lt;/genre&gt;
+		&lt;price&gt;36.95&lt;/price&gt;
+		&lt;publish_date&gt;2000-12-01&lt;/publish_date&gt;
+		&lt;description&gt;The Microsoft MSXML3 parser is covered in
+			detail, with
+			attention to XML DOM interfaces, XSLT processing,
+			SAX and more.
+		&lt;/description&gt;
+	&lt;/book&gt;
+	&lt;book id="bk112"&gt;
+		&lt;author&gt;Galos, Mike&lt;/author&gt;
+		&lt;title&gt;Visual Studio 7: A Comprehensive Guide&lt;/title&gt;
+		&lt;genre&gt;Computer&lt;/genre&gt;
+		&lt;price&gt;49.95&lt;/price&gt;
+		&lt;publish_date&gt;2001-04-16&lt;/publish_date&gt;
+		&lt;description&gt;Microsoft Visual Studio 7 is explored in depth,
+			looking at
+			how Visual Basic, Visual C++, C#, and ASP+ are
+			integrated into a
+			comprehensive development
+			environment.
+		&lt;/description&gt;
+	&lt;/book&gt;
+&lt;/catalog&gt;</code></pre>
+<p>Now we define the appropriate POJO's for the above xml.<br />
+Create a class Catalog who's structure is given below</p>
+<pre><code class="language-java">import java.util.List;
+
+import javax.xml.bind.annotation.XmlElement;
+import javax.xml.bind.annotation.XmlRootElement;
+
+@XmlRootElement(name = "catalog")
+public class Catalog {
+
+	List&lt;Book&gt; books;
+
+	@XmlElement(name = "book")
+	public List&lt;Book&gt; getBooks() {
+		return books;
+	}
+
+	public void setBooks(List&lt;Book&gt; books) {
+		this.books = books;
+	}
+}</code></pre>
+<p>Create a class Book who's structure is given below</p>
+<pre><code class="language-java">package com.mdoffice;
+
+import java.util.Date;
+
+import javax.xml.bind.annotation.XmlAttribute;
+import javax.xml.bind.annotation.XmlRootElement;
+
+@XmlRootElement(name = "Book")
+public class Book {
+
+	private String id;
+
+	private String author;
+
+	private String title;
+
+	private String genre;
+
+	private double price;
+
+	private Date publish_date;
+
+	private String description;
+
+	public String getAuthor() {
+		return author;
+	}
+
+	public void setAuthor(String author) {
+		this.author = author;
+	}
+
+	public double getPrice() {
+		return price;
+	}
+
+	public void setPrice(double price) {
+		this.price = price;
+	}
+
+	public String getTitle() {
+		return title;
+	}
+
+	@XmlAttribute(name = "id")
+	public String getId() {
+		return id;
+	}
+
+	public void setId(String id) {
+		this.id = id;
+	}
+
+	public void setTitle(String title) {
+		this.title = title;
+	}
+
+	public String getGenre() {
+		return genre;
+	}
+
+	public void setGenre(String genre) {
+		this.genre = genre;
+	}
+
+	public Date getPublish_date() {
+		return publish_date;
+	}
+
+	public void setPublish_date(Date publish_date) {
+		this.publish_date = publish_date;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
+	}
+
+	public String toString() {
+		StringBuilder sb = new StringBuilder();
+		sb.append("Author: ").append(this.getAuthor())
+				.append("\nDescription: ").append(this.getDescription())
+				.append("\nGenre: ").append(this.getGenre()).append("\nId: ")
+				.append(this.getId()).append("\nPrice: ")
+				.append(this.getPrice()).append("\nTitle: ")
+				.append(this.getTitle()).append("\nPublishedDate: ")
+				.append(this.getPublish_date());
+		return sb.toString();
+	}
+
+}</code></pre>
+<p>Now create BookCatalog class.<br />
+If you are only interested in the unmarshalling process just look at the BookCatalog constructor.</p>
+<pre><code class="language-java">import java.io.File;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+
+import javax.xml.bind.JAXBContext;
+import javax.xml.bind.JAXBException;
+import javax.xml.bind.Unmarshaller;
+
+public class BookCatalog {
+
+	private List&lt;Book&gt; books;
+	private Catalog catalog;
+
+	public BookCatalog() {
+		try {
+
+			File file = new File("books.xml");
+			JAXBContext jaxbContext = JAXBContext.newInstance(Catalog.class);
+			Unmarshaller jaxbUnmarshaller = jaxbContext.createUnmarshaller();
+			this.catalog = (Catalog) jaxbUnmarshaller.unmarshal(file);
+			books = this.catalog.getBooks();
+
+		} catch (JAXBException e) {
+			e.printStackTrace();
+		}
+	}
+
+	public static void main(String[] args) {
+
+		BookCatalog bookCatalog = new BookCatalog();
+		System.out.println("--------------findBookByGenre-Horror--------------------");
+		List&lt;Book&gt; a = bookCatalog.findBookByGenre("Horror");
+		for (Book t : a) {
+			System.out.println(t);
+			System.out.println("-----------");
+		}
+		System.out.println("--------------findBookByAuthor--------------------");
+		List&lt;Book&gt; auth = bookCatalog.findBookByAuthor("Ralls, Kim");
+		for (Book t : auth) {
+			System.out.println(t);
+			System.out.println("-----------");
+		}
+		System.out.println("--------------findBookByPublishDate--------------------");
+		Calendar c1 = Calendar.getInstance();
+		c1.set(2000, 2, 1);
+		Calendar c2 = Calendar.getInstance();
+		c2.set(2001, 12, 1);
+		Date startDate = c1.getTime();
+		Date endDate = c2.getTime();
+		List&lt;Book&gt; pubDate = bookCatalog.findBookByPublishDate(startDate,
+				endDate);
+		for (Book t : pubDate) {
+			System.out.println(t);
+			System.out.println("-----------");
+		}
+
+		System.out.println("--------------Actual Books Published Date--------------------");
+
+		for (Book t : bookCatalog.books) {
+			System.out.println(t.getPublish_date());
+		}
+
+		System.out.println("--------------sortBookByPublishDate--------------------");
+
+		List&lt;Book&gt; b = bookCatalog.sortBookByPublishDate(bookCatalog.books);
+		for (Book c : b) {
+			System.out.println(c.getPublish_date());
+		}
+
+		System.out.println("--------------Actual Books Author Unsorted--------------------");
+
+		for (Book t : bookCatalog.books) {
+			System.out.println(t.getAuthor());
+		}
+		System.out.println("-------------sortBooksByAuthor--------------------");
+		List&lt;Book&gt; b1 = bookCatalog.sortBooksByAuthor(bookCatalog.books);
+		for (Book t1 : b1) {
+			System.out.println(t1.getAuthor());
+		}
+
+		System.out.println("--------------UnsortedBookPrice--------------------");
+
+		for (Book t : bookCatalog.books) {
+			System.out.println(t.getPrice());
+		}
+		System.out.println("--------------SortedBookPrice--------------------");
+		List&lt;Book&gt; b2 = bookCatalog.sortBookByPrice(bookCatalog.books);
+		for (Book t1 : b2) {
+			System.out.println(t1.getPrice());
+		}
+
+	}
+
+	public Catalog getCatalog() {
+		return catalog;
+	}
+
+	public void setCatalog(Catalog catalog) {
+		this.catalog = catalog;
+	}
+
+	public List&lt;Book&gt; getBooks() {
+		return books;
+	}
+
+	public void setBooks(List&lt;Book&gt; books) {
+		this.books = books;
+	}
+
+	public List&lt;Book&gt; findBookByGenre(String genre) {
+		List&lt;Book&gt; result = new ArrayList&lt;Book&gt;();
+		for (Book book : books) {
+			if (book.getGenre().equals(genre)) {
+				result.add(book);
+			}
+		}
+		return result;
+
+	}
+
+	public List&lt;Book&gt; findBookByAuthor(String author) {
+		List&lt;Book&gt; result = new ArrayList&lt;Book&gt;();
+		for (Book book : books) {
+			if (book.getAuthor().equals(author)) {
+				result.add(book);
+			}
+		}
+		return result;
+
+	}
+
+	public List&lt;Book&gt; findBookByPrice(double startPrice, double endPrice) {
+		List&lt;Book&gt; result = new ArrayList&lt;Book&gt;();
+		for (Book book : books) {
+			double price = book.getPrice();
+			if (price &gt;= startPrice &amp;&amp; price &lt;= endPrice) {
+				result.add(book);
+			}
+		}
+		return result;
+	}
+
+	public List&lt;Book&gt; findBookByPublishDate(Date startDate, Date endDate) {
+		List&lt;Book&gt; result = new ArrayList&lt;Book&gt;();
+		for (Book book : books) {
+			Date d = book.getPublish_date();
+			if (d.after(startDate) &amp;&amp; d.before(endDate)) {
+				result.add(book);
+			}
+		}
+		return result;
+	}
+
+	public List&lt;Book&gt; sortBooksByAuthor(List&lt;Book&gt; book) {
+                List&lt;Book&gt; b = book;
+		Collections.sort(b, new BookAuthorComparator());
+		return b;
+	}
+
+	public List&lt;Book&gt; sortBookByPrice(List&lt;Book&gt; book) {
+                List&lt;Book&gt; b = book;
+		Collections.sort(b, new BookPriceComparator());
+		return b;
+	}
+
+	public List&lt;Book&gt; sortBookByPublishDate(List&lt;Book&gt; book) {
+                List&lt;Book&gt; b = book;
+		Collections.sort(b, new BookPublishComparator());
+		return b;
+	}
+
+	public class BookPublishComparator implements Comparator&lt;Book&gt; {
+		public int compare(Book a, Book b) {
+			return a.getPublish_date().compareTo(b.getPublish_date());
+
+		}
+	}
+
+	public class BookAuthorComparator implements Comparator&lt;Book&gt; {
+		public int compare(Book a, Book b) {
+			return a.getAuthor().compareTo(b.getAuthor());
+
+		}
+	}
+
+	public class BookPriceComparator implements Comparator&lt;Book&gt; {
+		public int compare(Book a, Book b) {
+			return Double.valueOf(a.getPrice()).compareTo(
+					Double.valueOf(b.getPrice()));
+
+		}
+	}
+
+}</code></pre>
+<p>The following is the unit test cases for the BookCatalog class:</p>
+<pre><code class="language-java">import static org.junit.Assert.fail;
+
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+
+import junit.framework.Assert;
+
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import com.mdoffice.Book;
+import com.mdoffice.BookCatalog;
+
+public class BookCatalogTest {
+
+	public static BookCatalog b;
+
+	@BeforeClass
+	public static void runBeforeClass() {
+		b = new BookCatalog();
+	}
+
+
+	@Test
+	public void testFindBookByGenre() {
+		Assert.assertTrue((b.findBookByGenre("Computer")).size() &gt; 0);
+	}
+
+
+	@Test
+	public void testFindBookByAuthor() {
+		Assert.assertTrue((b.findBookByAuthor("Ralls, Kim")).size() &gt; 0);
+	}
+
+
+	@Test
+	public void testFindBookByPrice() {
+		Assert.assertTrue((b.findBookByPrice(10, 50)).size() &gt; 0);
+	}
+
+
+	@Test
+	public void testFindBookByPublishDate() {
+		Calendar c1 = Calendar.getInstance();
+		c1.set(2000, 2, 1);
+		Calendar c2 = Calendar.getInstance();
+		c2.set(2013, 12, 1);
+		Date startDate = c1.getTime();
+		Date endDate = c2.getTime();
+		Assert.assertTrue((b.findBookByPublishDate(startDate, endDate)).size() &gt; 0);
+	}
+
+
+	@Test
+	public void testSortBooksByAuthor() {
+		List&lt;Book&gt; books = b.sortBooksByAuthor(b.getBooks());
+		String firstBook = books.get(0).getAuthor();
+		String secondBook = "";
+		int length = books.size();
+		for (int i = 1; i &lt; length; i++) {
+			secondBook = books.get(i).getAuthor();
+			if (firstBook.compareTo(secondBook) &gt; 0) {
+				fail("Sort Books By Author failed");
+				break;
+			} else {
+				firstBook = secondBook;
+			}
+		}
+	}
+
+
+	@Test
+	public void testSortBookByPrice() {
+		List&lt;Book&gt; books = b.sortBookByPrice(b.getBooks());
+		double firstBook = books.get(0).getPrice();
+		double secondBook = 0;
+		int length = books.size();
+		for (int i = 1; i &lt; length; i++) {
+			secondBook = books.get(i).getPrice();
+			if (Double.valueOf(firstBook).compareTo(Double.valueOf(secondBook)) &gt; 0) {
+				fail("Sort Books By Price failed");
+				break;
+			} else {
+				firstBook = secondBook;
+			}
+		}
+	}
+
+
+	@Test
+	public void testSortBookByPublishDate() {
+		List&lt;Book&gt; books = b.sortBookByPublishDate(b.getBooks());
+		Date firstBook = books.get(0).getPublish_date();
+		Date secondBook = null;
+		int length = books.size();
+		for (int i = 1; i &lt; length; i++) {
+			secondBook = books.get(i).getPublish_date();
+			if (firstBook.compareTo(secondBook) &gt; 0) {
+				fail("Sort Books By Publish Date failed");
+				break;
+			} else {
+				firstBook = secondBook;
+			}
+		}
+	}
+
+}</code></pre>

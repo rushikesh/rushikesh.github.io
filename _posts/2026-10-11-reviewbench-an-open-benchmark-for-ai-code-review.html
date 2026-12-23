@@ -1,0 +1,134 @@
+---
+title: "ReviewBench: An open benchmark for AI code review"
+date: 2026-10-11 05:59:13 -0800
+categories: ["tech"]
+tags: ["AI agents", "AI code review", "benchmarking", "Copilot code review", "developer tools", "github", "GitHub Copilot", "LLM evaluation", "open source", "precision and recall", "pull requests", "ReviewBench", "software engineering"]
+wp_id: 4083
+render_with_liquid: false
+---
+<p>AI code reviewers are everywhere now. Open a pull request, and a bot jumps in with comments: a possible bug here, a missing test there, a nitpick about naming.</p>
+<p>But here's the awkward question nobody could answer well: <strong>which of these AI reviewers is actually good?</strong></p>
+<p>And if you're building your own code review tool, there's an even harder question: <strong>how do you test that it catches real issues, avoids noisy false positives, and actually improves with each change?</strong></p>
+<p>GitHub's answer, announced on October 5, 2026, is <strong><a href="https://review-bench.ai/" target="_blank" rel="noopener nofollow" title="">ReviewBench</a></strong>, an open benchmark that scores AI code reviewers on real-world pull requests. Here's what it is, why it matters, and how it works, in plain English.</p>
+<h2>Table of contents</h2>
+<ul><li><a href="#the-30-second-version">The 30-second version</a></li>
+
+<li><a href="#first-a-few-quick-terms">First, a few quick terms</a></li>
+
+<li><a href="#the-why-ai-reviewers-are-hard-to-compare">The "Why": AI reviewers are hard to compare</a></li>
+
+<li><a href="#the-what-a-benchmark-built-on-real-code">The "What": A benchmark built on real code</a></li>
+
+<li><a href="#the-how-four-ideas-that-make-it-work">The "How": Four ideas that make it work</a><ul><li><a href="#1-an-answer-key-built-from-many-sources">1. An answer key built from many sources</a></li>
+
+<li><a href="#2-credit-for-finding-things-nobody-else-found">2. Credit for finding things nobody else found</a></li>
+
+<li><a href="#3-scores-you-can-tune-to-your-taste">3. Scores you can tune to your taste</a></li>
+
+<li><a href="#4-checked-by-humans-versioned-for-reproducibility">4. Checked by humans, versioned for reproducibility</a></li>
+</ul>
+</li>
+
+<li><a href="#does-it-actually-predict-real-world-results">Does it actually predict real-world results?</a></li>
+
+<li><a href="#want-to-try-it-heres-how">Want to try it? Here's how</a></li>
+
+<li><a href="#the-bottom-line">The bottom line</a></li>
+</ul>
+<h2 id="the-30-second-version">The 30-second version</h2>
+<ul><li><strong>What:</strong> A public test that measures how well AI code reviewers find real problems in code.</li>
+
+<li><strong>Why:</strong> Until now, there was no reliable, apples-to-apples way to compare them.</li>
+
+<li><strong>How:</strong> Run every reviewer on the same 219 real pull requests, then score their findings against a carefully validated answer key.</li>
+</ul>
+<h2 id="first-a-few-quick-terms">First, a few quick terms</h2>
+<p>If you're new to this space, these five words will carry you through the rest of the post:</p>
+<ul><li><strong>Pull request (PR):</strong> A proposed change to a codebase that teammates review before it gets merged.</li>
+
+<li><strong>Finding:</strong> A single issue the reviewer flags, like "this line can crash if the list is empty."</li>
+
+<li><strong>Golden set:</strong> The answer key, meaning a vetted list of the real issues in each PR.</li>
+
+<li><strong>Precision:</strong> Of everything the reviewer flagged, how much was actually valid? High precision means low noise.</li>
+
+<li><strong>Recall:</strong> Of all the real issues, how many did the reviewer catch? High recall means fewer misses.</li>
+</ul>
+<p>Think of it like a smoke detector. Precision is "does it only go off when there's actually a fire?" Recall is "does it go off every time there <em>is</em> a fire?"</p>
+<h2 id="the-why-ai-reviewers-are-hard-to-compare">The "Why": AI reviewers are hard to compare</h2>
+<p>Not all AI reviewers behave the same way. Some flag tons of issues but bury you in noise. Others stay quiet and only speak up for serious bugs. Some are great at security, others at catching small maintainability problems.</p>
+<p>None of these is automatically "best." It depends on what <em>your</em> team wants. And that's the problem: without a shared, trustworthy test, choosing a reviewer is mostly guesswork.</p>
+<p>GitHub says existing benchmarks usually compromised somewhere, whether on the quality of their labels, how much ground they covered, or how closely they resembled real-world review work. ReviewBench is their attempt to get all three right at once.</p>
+<p>There's a second motivation too. Teams <em>building</em> AI reviewers need a quick offline test that predicts whether a change will actually make things better for real users, before they roll it out.</p>
+<h2 id="the-what-a-benchmark-built-on-real-code">The "What": A benchmark built on real code</h2>
+<p>ReviewBench isn't a set of toy examples. The team studied <strong>103.9 million GitHub pull requests</strong> to understand what real review work looks like, then built a test set to match.</p>
+<p>The result:</p>
+<ul><li><strong>219 pull requests</strong></li>
+
+<li>from <strong>187 public open-source repositories</strong></li>
+
+<li>across <strong>19 programming languages</strong></li>
+</ul>
+<p>The mix of languages and repository sizes mirrors GitHub as a whole. The one intentional tweak: they leaned away from tiny one-file changes and toward meatier, multi-file PRs, since that's where good reviewing really matters.</p>
+<p>Every finding in the answer key is tagged by:</p>
+<ul><li><strong>Severity:</strong> Critical, Medium, or Low</li>
+
+<li><strong>Category:</strong> Correctness, Security, Reliability, Maintainability, Testing, and more</li>
+</ul>
+<p>That tagging is what lets you slice results to fit your priorities (more on that below).</p>
+<h2 id="the-how-four-ideas-that-make-it-work">The "How": Four ideas that make it work</h2>
+<h3 id="1-an-answer-key-built-from-many-sources">1. An answer key built from many sources</h3>
+<p>No single reviewer, human or AI, catches everything. So ReviewBench builds its golden set from a mix of sources:</p>
+<ul><li>Comments from real human reviewers</li>
+
+<li>Issues revealed by the author's follow-up fixes</li>
+
+<li>Static analysis tools</li>
+
+<li>Several frontier AI models from different model families</li>
+</ul>
+<p>Duplicate findings get merged, so ten sources spotting the same bug doesn't count as ten bugs. Then every finding is checked against one shared rubric: to count, it must be <strong>true, relevant, and non-trivial.</strong> Where a finding came from doesn't earn it a pass.</p>
+<p>The grading is done by an AI judge (Claude Sonnet 5), and GitHub publishes both the rubric and the judge setup so anyone can reproduce the results.</p>
+<h3 id="2-credit-for-finding-things-nobody-else-found">2. Credit for finding things nobody else found</h3>
+<p>Here's a clever twist. What happens when a reviewer spots a <em>real</em> bug that isn't in the answer key? In most benchmarks, it gets marked wrong. That's unfair, especially as AI reviewers get smarter.</p>
+<p>ReviewBench reports two families of scores:</p>
+<ul><li><strong>Grounded metrics:</strong> Strict scoring against the known answer key. This is the fair, side-by-side comparison, and grounded recall is the headline number.</li>
+
+<li><strong>Augmented metrics:</strong> The judge also evaluates findings outside the answer key and gives credit for valid new discoveries. Useful as a deeper per-system diagnostic.</li>
+</ul>
+<h3 id="3-scores-you-can-tune-to-your-taste">3. Scores you can tune to your taste</h3>
+<p>Want a reviewer that only flags critical bugs? Filter by severity. Care mostly about security? Filter by category.</p>
+<p>You can also adjust the balance between precision and recall using something called the <strong>Fβ score</strong>. Turn the dial one way if you want maximum coverage, the other way if you hate noisy comments. The leaderboard re-ranks to match your preference.</p>
+<h3 id="4-checked-by-humans-versioned-for-reproducibility">4. Checked by humans, versioned for reproducibility</h3>
+<p>Before launch, senior engineers who weren't involved in building the dataset re-labeled every answer-key finding from scratch. They agreed with ReviewBench <strong>96.6% of the time.</strong></p>
+<p>Every evaluation also pins the exact versions of the dataset, judge, and matching logic, so scores stay comparable over time. GitHub also publishes its known limitations, which is a nice touch of honesty.</p>
+<h2 id="does-it-actually-predict-real-world-results">Does it actually predict real-world results?</h2>
+<p>This is the part that makes ReviewBench more than an academic exercise.</p>
+<p>GitHub used it to test changes to <strong>Copilot code review</strong> before shipping them. In one experiment, they combined several independent model runs into a single review (an "ensemble"). ReviewBench predicted better precision, better recall, more comments, and lower cost.</p>
+<p>Then they ran a live A/B test with real developers. Compared with the existing version, the results moved the same way:</p>
+<figure class="wp-block-table"><table><tbody><tr><th>Metric</th><th>Live result</th></tr><tr><td>Precision (comments developers actually acted on)</td><td><strong>+8.0%</strong></td></tr><tr><td>Recall</td><td><strong>+13.6%</strong></td></tr><tr><td>Comment volume</td><td><strong>+61%</strong></td></tr><tr><td>Cost per review</td><td><strong>-8.0%</strong></td></tr></tbody></table></figure>
+<p>Even better, ReviewBench predicted a <strong>227% jump in critical comments.</strong> The real-world number? <strong>262%.</strong> Same direction, similar magnitude.</p>
+<p>GitHub's takeaway: live experiments are still the final word, but ReviewBench is a fast, reliable early signal for which ideas are worth testing.</p>
+<h2 id="want-to-try-it-heres-how">Want to try it? Here's how</h2>
+<p>ReviewBench is available now as a research preview at <a href="https://review-bench.ai/" target="_blank" rel="noopener nofollow" title="">review-bench.ai</a>. You can:</p>
+<ul><li><strong>Browse the full dataset:</strong> every PR, finding, label, and tag.</li>
+
+<li><strong>Compare reviewers</strong> on a public leaderboard.</li>
+
+<li><strong>Test your own AI reviewer</strong> and improve it over time.</li>
+</ul>
+<p>Submitting your own reviewer takes five steps:</p>
+<ol><li><strong>Sign in</strong> with GitHub.</li>
+
+<li><strong>Register your agent</strong> with a container image, your config, and your own model key. ReviewBench supplies the judge.</li>
+
+<li><strong>Practice</strong> on a smaller 25-PR test set and tune as you go.</li>
+
+<li><strong>Run the real thing:</strong> all 219 PRs, three rounds, scored by the same judge as everyone else.</li>
+
+<li><strong>Get on the leaderboard:</strong> a maintainer reviews your submission first, and a score is published only if it's your first entry or beats your previous best.</li>
+</ol>
+<h2 id="the-bottom-line">The bottom line</h2>
+<p>AI code review is quickly becoming a normal part of shipping software, but "trust me, it's good" isn't a strategy. ReviewBench gives developers a way to compare reviewers on real code, tuned to what they care about, and gives builders a test that actually tracks real-world impact.</p>
+<p>If you use an AI reviewer, it's worth a look at the leaderboard. If you build one, it's worth running the benchmark.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“You can't improve what you don't measure.”-Peter Drucker</div>

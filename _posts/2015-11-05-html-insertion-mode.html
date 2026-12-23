@@ -1,0 +1,29 @@
+---
+title: "HTML Insertion Mode"
+date: 2015-11-05 21:32:25 -0800
+categories: ["tech"]
+tags: ["html", "html5", "insertion mode", "parsing", "tokem", "tokenization"]
+wp_id: 2596
+render_with_liquid: false
+---
+<p>When the browser encounters your html, it starts building the DOM tree. There are rules on how the tree is to be built, this depends on the built-in tags, what happens when the a certain element is placed in a certain place, how should the tree be built. All these rules are properly defined in the specification. The insertion mode is a state variable that controls the primary operation of the tree construction stage.<br />
+<a href="http://dev.w3.org/html5/spec-preview/parsing.html#insertion-mode" target="_blank">http://dev.w3.org/html5/spec-preview/parsing.html#insertion-mode</a></p>
+<p>Let's look into the code. The input element is placed inside a select tag, in this case, the specification says "act as if an end tag with the tag name 'select' had been seen, and reprocess the token".</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;HTML5 Insertion Mode&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;select name="" id=""&gt;
+        &lt;option value="1"&gt;1&lt;/option&gt;
+        &lt;input type="text" value="rushi" /&gt;
+        &lt;option value="2"&gt;2&lt;/option&gt;
+    &lt;/select&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p><img loading="lazy" src="/wp-content/uploads/2015/11/insertionmode.png" alt="" title="insertionmode" width="308" height="372" class="aligncenter size-full wp-image-2597" /></p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Keep learning.”<br />
+-Rushi
+</div>

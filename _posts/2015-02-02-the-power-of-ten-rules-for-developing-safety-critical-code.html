@@ -1,0 +1,30 @@
+---
+title: "The Power of Ten: Rules for Developing Safety Critical Code"
+date: 2015-02-02 21:35:33 -0800
+categories: ["tech"]
+tags: ["best", "best practices", "C#", "California Institute of Technology", "coding", "Gerard J. Holzmann", "jpl", "nasa", "PDF", "practice", "programming", "spinroot", "The Power of Ten: Rules for Developing Safety Critical Code"]
+wp_id: 2201
+render_with_liquid: false
+---
+<p>According Jet Propulsion Laboratory(JPL) lead scientist Gerard J. Holzmann, a huge amount of arbitrary rules and inconsistent guidelines causes code quality of even the most critical applications to suffer. <strong>"The Power of Ten: Rules for Developing Safety Critical Code"</strong> is a paper published which was an outcome of a research that was carried out at the Jet Propulsion Laboratory(JPL), California Institute of Technology, under a contract with the National Aeronautics and Space Administration(NASA). </p>
+<p>Here are the ten rules. Although these rules are for C language, they can be applied equally well(almost) to other languages as well. <a href="http://spinroot.com/p10/" target="_blank"><strong>For a more in depth explanation of these rules checkout this link</strong></a>. <a href="http://spinroot.com/gerard/pdf/P10.pdf" target="_blank"><span style="color:red">Also here is the link to the actual research paper "The Power of Ten -- Rules for Developing Safety Critical Code," IEEE Computer, June 2006 PDF</span></a></p>
+<style>
+.cstm li{
+font-family:monospace;
+}
+</style>
+<ol class="cstm">
+<li><a href="http://spinroot.com/p10/rule1.html" rel="nofollow" target="_blank">Restrict to simple control flow constructs.</a></li>
+<li><a href="http://spinroot.com/p10/rule2.html" rel="nofollow" target="_blank">Give all loops a fixed upper-bound.</a></li>
+<li><a href="http://spinroot.com/p10/rule3.html" rel="nofollow" target="_blank">Do not use dynamic memory allocation after initialization.</a></li>
+<li><a href="http://spinroot.com/p10/rule4.html" rel="nofollow" target="_blank">Limit functions to no more than 60 lines of text.</a></li>
+<li><a href="http://spinroot.com/p10/rule5.html" rel="nofollow" target="_blank">Use minimally two assertions per function on average.</a></li>
+<li><a href="http://spinroot.com/p10/rule6.html" rel="nofollow" target="_blank">Declare data objects at the smallest possible level of scope.</a></li>
+<li><a href="http://spinroot.com/p10/rule7.html" rel="nofollow" target="_blank">Check the return value of non-void functions, and check the validity of function parameters.</a></li>
+<li><a href="http://spinroot.com/p10/rule8.html" rel="nofollow" target="_blank">Limit the use of the preprocessor to file inclusion and simple macros.</a></li>
+<li><a href="http://spinroot.com/p10/rule9.html" rel="nofollow" target="_blank">Limit the use of pointers. Use no more than two levels of dereferencing per expression.</a></li>
+<li><a href="http://spinroot.com/p10/rule10.html" rel="nofollow" target="_blank">Compile with all warnings enabled, and use one or more source code analyzers.</a></li>
+</ol>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“If there is one thing I want to go by rules, that would be programming.”<br />
+-Rushi
+</div>

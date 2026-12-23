@@ -1,0 +1,49 @@
+---
+title: "Unleashing the Power of Emoji Combinations: A Guide to Creating New Expressions"
+date: 2023-09-17 04:54:00 -0800
+categories: ["javascript", "tech"]
+tags: ["emoji kitchen", "gboard emoji kitchen", "inclusivity", "javascript", "skin tones", "unicode", "unicode emoji", "zero width joiner", "zwj"]
+wp_id: 3454
+render_with_liquid: false
+---
+<p>Emojis have become an integral part of our digital communication, adding nuance and emotion to our messages. But did you know you can go beyond the standard emoji set and create your own unique expressions? This post dives into the fascinating world of emoji combinations, showing you how to create new emojis using various techniques. <a href="https://unicode.org/emoji/charts/full-emoji-list.html" target="_blank" rel="noopener nofollow" title="">Here is the full list of Unicode Emoji.</a></p>
+<p><strong>The Magic of the Zero Width Joiner (ZWJ)</strong></p>
+<p>The most common method for creating combined emojis involves the Zero Width Joiner (ZWJ). This invisible character (U+200D) acts like a glue, merging two or more emojis into a single glyph. Think of it as the secret ingredient behind many familiar emojis:</p>
+<ul><li><strong>Families:</strong> The classic family emoji (👨‍👩‍👧‍👦) isn't a single character but a combination of man, woman, girl, and boy emojis connected by ZWJs.<ul><li><code>var a = '👨‍👩‍👧‍👦'; <br>a.split('\u200D').forEach(c=&gt;console.log(c)); // 👨 👩 👧 👦</code></li>
+
+<li><code>console.log('👩'+'\u200D'+'🏭');</code> // 👩‍🏭</li>
+</ul>
+</li>
+
+<li><strong>Professions:</strong> Emojis like the woman technologist (👩‍💻) are created by combining a woman emoji with a laptop emoji using a ZWJ.<ul><li><code>['👩','💻'].join('\u200D'); // 👩‍💻</code></li>
+
+<li><code>'👩‍💻'.split('\u200D').forEach(c=&gt;console.log(c)); // 👩 💻</code></li>
+</ul>
+</li>
+
+<li><strong>Flags:</strong> Even the rainbow flag (🏳️‍🌈) is a combination of the white flag and the rainbow emoji, joined by a ZWJ.<ul><li><code>'🏳️‍🌈'.split('\u200D').forEach(c=&gt;console.log(c)); // 🏳️ 🌈</code></li>
+</ul>
+</li>
+</ul>
+<p><strong>Adding Nuance with Skin Tone Modifiers</strong></p>
+<p>Skin tone modifiers (U+1F3FB to U+1F3FF) offer another layer of customization. These modifiers allow you to adjust the skin tone of many human emojis, promoting inclusivity and representation. For example, a simple thumbs up 👍 can be transformed into 👍🏻, 👍🏼, 👍🏽, 👍🏾, or 👍🏿, reflecting a diverse range of skin tones.</p>
+<p><strong>Beyond ZWJ: Other Combining Techniques</strong></p>
+<p>While ZWJ is the primary method, other techniques exist:</p>
+<ul><li><strong>Keycaps:</strong> Combining a number or symbol with the keycap character (U+20E3) creates keycap emojis like 1️⃣ or #️⃣.</li>
+
+<li><strong>Regional Indicators:</strong> These special characters (U+1F1E6 to U+1F1FF) are used to create flag emojis. By combining the regional indicators for "U" and "S," you get 🇺🇸 (United States).</li>
+</ul>
+<p><strong>Navigating the Challenges</strong></p>
+<p>Creating combined emojis isn't without its challenges. The biggest hurdle is platform support. Not all combinations are recognized by every operating system or social media platform. This can lead to combined emojis appearing as separate characters, defeating the purpose.</p>
+<p><strong>Exploring the Emoji Universe</strong></p>
+<p>To help you explore the world of emoji combinations, several resources are available:</p>
+<ul><li><strong><a href="https://www.unicode.org/consortium/consort.html" target="_blank" rel="noopener nofollow" title="">Unicode Consortium</a>:</strong> The official body responsible for standardizing emojis and other characters. Their website is a treasure trove of information.</li>
+
+<li><strong><a href="https://emojipedia.org/" target="_blank" rel="noopener nofollow" title="">Emojipedia</a>:</strong> An online encyclopedia dedicated to emojis, providing detailed information about each emoji and its variations.</li>
+
+<li><strong><a href="https://emoji.supply/kitchen/" target="_blank" rel="noopener nofollow" title="">Gboard's Emoji Kitchen</a>:</strong> Google's keyboard app, Gboard, features Emoji Kitchen, a fun tool that suggests a vast array of pre-made emoji combinations. It's a great way to discover unexpected and hilarious combinations.</li>
+</ul>
+<p><strong>The Future of Emoji Combinations</strong></p>
+<p>The world of emojis is constantly evolving. The Unicode Consortium regularly introduces new emojis, some of which are created through combinations. As technology advances and platform support improves, we can expect even more creative and expressive emoji combinations in the future.</p>
+<p>So, next time you're looking for the perfect emoji, don't limit yourself to the standard set. Explore the possibilities of combining emojis and create your own unique digital expressions!</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“Too many emojis spoil the message.”<br />-Rushi</div>

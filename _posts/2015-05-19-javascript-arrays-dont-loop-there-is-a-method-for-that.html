@@ -1,0 +1,136 @@
+---
+title: "Javascript Arrays: Don't loop, there is a method for that"
+date: 2015-05-19 23:40:49 -0800
+categories: ["tech"]
+tags: ["Array.isArray", "arrays", "concat", "ECMAScript", "ecmascript5", "es5", "Every", "filter", "forEach", "indexOf", "javascript", "join", "lastIndexOf", "map", "pop", "push", "reduce", "reduceRight", "reverse", "shift", "slice", "some", "sort", "splice", "unshift"]
+wp_id: 2411
+render_with_liquid: false
+---
+<style>
+strong{
+ color:blue;
+}
+</style>
+<p>A typical day of a javascript developer has some sort of Array operation that needs to be done. The choicest way of doing this is to loop through it, however ECMASCRIPT5 has a lot of convenience methods for almost all of the needs. Some of these methods have existed in the previous versions as well. So, the next time you start writing some loop logic, try few of the existing methods that gets the job done in a more elegant and functional way.</p>
+<p>The <strong>Array.isArray()</strong> method returns true if an object is an array, false if it is not.</p>
+<pre><code class="language-javascript">Array.isArray('hello'); // Result: false
+Array.isArray('hello'.split('')); // Result: true</code></pre>
+<p>The <strong>concat()</strong> method returns a new array comprised of the array on which it is called joined with the array(s) and/or value(s) provided as arguments. Concatenating array(s)/value(s) will leave the originals untouched. Furthermore, any operation on the new array will have no effect on the original arrays, and vice versa.</p>
+<pre><code class="language-javascript">var alpha = ['a', 'b', 'c'];
+var numeric = [1, 2, 3];
+var alphaNumeric = alpha.concat(numeric);
+console.log(alphaNumeric); // Result: ['a', 'b', 'c', 1, 2, 3]</code></pre>
+<p>The <strong>every()</strong> method tests whether all elements in the array pass the test implemented by the provided function. The every method will iterate elements of the Arry only until it finds an element that does not satisfy the condition.</p>
+<pre><code class="language-javascript">function isEven(element, index, array) {
+  return element%2===0;
+}
+[12, 5, 8, 130, 44].every(isEven); // Result: false</code></pre>
+<p>The <strong>some()</strong> method tests whether some element in the array passes the test implemented by the provided function.</p>
+<pre><code class="language-javascript">function isEven(element, index, array) {
+  return element%2===0;
+}
+[12, 5, 8, 130, 44].some(isEven); // Result: true
+[1 ,5 ,7].some(isEven); // Result: false</code></pre>
+<p>The <strong>filter()</strong> method creates a new array with all elements that pass the test implemented by the provided function.</p>
+<pre><code class="language-javascript">function isEven(element, index, array) {
+  return element%2===0;
+}
+[12, 5, 8, 130, 44].filter(isEven); // Result: [12,8,130,44]</code></pre>
+<p>The <strong>forEach()</strong> method executes a provided function once per array element.</p>
+<pre><code class="language-javascript">function isEven(element, index, array) {
+  console.log( element%2===0 );
+}
+[12, 5, 8, 130, 44].forEach(isEven); // Result: true false true true true</code></pre>
+<p>The <strong>map()</strong> method creates a new array with the results of calling a provided function on every element in this array.</p>
+<pre><code class="language-javascript">var numbers = [1, 4, 9];
+numbers.map(Math.sqrt); // [1, 2, 3]</code></pre>
+<pre><code class="language-javascript">var numbers = [1, 4, 9];
+function addOne(val){return val+1;}
+numbers.map(addOne); // [2, 5, 10]</code></pre>
+<p>The <strong>reduce()</strong> method applies a function against an accumulator and each value of the array (from left-to-right) has to reduce it to a single value. It also takes an optional parameter, that will be used as the first argument to the first call of the callback.</p>
+<pre><code class="language-javascript">var val = [1,4,9].reduce(function(previousValue, currentValue, index, array) {
+  return previousValue + currentValue;
+});
+console.log(val); //14</code></pre>
+<pre><code class="language-javascript">var val = [1,4,9].reduce(function(previousValue, currentValue, index, array) {
+  return previousValue + currentValue;
+},11);
+console.log(val); //25</code></pre>
+<p>The <strong>reduceRight()</strong> method applies a function against an accumulator and each value of the array (from right-to-left) has to reduce it to a single value.It also takes an optional parameter, that will be used as the first argument to the first call of the callback.</p>
+<pre><code class="language-javascript">var val = [1,4,9].reduceRight(function(previousValue, currentValue, index, array) {
+  return previousValue + currentValue;
+});
+console.log(val); //14</code></pre>
+<pre><code class="language-javascript">var val = [1,4,9].reduceRight(function(previousValue, currentValue, index, array) {
+  return previousValue + currentValue;
+},11);
+console.log(val); //25</code></pre>
+<p>The <strong>indexOf()</strong> method returns the first index at which a given element can be found in the array, or -1 if it is not present.</p>
+<pre><code class="language-javascript">[12, 5, 8, 130, 44].indexOf(130); // Result: 3
+[12, 5, 8, 130, 44].indexOf(10); // Result: -1</code></pre>
+<p>The <strong>lastIndexOf()</strong> method returns the last index at which a given element can be found in the array, or -1 if it is not present. The array is searched backwards, starting at fromIndex. It also takes an optional parametert that specified the index at which to start searching backwards. Defaults to the array's length.</p>
+<pre><code class="language-javascript">var array = [1, 3, 5, 7, 3];
+array.lastIndexOf(3);     // 4
+array.lastIndexOf(7);     // -1
+array.lastIndexOf(3, 3);  // 1
+array.lastIndexOf(3, -2); // 1
+array.lastIndexOf(3, -1); // 4</code></pre>
+<p>The <strong>join()</strong> method joins all elements of an array into a string. It takes an optional parameter used as a separator, the default is a comma.</p>
+<pre><code class="language-javascript">[1,2,3,4].join(); // Result: 1,2,3,4
+[1,2,3,4].join('$'); // Result: 1$2$3$4</code></pre>
+<p>The <strong>pop()</strong> method removes the last element from an array and returns that element.</p>
+<pre><code class="language-javascript">var numbers = [1, 4, 9];
+var poppedOut = numbers.pop();
+console.log(poppedOut); // 9
+console.log(numbers); // [1,4]</code></pre>
+<p>The <strong>push()</strong> method adds one or more elements to the end of an array and returns the new length of the array.</p>
+<pre><code class="language-javascript">var numbers = [1, 4, 9];
+var newLength = numbers.push(20);
+console.log(newLength); // 4
+console.log(numbers); // [1,4,9,20]</code></pre>
+<p>The <strong>shift()</strong> method removes the first element from an array and returns that element. This method changes the length of the array.</p>
+<pre><code class="language-javascript">var numbers = [1, 4, 9];
+var poppedOut = numbers.shift();
+console.log(poppedOut); // 1
+console.log(numbers); // [4,9]</code></pre>
+<p>The <strong>unshift()</strong> method adds one or more elements to the beginning of an array and returns the new length of the array.</p>
+<pre><code class="language-javascript">var arr = [1, 2];
+
+arr.unshift(0); // result of call is 3, the new array length
+// arr is [0, 1, 2]</code></pre>
+<p>The <strong>reverse()</strong> method reverses an array in place. The first array element becomes the last and the last becomes the first.</p>
+<pre><code class="language-javascript">var numbers = [1,4,9];
+numbers.reverse();
+console.log(numbers); //[9,4,1]</code></pre>
+<p>The <strong>sort()</strong> method sorts the elements of an array in place and returns the array. The default sort order is according to string Unicode code points. It also takes a optional callback method, that can do the compare logic.</p>
+<pre><code class="language-javascript">var arr = [12, 5, 8, 130, 44]
+arr.sort(); 
+console.log(arr); // Result: [12, 130, 44, 5, 8]</code></pre>
+<pre><code class="language-javascript">//Typical compare function
+function compare(a, b) {
+  if (a is less than b by some ordering criterion) {
+    return -1;
+  }
+  if (a is greater than b by the ordering criterion) {
+    return 1;
+  }
+  // a must be equal to b
+  return 0;
+}</code></pre>
+<p>The <strong>slice()</strong> method returns a shallow copy of a portion of an array into a new array object. It takes two optional parameters, begin and end index. The end index is exclusive.</p>
+<pre><code class="language-javascript">var fruits = ['Banana', 'Orange', 'Lemon', 'Apple', 'Mango'];
+var citrus = fruits.slice(1, 3);
+// citrus contains ['Orange','Lemon']</code></pre>
+<p>The <strong>splice()</strong> method changes the content of an array by removing existing elements and/or adding new elements.</p>
+<pre><code class="language-javascript">var myFish = ['angel', 'clown', 'mandarin', 'surgeon'];
+
+// removes 0 elements from index 2, and inserts 'drum'
+var removed = myFish.splice(2, 0, 'drum');
+// myFish is ['angel', 'clown', 'drum', 'mandarin', 'surgeon']
+// removed is [], no elements removed
+
+// removes 1 element from index 3
+removed = myFish.splice(3, 1);
+// myFish is ['angel', 'clown', 'drum', 'surgeon']
+// removed is ['mandarin']</code></pre>
+<p>More in depth information can be found on the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank">Mozilla Developer Network</a></p>

@@ -1,0 +1,111 @@
+---
+title: "Fixing the \"Model May Not Exist\" Error When Using Ollama with Claude Code"
+date: 2026-03-11 16:06:30 -0800
+categories: ["tech"]
+tags: ["agentic-coding", "claude-code", "environment-variables", "local-llm", "ollama", "qwen", "troubleshooting"]
+wp_id: 3667
+render_with_liquid: false
+---
+<p>If you've tried running a local model through Ollama with Claude Code and been greeted by this message:</p>
+<blockquote class="wp-block-quote"><p>There's an issue with the selected model (qwen3-coder:30b). It may not exist or you may not have access to it. Run /model to pick a different model.</p>
+</blockquote>
+<p>...even though the model is clearly installed and runs fine with&nbsp;<code>ollama run</code>&nbsp;-- you're not alone. This comes up constantly in the Claude Code and Ollama GitHub repos, and the error message is misleading. The model exists. Ollama can see it. The real problem is somewhere else entirely.</p>
+<p>Here's what's actually going on and how to fix it.</p>
+<h2 id="the-setup">The Setup</h2>
+<p>Claude Code is Anthropic's agentic coding tool. It reads, edits, and executes code in your working directory through natural language. While it's designed to work with Anthropic's own models, it can also connect to any backend that implements the Anthropic Messages API — including Ollama's local server.</p>
+<p>The basic setup looks simple enough. You export a few environment variables, point Claude Code at localhost, and specify your model:</p>
+<pre class="wp-block-code"><code>export ANTHROPIC_AUTH_TOKEN=ollama
+export ANTHROPIC_BASE_URL=http://localhost:11434
+claude --model qwen3-coder:30b
+</code></pre>
+<p>For a lot of people, this is where things break. The model is pulled. Ollama is running. Yet Claude Code refuses to connect.</p>
+<h2 id="why-it-fails-three-hidden-problems">Why It Fails: Three Hidden Problems</h2>
+<p>The error looks like a single issue, but it's actually the result of up to three separate problems stacking on top of each other.</p>
+<h3 id="problem-1-claude-code-uses-three-models-not-one">Problem 1: Claude Code Uses Three Models, Not One</h3>
+<p>This is the root cause that trips up almost everyone. Claude Code doesn't just use the one model you specify with&nbsp;<code>--model</code>. Internally, it maps tasks to three model tiers: Haiku (for lightweight tasks like summarization), Sonnet (for standard coding work), and Opus (for complex reasoning). When you launch Claude Code pointed at Ollama, it sends your chosen model name for the primary task — but for background tasks, it falls back to the Anthropic defaults:&nbsp;<code>claude-haiku-4-5-20251001</code>,&nbsp;<code>claude-sonnet-4-5-20250514</code>, and so on.</p>
+<p>Ollama has no idea what&nbsp;<code>claude-haiku-4-5-20251001</code>&nbsp;is. It returns a 404. Claude Code interprets that as the model not existing and shows you the vague error message.</p>
+<p>If you check Claude Code's debug logs, this becomes obvious:</p>
+<pre class="wp-block-code"><code>"message": "model 'claude-haiku-4-5-20251001' not found"
+</code></pre>
+<p>The model you specified is fine. It's the models you didn't specify that are failing.</p>
+<h3 id="problem-2-ollamas-default-context-window-is-too-small">Problem 2: Ollama's Default Context Window Is Too Small</h3>
+<p>Ollama ships with a default context window of 4,096 tokens. Claude Code's agentic workflows — reading files, planning edits, calling tools, maintaining conversation history — routinely require tens of thousands of tokens of context. At 4K, the model either fails outright, enters infinite loops, or produces hallucinated output that Claude Code can't parse, which Claude Code then treats as a model error.</p>
+<p>You won't necessarily see a clear "context too small" error. It often shows up as the same generic "model may not exist" failure because the API response comes back malformed or truncated.</p>
+<h3 id="problem-3-a-stale-anthropic-api-key-overrides-your-configuration">Problem 3: A Stale Anthropic API Key Overrides Your Configuration</h3>
+<p>If you've previously used Claude Code with an Anthropic subscription, there's a good chance&nbsp;<code>ANTHROPIC_API_KEY</code>&nbsp;is still set in your shell profile (<code>.bashrc</code>,&nbsp;<code>.zshrc</code>, or similar). Even when you set&nbsp;<code>ANTHROPIC_BASE_URL</code>&nbsp;to point at localhost, a non-empty&nbsp;<code>ANTHROPIC_API_KEY</code>&nbsp;can cause Claude Code to try authenticating against Anthropic's servers or behave unpredictably during routing. The key must be explicitly set to an empty string, not just unset.</p>
+<h2 id="the-fix-a-complete-working-configuration">The Fix: A Complete Working Configuration</h2>
+<p>You need to address all three problems at once.</p>
+<h3 id="step-1-create-a-custom-model-with-a-64k-context-window">Step 1: Create a Custom Model with a 64K Context Window</h3>
+<p>Don't use the base model tag directly. Create a new model variant with a larger context window using a Modelfile:</p>
+<pre class="wp-block-code"><code>echo "FROM qwen3-coder:30b
+PARAMETER num_ctx 65536" &gt; Modelfile
+
+ollama create qwen3-coder-64k -f Modelfile
+</code></pre>
+<p>Verify the configuration was applied:</p>
+<pre class="wp-block-code"><code>ollama show qwen3-coder-64k
+</code></pre>
+<p>Look for&nbsp;<code>num_ctx</code>&nbsp;under the Parameters section. It should read&nbsp;<code>65536</code>. If it shows&nbsp;<code>4096</code>&nbsp;or the parameter is missing, the Modelfile wasn't applied correctly — recreate it.</p>
+<h3 id="step-2-set-all-three-default-model-variables">Step 2: Set All Three Default Model Variables</h3>
+<p>Tell Claude Code to use your local model for every tier — Haiku, Sonnet, and Opus:</p>
+<pre class="wp-block-code"><code>export ANTHROPIC_DEFAULT_HAIKU_MODEL="qwen3-coder-64k"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="qwen3-coder-64k"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="qwen3-coder-64k"
+</code></pre>
+<p>This prevents Claude Code from ever trying to call a model that doesn't exist on your Ollama instance. You can use different models for each tier if you have them available (for example, a smaller model for Haiku to save memory), but using the same model for all three is the simplest path to a working setup.</p>
+<h3 id="step-3-explicitly-empty-the-api-key">Step 3: Explicitly Empty the API Key</h3>
+<pre class="wp-block-code"><code>export ANTHROPIC_API_KEY=""
+export ANTHROPIC_AUTH_TOKEN=ollama
+export ANTHROPIC_BASE_URL=http://localhost:11434
+</code></pre>
+<p>The empty string for&nbsp;<code>ANTHROPIC_API_KEY</code>&nbsp;is critical. It must be explicitly empty, not just absent from your environment.</p>
+<h3 id="step-4-disable-telemetry">Step 4: Disable Telemetry</h3>
+<pre class="wp-block-code"><code>export DISABLE_TELEMETRY=1
+</code></pre>
+<p>Claude Code periodically sends telemetry and checks for MCP server configurations at Anthropic's API. When running against a local Ollama backend, these requests either hang or return 404 errors, adding noise and sometimes causing startup delays.</p>
+<h3 id="step-5-launch">Step 5: Launch</h3>
+<pre class="wp-block-code"><code>claude --model qwen3-coder-64k
+</code></pre>
+<p>Or as a single command with everything inline:</p>
+<pre class="wp-block-code"><code>ANTHROPIC_AUTH_TOKEN=ollama \
+ANTHROPIC_API_KEY="" \
+ANTHROPIC_BASE_URL=http://localhost:11434 \
+ANTHROPIC_DEFAULT_HAIKU_MODEL="qwen3-coder-64k" \
+ANTHROPIC_DEFAULT_SONNET_MODEL="qwen3-coder-64k" \
+ANTHROPIC_DEFAULT_OPUS_MODEL="qwen3-coder-64k" \
+DISABLE_TELEMETRY=1 \
+claude --model qwen3-coder-64k
+</code></pre>
+<h2 id="why-this-works">Why this works</h2>
+<p>Each piece removes one source of ambiguity. The three default model variables stop Claude Code from requesting models that don't exist on your Ollama server. The 64K context window gives the agentic workflow enough room to load files, maintain multi-turn conversations, and generate edits without producing malformed responses. The empty API key prevents leftover Anthropic credentials from interfering with routing. And disabling telemetry stops Claude Code from making network calls to Anthropic's servers that will never succeed from a local setup.</p>
+<h2 id="quick-troubleshooting">Quick Troubleshooting</h2>
+<p>If the fix above still doesn't work, run through these checks:</p>
+<p><strong>Test Ollama's API directly:</strong></p>
+<pre class="wp-block-code"><code>curl http://localhost:11434/v1/messages \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen3-coder-64k","max_tokens":50,"messages":&#91;{"role":"user","content":"hi"}]}'
+</code></pre>
+<p>If this returns an error, the issue is with Ollama, not Claude Code. Update Ollama to the latest version — the Anthropic-compatible API endpoint (<code>/v1/messages</code>) was added recently and older 0.15.x releases had bugs.</p>
+<p><strong>Check for environment variable conflicts:</strong></p>
+<pre class="wp-block-code"><code>env | grep ANTHROPIC
+</code></pre>
+<p>Make sure no stale values are being inherited from your shell profile.</p>
+<p><strong>Verify the model name exactly matches:</strong></p>
+<pre class="wp-block-code"><code>ollama list
+</code></pre>
+<p>The name you pass to&nbsp;<code>--model</code>&nbsp;and the three default model variables must exactly match what appears in&nbsp;<code>ollama list</code>, including the tag.</p>
+<h2 id="recommended-shell-alias">Recommended Shell Alias</h2>
+<p>To avoid typing this every time, add an alias to your&nbsp;<code>~/.bashrc</code>&nbsp;or&nbsp;<code>~/.zshrc</code>:</p>
+<pre class="wp-block-code"><code>alias claude-local='ANTHROPIC_AUTH_TOKEN=ollama \
+  ANTHROPIC_API_KEY="" \
+  ANTHROPIC_BASE_URL=http://localhost:11434 \
+  ANTHROPIC_DEFAULT_HAIKU_MODEL="qwen3-coder-64k" \
+  ANTHROPIC_DEFAULT_SONNET_MODEL="qwen3-coder-64k" \
+  ANTHROPIC_DEFAULT_OPUS_MODEL="qwen3-coder-64k" \
+  DISABLE_TELEMETRY=1 \
+  claude --model qwen3-coder-64k'
+</code></pre>
+<p>Then run&nbsp;<code>claude-local</code>&nbsp;to launch.</p>
+<h2 id="the-short-version">The short version</h2>
+<p>The error message points you toward the model, which is a red herring. The real issue is that Claude Code talks to three models behind the scenes, Ollama's default context window is too small for agentic work, and stale environment variables can quietly interfere with routing. Once you know that, the fix is straightforward: tell Claude Code exactly which models to use for every tier, give those models enough context, and clean up your environment.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"<span class="T286Pc" data-sfc-cp="" data-sfc-cb="" data-processed="true">Troubleshooting is an art, particularly in the age of AI</span> "-Rushi</div>

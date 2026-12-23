@@ -1,0 +1,62 @@
+---
+title: "GitHub stars: what they measure (and what they do not)"
+date: 2026-05-02 13:10:48 -0800
+categories: ["tech"]
+tags: ["dependency selection", "developer tools", "github", "GitHub stars", "open source", "open-source metrics", "popularity bias", "repository evaluation", "software engineering", "software maintenance", "stars"]
+wp_id: 3835
+render_with_liquid: false
+---
+<p>Ranking repos by stars favors visibility over fit. That can be a fair first filter—stars are cheap and usually mean someone noticed the project—but treating the count as proof of quality, maintenance, or production readiness is the common mistake. What follows is what stars actually measure, where they mislead, and what to check on the same page instead.</p>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#what-a-star-is-technically-and-behaviorally">What a star is, technically and behaviorally</a></li>
+
+<li><a href="#what-stars-are-still-useful-for">What stars are still useful for</a></li>
+
+<li><a href="#where-star-counts-systematically-mislead">Where star counts systematically mislead</a></li>
+
+<li><a href="#stronger-signals-on-the-same-platform">Stronger signals on the same platform</a></li>
+
+<li><a href="#a-30-second-rubric">A 30-second rubric</a></li>
+</ul>
+<h2 id="what-a-star-is-technically-and-behaviorally">What a star is, technically and behaviorally</h2>
+<p>On GitHub, starring a repository adds it to the user’s list of starred repos. It is a bookmark with a public counter. There is no implied license grant, no vote on roadmap, no attestation that the starrer ran the code, read the source, or would recommend it to a colleague.</p>
+<p>Motivations vary: “I want to find this later,” “this demo looked cool,” reputation or taste signaling, following a link from a thread, or even a mis-click. The common thread is a low-friction, one-bit action at a moment in time. Stars are&nbsp;<strong>not</strong>&nbsp;“this worked for me in production” and&nbsp;<strong>not</strong>&nbsp;“I depend on this.” They are closer to “this registered on my radar.”</p>
+<h2 id="what-stars-are-still-useful-for">What stars are still useful for</h2>
+<p>Used as a&nbsp;<strong>weak prior</strong>, star counts can still save you from over-indexing on total obscurity or from comparing apples to oranges inside the same narrow niche.</p>
+<p><strong>Existence and reach.</strong>&nbsp;A repo with very few stars and forks might be a hidden gem, but your prior should be “verify carefully.” Non-zero stars at least show that more than a handful of accounts encountered the project and cared enough to click once.</p>
+<p><strong>Order-of-magnitude comparison within a category.</strong>&nbsp;When two projects solve the same problem in the same era, “50 vs 5,000 stars” often tells you something about relative visibility. “4,800 vs 5,200” tells you almost nothing; the noise dominates.</p>
+<p><strong>Zero-cost first pass.</strong>&nbsp;Glancing at stars before you open issues, commits, and dependents is fine. Letting stars&nbsp;<em>end</em>&nbsp;the evaluation is where teams get burned.</p>
+<h2 id="where-star-counts-systematically-mislead">Where star counts systematically mislead</h2>
+<p>This is the part to internalize if you pick tools or vendors from GitHub regularly.</p>
+<p><strong>Attention ≠ quality.</strong>&nbsp;A popular repo can be broken, insecure, or abandoned under a pile of accolades. Demos that look impressive in a clip or screenshot drive stars from people who never run the toolchain locally. That skew is acute in AI-adjacent repos.</p>
+<p><strong>Stars do not decay.</strong>&nbsp;The total is cumulative. An 8k-star repo last touched eighteen months ago still&nbsp;<em>looks</em>&nbsp;impressive next to an 800-star repo shipped every week. For “should I wire this into our stack?”, recency of maintenance usually matters more than historical popularity.</p>
+<p><strong>Spike-shaped growth.</strong>&nbsp;A Hacker News front page or a viral post can deposit thousands of stars in days. That measures distribution and timing, not depth. When GitHub exposes star history (or third-party tools chart it), a&nbsp;<strong>steady curve</strong>&nbsp;is often more reassuring than a&nbsp;<strong>vertical cliff</strong>&nbsp;followed by flatline.</p>
+<p><strong>First-mover bias.</strong>&nbsp;The first credible project in a new category accumulates stars while alternatives do not exist. Later entries can be strictly better yet start at zero against an entrenched number on the badge.</p>
+<p><strong>Aspirational starring.</strong>&nbsp;Many stars mean “I might look at this later.” You are seeing intent to engage, not evidence of engagement.</p>
+<p><strong>Star manipulation.</strong>&nbsp;Low-cost services and coordinated accounts exist. A sudden jump driven by empty or single-purpose accounts is a reason to look closer, not to reject automatically (it might be a coordinated launch or an enthusiastic community), but it is noise in the signal.</p>
+<p><strong>Category and language bias.</strong>&nbsp;Star rates differ by ecosystem: security tools, UI kits, and CLIs do not star at the same baseline. Comparing a 2k-star security utility to a 2k-star React component as “equally popular in their worlds” is usually wrong. Stars also skew toward English-language Twitter, Hacker News, and similar channels; strong projects with primary communities elsewhere can look “small” by stars alone.</p>
+<p><strong>Marketing rewards.</strong>&nbsp;Blog posts, conference talks, and polished README hero sections move the number. Two equally solid projects can diverge sharply if only one author shows up where the counter gets fed.</p>
+<h2 id="stronger-signals-on-the-same-platform">Stronger signals on the same platform</h2>
+<p>After you note the star count, spend your attention on evidence of&nbsp;<strong>sustained use</strong>&nbsp;and&nbsp;<strong>maintainer behavior</strong>.</p>
+<p><strong>Commit cadence and substance.</strong>&nbsp;Open the default branch history. Ignore raw commit volume (easy to game); look at whether recent changes fix bugs, answer real users, and touch production paths. A quiet month might be fine for a mature library; a quiet year with open security issues is a different story.</p>
+<p><strong>Issues and discussions.</strong>&nbsp;Time-to-first-response and whether old threads stall matter. A graveyard of unanswered questions from last year is a poor sign for something you need support on.</p>
+<p><strong>Contributors.</strong>&nbsp;A bus factor of one is a risk. Several active maintainers or regular external contributors suggest the project can survive one person changing jobs or losing interest.</p>
+<p><strong>Dependents (when visible).</strong>&nbsp;GitHub’s dependency graph and “used by” counts reflect repos that declared a dependency, which is closer to “someone built on this” than stars are. It is still imperfect (not all ecosystems declare dependencies the same way), but it is a stronger usage hint.</p>
+<p><strong>Releases and changelogs.</strong>&nbsp;Tagged releases with readable notes suggest the maintainers think in terms of consumers. Long gaps with vague messages read more like an idle side project.</p>
+<p><strong>Tests and CI.</strong>&nbsp;Tests are not a guarantee of correctness, but&nbsp;<strong>no</strong>&nbsp;tests and&nbsp;<strong>no</strong>&nbsp;CI for a non-trivial codebase is informative. A green badge is only as good as what the pipeline actually runs.</p>
+<p><strong>README honesty.</strong>&nbsp;Mature projects often state non-goals and known limitations. READMEs that promise everything before the hard problems show up tend to age badly.</p>
+<p><strong>Stars vs forks.</strong>&nbsp;A very high star-to-fork ratio can mean lots of bookmarks and few people extending the code. Many forks with modest stars sometimes (not always) indicate people actually forking to patch or build on top.</p>
+<h2 id="a-30-second-rubric">A 30-second rubric</h2>
+<p>Before you trust popularity alone, run through this checklist:</p>
+<ol><li>When was the last meaningful commit on the branch you would actually use?</li>
+
+<li>How many open issues look abandoned (no maintainer reply for weeks or months)?</li>
+
+<li>How many distinct people committed in the last six months?</li>
+
+<li>Does star growth look gradual or like a single spike?</li>
+
+<li>Does the README say what the project deliberately does&nbsp;<strong>not</strong>&nbsp;do?</li>
+</ol>
+<p>If several of these look bad and the only bright spot is the star total, you are probably looking at a&nbsp;<strong>popular ghost</strong>: fine for inspiration, risky as a dependency. Stars are a cheap way to notice a project; they are not a substitute for what you can verify in a few minutes on the same page—commits, issues, dependents, and releases.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"<em>A GitHub star is closer to a bookmark than to a vote of confidence.</em>"-Rushi</div>

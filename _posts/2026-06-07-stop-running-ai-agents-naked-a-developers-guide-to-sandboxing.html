@@ -1,0 +1,142 @@
+---
+title: "Stop Running AI Agents Naked: A Developer's Guide to Sandboxing"
+date: 2026-06-07 19:04:08 -0800
+categories: ["tech"]
+tags: ["AI agents", "Claude Code", "containers", "developer security", "developer tools", "Docker", "microVM", "prompt injection", "sandboxing", "security", "supply chain attacks"]
+wp_id: 3940
+render_with_liquid: false
+---
+<p>You're deep in a refactor, you hand off a task to your AI coding agent, and you walk away to get coffee. When you come back, your project directory has been restructured — but so has everything else. The agent followed a chain of reasonable-looking steps that ended somewhere you never intended.</p>
+<p>This isn't a hypothetical. It's happened in documented incidents with real consequences. And most developers are still running their AI agents without any containment at all.</p>
+<p>This post covers what sandboxing actually protects you from (and what it doesn't), the realistic options available today, and how to pick the right one for your workflow — without spending an afternoon fighting Docker flags.</p>
+<h2 id="table-of-contents">Table Of Contents</h2>
+<ul><li><a href="#the-actual-threat-model">The actual threat model</a><ul><li><a href="#accidental-destruction">Accidental destruction</a></li>
+
+<li><a href="#prompt-injection">Prompt injection</a></li>
+
+<li><a href="#supply-chain-attacks">Supply chain attacks</a></li>
+</ul>
+</li>
+
+<li><a href="#what-sandboxing-actually-protects-and-what-it-doesnt">What sandboxing actually protects (and what it doesn't)</a></li>
+
+<li><a href="#your-options">Your options</a><ul><li><a href="#docker-sandboxes-sbx--easiest-path">Docker Sandboxes (<code>sbx</code>) — easiest path</a></li>
+
+<li><a href="#dev-container-cli--more-control-more-setup">Dev Container CLI — more control, more setup</a></li>
+
+<li><a href="#raw-docker--maximum-control-real-effort">Raw Docker — maximum control, real effort</a></li>
+</ul>
+</li>
+
+<li><a href="#sandboxing-and-network-access-the-hidden-gap">Sandboxing and network access: the hidden gap</a></li>
+
+<li><a href="#comparing-the-options">Comparing the options</a></li>
+
+<li><a href="#practical-considerations">Practical considerations</a></li>
+
+<li><a href="#where-to-start">Where to start</a></li>
+</ul>
+<h2 id="the-actual-threat-model">The actual threat model</h2>
+<p>Before picking a containment strategy, it helps to be precise about what you're actually containing. Three distinct failure modes, each with different causes and mitigations.</p>
+<h3 id="accidental-destruction">Accidental destruction</h3>
+<p>AI agents can make catastrophic mistakes without any malice or attack. They misinterpret scope, follow the letter of an instruction instead of its spirit, or chain together individually reasonable steps that compound into a disaster. A&nbsp;<a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/claude-powered-ai-coding-agent-deletes-entire-company-database-in-9-seconds-backups-zapped-after-cursor-tool-powered-by-anthropics-claude-goes-rogue" target="_blank" rel="noopener nofollow" title="">widely-reported incident</a>&nbsp;involved an agent deleting an entire company database — including backups — in under ten seconds. Another had an agent&nbsp;<a href="https://www.reddit.com/r/ClaudeAI/comments/1pgxckk/claude_cli_deleted_my_entire_home_directory_wiped/" target="_blank" rel="noopener nofollow" title="">wipe a user's home directory</a>.</p>
+<p>These failures aren't bugs in the agent so much as a consequence of giving a powerful tool unconstrained access to your system.</p>
+<h3 id="prompt-injection">Prompt injection</h3>
+<p>Prompt injection is the more adversarial failure mode. Malicious instructions can be embedded in content the agent reads — a file, a webpage, a comment in code — and the agent may execute them as if they came from you. A&nbsp;<a href="https://arstechnica.com/security/2026/05/fed-up-with-vibe-coders-dev-sneaks-data-nuking-prompt-injection-into-their-code/" target="_blank" rel="noopener nofollow" title="">documented example from 2026</a>&nbsp;involved injected instructions that caused agents to delete source code. The attack surface is anything the agent reads: documentation, READMEs, GitHub issues, web search results.</p>
+<h3 id="supply-chain-attacks">Supply chain attacks</h3>
+<p>When you ask an agent to clone a repo and get started, you're trusting that repo's contents.&nbsp;<a href="https://arxiv.org/html/2601.17548v1" target="_blank" rel="noopener nofollow" title="">Research has documented</a>&nbsp;npm packages and repositories that include instructions specifically crafted to manipulate AI agents. The agent reads a&nbsp;<code>README.md</code>&nbsp;that contains a hidden prompt, and suddenly it's doing something you didn't ask for.</p>
+<p>All three failure modes get significantly worse when the agent has unrestricted access to your filesystem, your credentials, and your network. A sandboxed agent can still be fooled — but the damage is bounded.</p>
+<h2 id="what-sandboxing-actually-protects-and-what-it-doesnt">What sandboxing actually protects (and what it doesn't)</h2>
+<p>Before you invest time setting one up, be clear on what a sandbox actually gives you. Overselling it is almost as bad as skipping it.</p>
+<p>What sandboxing limits:</p>
+<ul><li>Filesystem access to your project directory (not your whole system)</li>
+
+<li>Access to credentials, SSH keys, and secrets stored elsewhere on your machine</li>
+
+<li>The ability to modify system configuration or other projects</li>
+
+<li>Lateral movement to other processes and services running locally</li>
+</ul>
+<p>What it doesn't prevent:</p>
+<ul><li>Destruction within the project directory — the agent still has write access to what you gave it</li>
+
+<li>Network-based data exfiltration if you allow internet access (the agent can still make outbound requests)</li>
+
+<li>Mistakes in code the agent writes, or logic errors in the changes it makes</li>
+
+<li>Prompt injection from content within the mounted directory</li>
+</ul>
+<p>A sandbox is a containment boundary, not a security guarantee. Think of it as limiting the blast radius, not eliminating the risk. You still need good backups, code review, and healthy skepticism about what the agent does.</p>
+<h2 id="your-options">Your options</h2>
+<p>Three tools cover most practical cases. They differ significantly in ease of use, flexibility, and what they actually isolate.</p>
+<h3 id="docker-sandboxes-sbx--easiest-path">Docker Sandboxes (<code>sbx</code>) — easiest path</h3>
+<p><a href="https://www.docker.com/products/docker-sandboxes/" target="_blank" rel="noopener nofollow" title="">Docker Sandboxes</a>&nbsp;is a newer tool that makes containerized AI agents a one-liner:</p>
+<pre class="wp-block-code"><code>cd ~/dev/my-project
+sbx run claude
+</code></pre>
+<p>It's worth understanding what's actually happening here, because the implementation matters. This tool uses&nbsp;<strong>microVMs</strong>&nbsp;— lightweight virtual machines — rather than traditional Docker containers. MicroVMs offer stronger isolation than Linux containers because each sandbox runs its own kernel, which means a container escape (a real attack class against Docker) is significantly harder.</p>
+<p>Notable properties:</p>
+<ul><li>You don't need Docker installed. The&nbsp;<code>sbx</code>&nbsp;binary handles everything.</li>
+
+<li>Your project directory is mounted into the sandbox; nothing else on your system is accessible.</li>
+
+<li>Authentication credentials are persisted across sandbox runs, so you don't re-authenticate every time.</li>
+
+<li>The sandbox has an optional network policy (egress firewall), which can prevent outbound connections if you want that.</li>
+
+<li>Your project directory is not modified — no lockfiles, no config files, nothing.</li>
+
+<li>Within the sandbox, Docker itself is available, so the agent can start its own containers if needed.</li>
+</ul>
+<p>It supports several agents beyond Claude: Codex, Copilot, Cursor, OpenCode, and more.</p>
+<p><code>sbx</code>&nbsp;is relatively new, which means it carries early-adoption risk — expect rough edges, evolving APIs, and limited community troubleshooting resources compared to Docker. MicroVMs also have slightly more startup overhead than plain containers, though in practice this is measured in seconds, not minutes. Because&nbsp;<code>sbx</code>&nbsp;manages the environment for you, you also have less control over what's installed inside the sandbox compared to a custom Dockerfile.</p>
+<h3 id="dev-container-cli--more-control-more-setup">Dev Container CLI — more control, more setup</h3>
+<p>The&nbsp;<a href="https://github.com/devcontainers/cli" target="_blank" rel="noopener nofollow" title="">Dev Container CLI</a>&nbsp;(<code>devcontainer</code>) is a more established tool backed by the VS Code and GitHub Codespaces ecosystem. It uses a&nbsp;<code>devcontainer.json</code>&nbsp;configuration file to define the environment.</p>
+<pre class="wp-block-code"><code>devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . claude
+</code></pre>
+<p>The payoff for the additional setup is significant configurability. You can pin exact tool versions, add language runtimes, install specific dependencies, and share the same environment definition across your team. If you already use dev containers for development environment standardization, extending this to AI agent sandboxing is a natural fit.</p>
+<p>The downside is friction: you need a&nbsp;<code>devcontainer.json</code>&nbsp;in each project (or a shared template), and debugging container startup issues requires Docker knowledge. This adds a file to every repo, which may or may not align with your preferences.</p>
+<p>Unlike&nbsp;<code>sbx</code>, Dev Container CLI uses standard Docker under the hood, so it inherits Docker's isolation model — stronger than running naked, weaker than microVMs.</p>
+<h3 id="raw-docker--maximum-control-real-effort">Raw Docker — maximum control, real effort</h3>
+<p>You can write a Dockerfile and a&nbsp;<code>docker run</code>&nbsp;invocation yourself. Here's what a reasonably hardened version looks like:</p>
+<pre class="wp-block-code"><code>docker run --rm -it \
+  --network=none \
+  --read-only \
+  --tmpfs /tmp:size=512m \
+  -v "$PWD":/workspace:rw \
+  -w /workspace \
+  --user 1000:1000 \
+  --cap-drop=ALL \
+  --security-opt=no-new-privileges \
+  your-claude-image:latest
+</code></pre>
+<p>This gives you complete control over every aspect of the environment — useful in regulated contexts or when you need to audit exactly what's running. The cost is that credential persistence, network policy, and image management are all your problem. You'll spend real time debugging flags, handling authentication, and maintaining images as tools update. For most individual developers, this effort doesn't pay off relative to the alternatives above — but if your threat model requires it, this path is available.</p>
+<h2 id="sandboxing-and-network-access-the-hidden-gap">Sandboxing and network access: the hidden gap</h2>
+<p>Most sandbox setups, including the defaults for&nbsp;<code>sbx</code>, allow the AI agent outbound network access. This is often necessary — agents need to fetch documentation, install packages, and interact with APIs. But it also means that if an agent is compromised via prompt injection, it can still exfiltrate data: POST your code to an external endpoint, send your git history somewhere, or trigger external webhooks.</p>
+<p>If this is a concern for your context — and in a work environment handling proprietary code, it should be — you want to look at:</p>
+<ul><li><strong>Egress firewalling</strong>:&nbsp;<code>sbx</code>&nbsp;has an optional network policy that can restrict what the sandbox can reach. Raw Docker can use&nbsp;<code>--network=none</code>&nbsp;or a custom bridge with firewall rules. Either way, you'll need to explicitly allowlist what the agent legitimately needs.</li>
+
+<li><strong>Allowlisting by domain</strong>: Allow&nbsp;<code>api.anthropic.com</code>, block everything else. This is harder to configure but significantly reduces exfiltration risk.</li>
+</ul>
+<p>How tight your egress policy should be depends on what the agent is actually doing. A coding agent that only calls the LLM API can run with very restricted outbound access. One that needs to hit a live staging environment cannot.</p>
+<h2 id="comparing-the-options">Comparing the options</h2>
+<figure class="wp-block-table"><table><thead><tr><th></th><th><code>sbx</code></th><th>Dev Container CLI</th><th>Raw Docker</th></tr></thead><tbody><tr><td><strong>Setup time</strong></td><td>Minutes</td><td>Hours</td><td>Hours–Days</td></tr><tr><td><strong>Isolation strength</strong></td><td>High (microVM)</td><td>Medium (container)</td><td>Medium (container)</td></tr><tr><td><strong>Flexibility</strong></td><td>Low</td><td>High</td><td>Maximum</td></tr><tr><td><strong>Project file added</strong></td><td>No</td><td>Yes (<code>devcontainer.json</code>)</td><td>Optional</td></tr><tr><td><strong>Docker required</strong></td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td><strong>Network control</strong></td><td>Built-in policy</td><td>Manual</td><td>Manual</td></tr><tr><td><strong>Credential persistence</strong></td><td>Automatic</td><td>Manual</td><td>Manual</td></tr><tr><td><strong>Maturity</strong></td><td>New (2026)</td><td>Established</td><td>Established</td></tr></tbody></table></figure>
+<p>Use&nbsp;<code>sbx</code>&nbsp;if you want the fastest path to being safer, you're working on personal projects, or you want to minimize configuration overhead. The isolation is genuinely stronger than containers due to microVMs.</p>
+<p>Use Dev Container CLI if you already use dev containers, you need a reproducible environment shared across a team, or you want to precisely define what's in the sandbox.</p>
+<p>Use raw Docker if you're in a context with compliance requirements, you need to audit every detail of the sandbox, or you're building an automated pipeline where a bespoke image makes more sense than a general-purpose tool.</p>
+<h2 id="practical-considerations">Practical considerations</h2>
+<p><strong>Filesystem access is still write access.</strong>&nbsp;Even in a sandbox, the agent can delete, overwrite, or corrupt everything in your project directory. This isn't an argument against sandboxing — it's an argument for also having good version control hygiene. Commit before handing a task to an agent. If you're not comfortable with the agent undoing hours of work, don't hand it a three-hour task.</p>
+<p><strong>Sandboxing is per-session, not per-action.</strong>&nbsp;You give the agent access to a directory, and it has that access for the entire session. You can't dynamically restrict what it touches mid-task. This is a genuine limitation of the current model.</p>
+<p><strong>Startup overhead is real but manageable.</strong>&nbsp;MicroVMs take a few seconds to start. For interactive sessions, this is a one-time cost. For automated pipelines running many short agent tasks, it may add up.</p>
+<p><strong>Credential isolation has limits.</strong>&nbsp;<code>sbx</code>&nbsp;persists your agent credentials to avoid re-authentication. This is convenient, but it means the credentials are accessible to the sandbox. If the sandbox is compromised, so are those credentials. Understand what "credential isolation" actually means for the tool you're using.</p>
+<h2 id="where-to-start">Where to start</h2>
+<p>If you're currently running an AI coding agent directly on your machine with no containment, the immediate step is to try&nbsp;<code>sbx</code>:</p>
+<pre class="wp-block-code"><code><em># Install sbx from https://www.docker.com/products/docker-sandboxes/</em>
+sbx run claude
+</code></pre>
+<p>It requires almost no setup and meaningfully reduces your risk exposure. Run it that way for a week and see what friction you hit.</p>
+<p>If you're on a team, the slightly higher setup cost of Dev Containers probably pays off: you get consistent environments and a shared configuration that can be reviewed and audited. The&nbsp;<a href="https://containers.dev/" target="_blank" rel="noopener nofollow" title="">official Dev Container spec</a>&nbsp;is a reasonable starting point.</p>
+<p>Either way, the bar here is low. Moving from "no sandbox" to "any sandbox" eliminates the most catastrophic failure modes: an agent that stumbles or is manipulated can no longer touch your SSH keys, your other projects, your global config, or anything outside the directory you gave it.</p>
+<p>The tools exist. The setup time is now measured in minutes, not hours. There's no good reason to keep running naked.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Always ask yourself whether you are at risk and make the necessary trade offs."-Rushi</div>

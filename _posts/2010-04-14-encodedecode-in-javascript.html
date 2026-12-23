@@ -1,0 +1,43 @@
+---
+title: "Encode,Decode URI in Javascript "
+date: 2010-04-14 17:08:36 -0800
+categories: ["tech"]
+tags: ["decode", "decodeURI", "decodeURIComponent", "documentation", "ECMA-262", "ECMAScript", "encode", "encodeURI", "encodeURIComponent", "escape", "framework", "javascript", "js", "json", "prototype", "standard", "unescape"]
+wp_id: 660
+render_with_liquid: false
+---
+<p>Try running this piece of javascript, it would throw a "URI malformed" exception.</p>
+<pre><code class="language-javascript">javascript:alert(decodeURIComponent(escape('//rushis.com/®')));</code></pre>
+<p>The ® character is transformed to %AE, which is not a valid input to decodeURIComponent function.<br />
+This issue is clearly evident in the latest <a href="http://www.prototypejs.org/"  target="_blank">prototype js 1.6 framework</a>.</p>
+<pre><code class="language-javascript">  _getHeaderJSON: function() {
+    var json = this.getHeader('X-JSON');
+    if (!json) return null;
+    json = decodeURIComponent(escape(json));
+    try {
+      return json.evalJSON(this.request.options.sanitizeJSON ||
+        !this.request.isSameOrigin());
+    } catch (e) {
+      this.request.dispatchException(e);
+    }
+  },</code></pre>
+<p>In the above code, the <a href="http://www.json.org/" target="_blank">json </a>object containing one such ® character would get your javascript routines to a screeching halt, there by affecting the rest of the functionality adversely.</p>
+<p>The general rule of thumb is to use the intended decode function for a given type of encoding function. Although you can mix one encoding with other decoding function, and getaway with it. The one instance when the issue does occur, it will take a lot of time to debug. So do it right the first time.</p>
+<p>use unescape() if encoded with escape()<br />
+use decodeURI() if encoded with encodeURI()<br />
+use decodeURIComponent() if encoded with encodeURIComponent()</p>
+<p><strong>According to the ECMA-262 standard official documentation:</strong><br />
+A URI is composed of a sequence of components separated by component separators. The general form is:<br />
+<em>Scheme </em>: <em>First </em>/ <em>Second </em>; <em>Third </em>? <em>Fourth</em><br />
+where the italicised names represent components and the “:”, “/”, “;” and “?” are reserved characters used as separators. The encodeURI and decodeURI functions are intended to work with complete URIs; they assume that any reserved characters in the URI are intended to have special meaning and so are not encoded. The encodeURIComponent and decodeURIComponent functions are intended to work with the individual component parts of a URI; they assume that any reserved characters represent text and so must be encoded so that they are not interpreted as reserved characters when the component is part of a complete URI.</p>
+<p><strong>escape </strong>(string)<br />
+The escape function is a property of the global object. It computes a new version of a String value in which certain characters have been replaced by a hexadecimal escape sequence.<br />
+For those characters being replaced whose code unit value is 0xFF or less, a two-digit escape sequence of the form %xx is used. For those characters being replaced whose code unit value is greater than 0xFF, a four-digit escape sequence of the form %uxxxx is used.</p>
+<p><strong>unescape </strong>(string)<br />
+The unescape function is a property of the global object. It computes a new version of a String value in which each escape sequence of the sort that might be introduced by the escape function is replaced with the character that it represents.</p>
+<p>Links:<br />
+<a href="http://www.ecmascript.org/docs.php" target="_blank">ECMAScript</a><br />
+<a href="http://www.w3schools.com/tags/ref_urlencode.asp" target="_blank">HTML URL Encoding Reference</a><br />
+<a href="http://www.json.org/" target="_blank">JSON</a><br />
+<a href="http://www.prototypejs.org/" target="_blank">Prototype Js Framework</a><br />
+<a href="https://developer.mozilla.org/en/Core_JavaScript_1.5_Reference" target="_blank">Javascript Reference</a></p>

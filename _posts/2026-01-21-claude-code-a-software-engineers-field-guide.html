@@ -1,0 +1,115 @@
+---
+title: "Claude Code: A Software Engineer's Field Guide"
+date: 2026-01-21 10:04:00 -0800
+categories: ["tech"]
+tags: ["AI agents", "ai coding", "ai for developers", "AI Pair Programmer", "anthropic", "Anthropic Claude", "automation", "Claude Code", "CLI", "Codebase Context", "debugging", "developer tools", "Engineering Workflow", "Future of Coding", "JetBrains", "LLMs", "MCP", "Model Context Protocol", "node.js", "Pair Programming", "Prisma", "productivity", "Programming Efficiency", "Redis", "Refactoring", "software development", "software engineering", "Tech Guide", "Terminal Tools", "VS Code"]
+wp_id: 3629
+render_with_liquid: false
+---
+<p>I've spent the last few months living in Claude Code. If you're wondering if it's worth the hype, the answer is yes—but probably not for the reasons you think. It isn't just a better autocomplete. It’s more like a competent pair programmer that actually reads your whole codebase, runs your terminal commands, and never needs a coffee break.</p>
+<p>This is the guide I wanted when I started: a practical, no-fluff look at how to actually use it.</p>
+<h2 id="what-claude-code-actually-is">What Claude Code actually is</h2>
+<p>Claude Code is Anthropic's CLI that lives in your terminal. Unlike a browser window where you're constantly copy-pasting snippets, this has:</p>
+<ul><li><strong>Full filesystem access</strong>: It reads, writes, and searches your actual files.</li>
+
+<li><strong>Shell execution</strong>: It runs your tests, build scripts, and linter.</li>
+
+<li><strong>Deep context</strong>: It understands how your project is wired together, not just the file you have open.</li>
+
+<li><strong>Agentic behavior</strong>: It can plan a five-step refactor and just... do it.</li>
+</ul>
+<p>The mental shift: Stop treating it like a chatbot. Start treating it like an agent sharing your terminal.</p>
+<h2 id="setup">Setup</h2>
+<pre class="wp-block-code"><code>npm install -g @anthropic-ai/claude-code
+</code></pre>
+<p>Run&nbsp;<code>claude</code>&nbsp;to authenticate. Once you're through the OAuth flow, you're in the REPL.</p>
+<h3 id="ide-integration">IDE Integration</h3>
+<p>Claude Code works with VS Code and JetBrains. If you use the extension, it runs in a side panel and automatically tracks which file you're looking at. This is huge—it means Claude always knows your current "focus."</p>
+<h2 id="the-repl-your-new-home-base">The REPL: Your new home base</h2>
+<p>Launch it from your project root:</p>
+<pre class="wp-block-code"><code>cd ~/projects/my-api
+claude
+</code></pre>
+<p>Now you're in an interactive session. Claude can see your files, run your tests, and check your git history.</p>
+<h3 id="how-to-talk-to-it">How to talk to it</h3>
+<p><strong>Ask about the architecture:</strong></p>
+<pre class="wp-block-code"><code>&gt; How does auth work here?
+</code></pre>
+<p>Claude won't give you a generic "JWTs are common" answer. It will find your&nbsp;<code>auth.ts</code>, see your Redis implementation, and explain your specific refresh token logic.</p>
+<p><strong>Request a change:</strong></p>
+<pre class="wp-block-code"><code>&gt; Add rate limiting to /api/users using our Redis client.
+</code></pre>
+<p>It finds the endpoint, reads your Redis config, writes the middleware, and shows you a diff. You just hit 'y' to apply it.</p>
+<p><strong>Debug a failure:</strong></p>
+<pre class="wp-block-code"><code>&gt; The tests are failing. Fix them.
+</code></pre>
+<p>It runs the suite, reads the stack trace, finds the bug, and patches it.</p>
+<h2 id="slash-commands-that-matter">Slash commands that matter</h2>
+<figure class="wp-block-table"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>/help</code></td><td>The basics</td></tr><tr><td><code>/compact</code></td><td>Squashes history to save on token costs</td></tr><tr><td><code>/cost</code></td><td>See what you've spent this session</td></tr><tr><td><code>/init</code></td><td><strong>Crucial.</strong>&nbsp;Generates a&nbsp;<code>CLAUDE.md</code>&nbsp;for your project</td></tr><tr><td><code>/memory</code></td><td>See what Claude "remembers" about your preferences</td></tr></tbody></table></figure>
+<p>Run&nbsp;<code>/init</code>&nbsp;immediately. It creates a&nbsp;<code>CLAUDE.md</code>&nbsp;file that acts as a "manual" for Claude. It’s where you store your project's soul: its conventions, its quirks, and its build commands.</p>
+<h2 id="claudemd-the-secret-sauce">CLAUDE.md: The secret sauce</h2>
+<p>Think of&nbsp;<code>CLAUDE.md</code>&nbsp;as documentation written for an AI, not a human. Here’s a real-world example for a Node API:</p>
+<pre class="wp-block-code"><code># Project: Inventory API
+
+## Architecture
+- Express + Prisma (PostgreSQL)
+- Redis for sessions
+- JWT with rotation
+
+## Conventions
+- Logic lives in `/src/services/`, not controllers
+- Use Prisma for everything—no raw SQL
+- Throw `AppError` instances for global handling
+
+## Commands
+- `npm run dev` — start server
+- `npm test` — run Jest
+- `npm run db:migrate` — Prisma migrations
+</code></pre>
+<p>If you tell Claude "Prisma only," it will never hallucinate a raw SQL query.</p>
+<h2 id="permission-modes">Permission modes</h2>
+<ul><li><strong>Default</strong>: Claude asks before doing anything. Good for starting out.</li>
+
+<li><strong>Auto-approve</strong>: You give it the green light for certain actions (like reading files). Speeds things up significantly.</li>
+
+<li><strong>Plan mode</strong>: Claude writes a plan first. You approve the plan, then it executes. Best for big refactors.</li>
+</ul>
+<h2 id="real-world-workflows">Real-world workflows</h2>
+<h3 id="1-onboarding">1. Onboarding</h3>
+<p>Instead of reading source files for two hours, just ask:&nbsp;<code>&gt; Trace the path of a payment from the HTTP handler to the DB.</code></p>
+<h3 id="2-feature-work">2. Feature work</h3>
+<p>Be specific:&nbsp;<code>&gt; Add pagination to GET /api/products. Use cursor-based (product ID). Follow the pattern in /api/orders.</code>&nbsp;Claude copies your existing style perfectly.</p>
+<h3 id="3-debugging">3. Debugging</h3>
+<p><code>&gt; This test is failing: [paste error]. Fix the rounding issue.</code>&nbsp;It’s surprisingly good at spotting floating-point errors or off-by-one bugs.</p>
+<h3 id="4-refactoring">4. Refactoring</h3>
+<p><code>&gt; Extract the email logic from UserRepository into a new NotificationService. Update all callers.</code>&nbsp;This is where it shines. It handles the tedious "find and replace" across 10 files and runs tests to make sure it didn't break anything.</p>
+<h2 id="headless-mode">Headless mode</h2>
+<p>You can run Claude as a one-off command with&nbsp;<code>-p</code>:</p>
+<pre class="wp-block-code"><code><em># Find all TODOs</em>
+claude -p "List all TODOs with line numbers" --output-format json
+
+<em># Generate a changelog</em>
+claude -p "Make a changelog from git commits since v2.0" &gt; CHANGELOG.md
+</code></pre>
+<h2 id="mcp-connecting-to-the-world">MCP: Connecting to the world</h2>
+<p>Model Context Protocol (MCP) lets Claude talk to your database, your Jira, or your Sentry. Once you add a server to&nbsp;<code>~/.claude/settings.json</code>, you can ask:&nbsp;<code>&gt; What's the schema for the orders table? Are we missing any indexes?</code></p>
+<h2 id="security">Security</h2>
+<p>Claude has shell access. Don't be reckless.</p>
+<ol><li><strong>Don't run it in your home directory.</strong>&nbsp;Keep it scoped to the project.</li>
+
+<li><strong>Use&nbsp;<code>.claudeignore</code>.</strong>&nbsp;Block it from seeing&nbsp;<code>.env</code>&nbsp;files, SSH keys, or secrets.</li>
+
+<li><strong>Read the diffs.</strong>&nbsp;Before you hit 'y', actually look at the code it wrote.</li>
+</ol>
+<h2 id="my-daily-routine">My daily routine</h2>
+<ul><li><strong>Morning</strong>:&nbsp;<code>claude -p "Summarize my git commits from yesterday"</code>&nbsp;for standup.</li>
+
+<li><strong>Before PRs</strong>:&nbsp;<code>&gt; Review my changes for security issues or missing error handling.</code></li>
+
+<li><strong>When stuck</strong>: I use it as a rubber duck. Explaining the problem to Claude often helps me find the fix myself.</li>
+</ul>
+<h2 id="final-thoughts">Final thoughts</h2>
+<p>The engineers who love Claude Code aren't the ones looking for a "magic button." They're the ones who treat it like a junior dev that happens to be incredibly fast.</p>
+<p>You still need to know your codebase. You still need to review the code. But the distance between "I have an idea" and "it's shipped" just got a whole lot shorter.</p>
+<p><em>Docs:&nbsp;<a href="https://docs.anthropic.com/claude-code" target="_blank" rel="noopener nofollow" title="">docs.anthropic.com/claude-code</a></em></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"A tool is only as powerful as your understanding of it; mastery of the 'how' is what determines the quality of the 'what'."-Rushi</div>

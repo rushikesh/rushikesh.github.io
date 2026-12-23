@@ -1,0 +1,21 @@
+---
+title: "Yahoo Pipes: LowerCase UpperCase Text"
+date: 2013-03-12 19:34:24 -0800
+categories: ["tech"]
+tags: ["capitals", "LowerCase", "Perl", "pipes", "regex", "regular expressions", "UpperCase", "yahoo", "Yahoo Pipes"]
+wp_id: 1453
+render_with_liquid: false
+---
+<p><a href="http://pipes.yahoo.com/pipes/" target="_blank">Yahoo Pipes</a> is an amazing tool. However there are few things that are not quite straight forward for the non-programmer. Here in I show you you how to convert a given text into all upper case and all lower case. We would be using the "String Regex" module to accomplish this task. Yahoo Pipes Regex is similar on the lines of Perl languages Regex. We use the following constructs:</p>
+<p> \U          uppercase till \E<br />
+ \L          lowercase till \E<br />
+ \E          end case modification </p>
+<p>Here is a full blown example:</p>
+<p><a href="http://pipes.yahoo.com/pipes/pipe.info?_id=d4e31803e737048b867303386c746cf9" target="_blank">http://pipes.yahoo.com/pipes/pipe.info?_id=d4e31803e737048b867303386c746cf9</a><br />
+<a href="/wp-content/uploads/2013/03/locase1.png" target="_blank"><img loading="lazy" src="/wp-content/uploads/2013/03/locase1.png" alt="" title="locase" width="585" height="649" class="alignleft size-full wp-image-1458" /></a></p>
+<p><a href="http://pipes.yahoo.com/pipes/pipe.info?_id=8cd678ba8b5b15e8f03742fc17542d4f" target="_blank">http://pipes.yahoo.com/pipes/pipe.info?_id=8cd678ba8b5b15e8f03742fc17542d4f</a><br />
+<a href="/wp-content/uploads/2013/03/upcase1.png" target="_blank"><img loading="lazy" src="/wp-content/uploads/2013/03/upcase1.png" alt="" title="upcase" width="576" height="652" class="alignleft size-full wp-image-1459" /></a></p>
+<p>Links:<br />
+<a href="http://pipes.yahoo.com/pipes/pipe.info?_id=8cd678ba8b5b15e8f03742fc17542d4f" target="_blank">Yahoo Pipes: Convert To UpperCase Example</a><br />
+<a href="http://pipes.yahoo.com/pipes/pipe.info?_id=d4e31803e737048b867303386c746cf9" target="_blank">Yahoo Pipes: Convert To LowerCase Example</a><br />
+<a href="http://www.xav.com/perl/lib/Pod/perlre.html" target="_blank">Perl Regex Reference</a></p>

@@ -1,0 +1,112 @@
+---
+title: "KISS with AI"
+date: 2026-04-20 08:52:27 -0800
+categories: ["tech"]
+tags: ["ai", "ai safety", "code maintainability", "code quality", "code review", "coding assistants", "copilot", "critical thinking", "cursor", "developer productivity", "engineering best practices", "hallucinations", "human in the loop", "kiss principle", "learning", "llm", "prompt engineering", "software craftsmanship", "software development", "software engineering", "Spec-Driven Development", "technical debt", "yagni"]
+wp_id: 3810
+render_with_liquid: false
+---
+<blockquote class="wp-block-quote"><p>"Keep It Simple" is old advice. It got interesting again the moment anyone could generate 500 lines of code in 30 seconds.</p>
+</blockquote>
+<p>KISS says systems and tasks should be as straightforward as possible. No unnecessary complexity. Fewer moving parts, fewer things to break, fewer things to hold in your head. It was good advice when we typed every character by hand. It is better advice now that we don't.</p>
+<p>The reason is simple: the cost of&nbsp;<em>producing</em>&nbsp;code and content has dropped to near zero. The cost of&nbsp;<em>understanding</em>,&nbsp;<em>reviewing</em>, and&nbsp;<em>maintaining</em>&nbsp;it has not. Those two costs used to be coupled. AI decoupled them. If you don't adjust, you get swamped: more code, more docs, more options, more abstractions, more Slack threads, all of it plausible, none of it vetted.</p>
+<p>The point of this post is to argue that with AI in the loop, KISS is no longer a style preference. It is the only way to keep working at this tempo without shipping garbage.</p>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#why-simple-wins-harder-now">Why simple wins harder now</a></li>
+
+<li><a href="#software-development-with-ai">Software development with AI</a><ul><li><a href="#keep-things-organised">Keep things organised</a></li>
+
+<li><a href="#stay-in-the-loop-test-qa-otherwise-who-is-this-for">Stay in the loop. Test. QA. Otherwise who is this for?</a></li>
+
+<li><a href="#read-you-cant-trust-anything-it-says">READ. You can't trust anything it says.</a></li>
+
+<li><a href="#dont-outsource-your-learning">Don't outsource your learning</a></li>
+
+<li><a href="#do-not-let-loc-grow">DO NOT LET LOC GROW</a></li>
+
+<li><a href="#just-because-you-can-doesnt-mean-you-should">Just because you can doesn't mean you should</a></li>
+
+<li><a href="#co-design-things">Co-design things</a></li>
+</ul>
+</li>
+
+<li><a href="#general-tasks-with-ai">General tasks with AI</a></li>
+
+<li><a href="#what-winning-actually-looks-like">What "winning" actually looks like</a></li>
+</ul>
+<h2 id="why-simple-wins-harder-now">Why simple wins harder now</h2>
+<p>A few things have changed in the last two years that are worth naming.</p>
+<p><strong>Generation is cheap, reasoning is not.</strong>&nbsp;LLMs are extremely good at producing text that looks like the right answer. They are not reliably good at producing the right answer. When the text is long and ornate, you can't tell the difference at a glance. When it is short and dumb, you can.</p>
+<p><strong>Your review budget is fixed.</strong>&nbsp;You have the same number of hours in a day you did before. If you let the model 10x your output, you have to 10x your review capacity, which you can't. So the ratio of code-you-actually-understand to code-you-shipped drops. That is the failure mode.</p>
+<p><strong>The model gets worse as context bloats.</strong>&nbsp;Longer files, deeper class hierarchies, and tangled prompts all hurt the model in the same ways they hurt a new hire. A neatly organized 200-line module is a better collaborator than a sprawling 2,000-line one.</p>
+<p><strong>There is now evidence this matters in practice.</strong>&nbsp;METR's 2025 randomized trial with experienced open-source developers using Cursor found that the devs&nbsp;<em>thought</em>&nbsp;they were 20% faster with AI and were in fact about 19% slower. GitClear's multi-year analysis of billions of lines of code has shown rising "churn" (code deleted within weeks of being written) tracking the adoption of AI assistants. NYU's Copilot study famously found that roughly 40% of its suggestions contained security-relevant bugs in CWE scenarios. None of these studies say "AI is bad." They say, consistently, that AI makes it easy to move fast in a direction you didn't check.</p>
+<p>Simple is how you check.</p>
+<h2 id="software-development-with-ai">Software development with AI</h2>
+<p>Seven rules. Each one is a thing I've watched fail in real teams, including my own.</p>
+<h3 id="keep-things-organised">Keep things organised</h3>
+<p>Small files. Clear boundaries. One concept per module. Obvious names. A README that tells a new person (or a new chat session) what this place is for.</p>
+<p>This is not aesthetics. A model reading a tidy 150-line file can reason about it. A model reading a 1,500-line file with three responsibilities tangled together will hallucinate. So will you. The organization you do up front is the leverage you spend later, every time you come back to the code with an agent.</p>
+<p>Practical rule: if you wouldn't trust a junior engineer to understand the file in 10 minutes, don't expect the model to either.</p>
+<h3 id="stay-in-the-loop-test-qa-otherwise-who-is-this-for">Stay in the loop. Test. QA. Otherwise who is this for?</h3>
+<p>The temptation is to let the agent run, merge the PR, and move on. Resist it. You are the one who has to answer the pager, not the model.</p>
+<p>Klarna said in 2024 that its AI-first customer service experiment produced worse outcomes than humans and started rehiring. That wasn't a technology failure. That was a people-in-the-loop failure. Nobody was reading the transcripts closely enough to catch the drift.</p>
+<p>Concrete things that help:</p>
+<ul><li>Write the tests yourself, or at least review them line by line. AI-written tests that pass are the easiest lie in software.</li>
+
+<li>Run the thing. Actually click the button. Agents are fluent liars about whether code works.</li>
+
+<li>Keep a QA pass separate from the author pass, even if both are you.</li>
+</ul>
+<p>If you can't name who this change is&nbsp;<em>for</em>&nbsp;and how you'll know it helped them, you're not building software, you're decorating a repo.</p>
+<h3 id="read-you-cant-trust-anything-it-says">READ. You can't trust anything it says.</h3>
+<p>Read the diff. Read the citations. Read the error message. Read the docs it paraphrased.</p>
+<p>Hallucinations are not a rare edge case. They're the default behavior of a model that is&nbsp;<em>always</em>&nbsp;trying to sound plausible, and has no internal concept of "I don't know." This shows up as:</p>
+<ul><li>Invented library functions that would be perfect if they existed.</li>
+
+<li>Package names that are close to real ones. Attackers have started registering the hallucinated names; the term is slopsquatting.</li>
+
+<li>Citations to papers that sort of sound like real papers.</li>
+
+<li>Confident claims about your own codebase that are wrong because the model never actually looked.</li>
+</ul>
+<p>The habit to build is boring: every non-trivial claim gets verified against primary source. Every imported symbol gets clicked through. Every new dependency gets looked at on the registry. This takes five minutes and saves weeks.</p>
+<h3 id="dont-outsource-your-learning">Don't outsource your learning</h3>
+<p>This is the quiet one. You can ship for a while without understanding what you shipped. You can't&nbsp;<em>grow</em>&nbsp;that way.</p>
+<p>A Microsoft/CMU study in 2025 looked at knowledge workers using generative AI and found a clean pattern: higher confidence in the AI correlated with reduced critical thinking effort. People stopped checking because the output felt right. Over time, they also stopped being able to tell when it wasn't.</p>
+<p>The rule I give myself: if I let the agent write something I could not have written, I have to read until I could. Not "skim until it compiles."&nbsp;<em>Could I defend this in a code review without the chat open?</em>&nbsp;If no, I'm in debt.</p>
+<p>Learning is the asset. Code is the byproduct. Don't trade the asset for the byproduct.</p>
+<h3 id="do-not-let-loc-grow">DO NOT LET LOC GROW</h3>
+<p>Every new line is a liability. Bugs, tests, docs, security surface, onboarding cost, review load, merge conflicts. It all scales with lines of code.</p>
+<p>AI tips this balance badly in the wrong direction, because generating more is easier than generating less. Ask for "a utility function" and you get a class, a factory, an interface, three overloads, a config object, and 40 lines of docstring. None of it asked for.</p>
+<p>So push back. Hard.</p>
+<ul><li>Start every review with:&nbsp;<em>what can I delete?</em></li>
+
+<li>If the diff is larger than the problem, reject it and ask again.</li>
+
+<li>Prefer small, in-place edits over new files, new modules, new abstractions.</li>
+
+<li>A two-line fix is a two-line fix. Not a refactor.</li>
+</ul>
+<p>The single best question you can ask an AI pair is "is there a simpler version of this that does the same thing?" It will usually find one. It just won't offer it unprompted.</p>
+<h3 id="just-because-you-can-doesnt-mean-you-should">Just because you can doesn't mean you should</h3>
+<p>In five minutes you can add a dashboard. A retry queue. A plugin system. An admin page. A feature flag framework. A cache.</p>
+<p>You probably shouldn't.</p>
+<p>YAGNI ("you aren't gonna need it") was already the right call in 2005. In 2026, with generation nearly free, it is the only thing standing between your team and a product nobody understands. Every feature you add now is one you have to maintain, support, document, and eventually delete. The agent won't delete it for you.</p>
+<p>A useful filter: would a reasonable engineer, given the same two hours&nbsp;<em>without</em>&nbsp;AI, have built this? If no, you probably built it because you could, not because you should.</p>
+<h3 id="co-design-things">Co-design things</h3>
+<p>Don't prompt the model after you've decided. Think&nbsp;<em>with</em>&nbsp;it, early, while the decision is still cheap.</p>
+<p>The failure pattern is: human writes a vague one-liner, agent generates 400 lines, human reviews 400 lines. The correct pattern is: human and agent sketch the shape first, argue about tradeoffs, agree on a small plan, then generate.</p>
+<p>Spec-first work (OpenSpec, ADRs, design docs, even a five-bullet Notion page) is underrated right now precisely because AI makes it feel skippable. It isn't. The spec is where the real thinking happens. The code is just the consequence. If the spec is wrong, more code won't save you, it'll just bury you faster.</p>
+<h2 id="general-tasks-with-ai">General tasks with AI</h2>
+<p>Beyond code, the same principle holds. A few rules I use for everything else (writing, research, planning, email, slides):</p>
+<p><strong>Decide first, then ask.</strong>&nbsp;If you don't know what you want, the model will confidently invent a want for you. Spend the 60 seconds to write down the goal before the first prompt. Most bad AI output starts with a bad request.</p>
+<p><strong>Give it the actual context, not a hope.</strong>&nbsp;Paste the doc. Paste the error. Paste the data. Models are not psychic, and "you know the thing I mean" is not a prompt. If giving context feels like too much work, that is a signal the task isn't well-defined yet.</p>
+<p><strong>Short loops over long prompts.</strong>&nbsp;Three exchanges of 50 words beat one prompt of 500. You steer better when you're close to the wheel.</p>
+<p><strong>Stop when you have enough, not when it stops talking.</strong>&nbsp;Models will happily keep generating. That's a feature of sampling, not a sign of value. The last paragraph is almost always skippable.</p>
+<p><strong>Treat it like a smart junior, not an oracle.</strong>&nbsp;A smart junior is fast, tireless, occasionally brilliant, and will confidently do the wrong thing if you don't check. That is exactly the relationship.</p>
+<p><strong>Write in your own voice at the end.</strong>&nbsp;Drafts from a model are starting points. If you ship them raw, your reader can tell, and so can you in six months when you can't remember what you actually think.</p>
+<h2 id="what-winning-actually-looks-like">What "winning" actually looks like</h2>
+<p>I don't think the people who win with AI are the ones generating the most. I think they're the ones whose output you can still recognize as theirs. Same taste, same judgement, same restraint, just with more of it, faster.</p>
+<p>The tools are incredible. They will keep getting more incredible. That's exactly why the discipline has to go up, not down. KISS isn't a retreat from AI. It's how you stay the author of your own work while using it.</p>
+<p>Keep it small. Keep it yours. Read everything. Delete what you can. The rest is noise.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"KISS with AI."-Rushi</div>

@@ -1,0 +1,32 @@
+---
+title: "Using Closure Compiler in Java Code"
+date: 2016-01-13 21:57:03 -0800
+categories: ["tech"]
+tags: ["closure", "closurecompiler", "es5", "java", "javascript", "minify"]
+wp_id: 2650
+render_with_liquid: false
+---
+<p>The <a href="https://developers.google.com/closure/compiler/" target="_blank">Closure Compiler</a> is a tool for making JavaScript download and run faster. It is a true compiler for JavaScript. Instead of compiling from a source language to machine code, it compiles from JavaScript to better JavaScript.<br />
+Closure Compiler does the following:</p>
+<ul>
+<li>parses your JavaScript</li>
+<li>analyzes it</li>
+<li>removes dead code</li>
+<li>rewrites and minimizes what's left</li>
+<li>checks syntax, variable references, and types, and warns about common JavaScript pitfalls.</li>
+</ul>
+<p>The following page discuss on how to use the Closure Compiler in your java code:<br />
+<a href=" https://gist.github.com/jabley/1262250" target="_blank"><br />
+https://gist.github.com/jabley/1262250</a></p>
+<p>However, there is another simpler way to get the job done. Just like how you invoke the closure compiler from command line, do the same thing, but provide the commandline arguments as a array of strings:</p>
+<p>This is how you typically invoke it from command-line</p>
+<pre><code class="language-bash">java -jar compiler.jar  --language_out  ES5  --js  input1.js  input2.js  --js_output_file  output.min.js </code></pre>
+<p>The following is another super easy way to use in your java code:<br />
+For the observant dev, it is obvious that all we are doing here is provide the array of arguments the same way we would provide in the command-line util. The errors and warnings while processing the js files will be written to the standard output. </p>
+<pre><code class="language-java">//have the closure compilerjar on your classpath
+import com.google.javascript.jscomp.CommandLineRunner;
+String[] arguments = {"--language_out","ES5","--js","input1.js","input2.js","--js_output_file","output.min.js"}; 
+CommandLineRunner.main(arguments);</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Keep Learning.”<br />
+-Rushi
+</div>

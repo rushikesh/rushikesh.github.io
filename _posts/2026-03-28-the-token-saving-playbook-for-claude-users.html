@@ -1,0 +1,132 @@
+---
+title: "The Token-Saving Playbook for Claude Users"
+date: 2026-03-28 13:12:19 -0800
+categories: ["tech"]
+tags: ["ai", "AI Productivity", "ai tools", "anthropic", "claude", "Claude Code", "llm", "LLM Tips", "productivity", "prompt engineering", "RTK", "Tips", "Token Management", "token optimization", "Tokens", "Usage Limits"]
+wp_id: 3746
+render_with_liquid: false
+---
+<p>Most people blame Claude for strict limits. The blame is justified to an extent. Until Anthropic eases its usage limits, users are better off optimizing token usage.</p>
+<p>All you need to do is use tokens wisely, but not everyone knows how to do that and ends up losing a lot of tokens and money as a result.</p>
+<p>Here are some of my habits that will save you a ton of tokens.</p>
+<h2 id="but-first--what-is-a-token">But First — What Is a Token?</h2>
+<p>A token is the unit Claude uses to measure text. It's not a word, and it's not a character — it's somewhere in between.</p>
+<p>Roughly,&nbsp;<strong>1 token ≈ 3/4 of a word</strong>. A short, common word like "the" is one token. A longer word like "optimization" might be split into two or three tokens.</p>
+<p>Here's a quick example. Take this sentence:</p>
+<pre class="wp-block-code"><code>"Claude counts tokens, not messages."
+</code></pre>
+<p>That breaks down into&nbsp;<strong>7 tokens</strong>:&nbsp;<code>Claude</code>&nbsp;|&nbsp;<code>counts</code>&nbsp;|&nbsp;<code>tokens</code>&nbsp;|&nbsp;<code>,</code>&nbsp;|&nbsp;<code>not</code>&nbsp;|&nbsp;<code>messages</code>&nbsp;|&nbsp;<code>.</code></p>
+<p>A typical paragraph of ~100 words costs around 130–140 tokens. Every token you send and every token Claude sends back counts toward your usage limit. That's why all the tips below focus on reducing unnecessary tokens on both sides of the conversation.</p>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol><li><a href="#1-edit-your-prompt-dont-send-a-follow-up">Edit Your Prompt. Don't Send a Follow-Up</a></li>
+
+<li><a href="#2-start-a-fresh-chat-every-1520-messages">Start a Fresh Chat Every 15–20 Messages</a></li>
+
+<li><a href="#3-batch-your-questions-into-one-message">Batch Your Questions Into One Message</a></li>
+
+<li><a href="#4-upload-recurring-files-to-projects">Upload Recurring Files to Projects</a></li>
+
+<li><a href="#5-set-up-memory--user-preferences">Set Up Memory &amp; User Preferences</a></li>
+
+<li><a href="#6-turn-off-features-youre-not-actively-using">Turn Off Features You're Not Actively Using</a></li>
+
+<li><a href="#7-use-haiku-for-simple-tasks">Use Haiku for Simple Tasks</a></li>
+
+<li><a href="#8-spread-your-work-across-the-day">Spread Your Work Across the Day</a></li>
+
+<li><a href="#9-work-during-off-peak-hours">Work During Off-Peak Hours</a></li>
+
+<li><a href="#10-use-rtk-rust-token-killer-to-compress-shell-output">Use RTK (Rust Token Killer) to Compress Shell Output</a></li>
+</ol>
+<h2 id="1-edit-your-prompt-dont-send-a-follow-up">1. Edit Your Prompt. Don't Send a Follow-Up</h2>
+<p>When Claude doesn't get your thoughts right, you might feel tempted to send:</p>
+<ul><li>"No, I meant [your message]"</li>
+
+<li>"Ugh, that's not what I wanted [your message]"</li>
+</ul>
+<p><strong>Don't do that!</strong></p>
+<p>Every subsequent message is added to the conversation history. Claude re-reads ALL of it every turn — burning tokens on context that didn't even help.</p>
+<p><strong>Token cost per message</strong>&nbsp;= all previous messages + your new one.</p>
+<blockquote class="wp-block-quote"><p>Total = S × N(N+1) / 2</p>
+
+<p>(S = avg tokens per exchange, N = message count)</p>
+</blockquote>
+<p>At ~500 tokens per exchange:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Messages</th><th>Tokens Burned</th></tr></thead><tbody><tr><td>5</td><td>7.5K</td></tr><tr><td>10</td><td>27.5K</td></tr><tr><td>20</td><td>105K</td></tr><tr><td>30</td><td>232K</td></tr></tbody></table></figure>
+<p><strong>Message 30 costs 31x more than message 1.</strong></p>
+<p>Instead: click&nbsp;<strong>Edit</strong>&nbsp;on your original message → fix it → regenerate. The old exchange gets replaced, not stacked.</p>
+<h2 id="2-start-a-fresh-chat-every-15%E2%80%9320-messages">2. Start a Fresh Chat Every 15–20 Messages</h2>
+<p>In the previous section, I showed how token costs grow with every message. Ideally, you should start a new chat every 15–20 messages.</p>
+<p>Now imagine a chat with 100+ messages. At ~500 tokens per exchange, that's over&nbsp;<strong>2.5 million tokens</strong>&nbsp;burned — most of it just re-reading old history.</p>
+<p>One developer tracked his usage and found that&nbsp;<strong>98.5% of tokens</strong>&nbsp;were spent on re-reading the history. Only&nbsp;<strong>1.5%</strong>&nbsp;went toward actually outputting the result.</p>
+<p>When a chat gets long → ask Claude to summarize everything → copy it → new chat → paste as first message.</p>
+<h2 id="3-batch-your-questions-into-one-message">3. Batch Your Questions Into One Message</h2>
+<p>Many people believe that splitting questions into separate messages leads to better results. Almost always, the opposite is true.</p>
+<ul><li>Three separate prompts = three context loads.</li>
+
+<li>One prompt with three tasks = one context load.</li>
+</ul>
+<p>You save tokens twice: fewer context reloads, and you stay further from hitting your limit.</p>
+<p><strong>Instead of:</strong></p>
+<pre class="wp-block-code"><code>"Summarize this article"
+"Now list the main points"
+"Now suggest a headline"
+</code></pre>
+<p><strong>Write:</strong></p>
+<pre class="wp-block-code"><code>"Summarize this article, list the main points, and suggest a headline."
+</code></pre>
+<p>Bonus: the answers often turn out better because Claude immediately sees the full picture.</p>
+<p>Three questions. One prompt. Always!</p>
+<h2 id="4-upload-recurring-files-to-projects">4. Upload Recurring Files to Projects</h2>
+<p>If you upload the same PDF to multiple chats, Claude re-tokenizes that document every single time.</p>
+<p>Use the&nbsp;<strong>Projects</strong>&nbsp;feature instead. Upload your file once → it gets cached. Every new conversation inside that project references it without burning tokens again.</p>
+<p>Cached project content doesn't eat into your usage when you access it repeatedly.</p>
+<p>If you work with contracts, briefs, style guides, or any long docs — this alone could cut your token spend dramatically.</p>
+<h2 id="5-set-up-memory--user-preferences">5. Set Up Memory &amp; User Preferences</h2>
+<p>Every new chat without saved context wastes 3–5 messages on setup: "I'm a marketer, I write in a casual style, I prefer short paragraphs..."</p>
+<p>You've probably seen people start every prompt with "Act as a..." — that's tokens burned on repeat.</p>
+<p>Claude can remember this permanently.</p>
+<p>Go to&nbsp;<strong>Settings</strong>&nbsp;→&nbsp;<strong>Memory and User Settings</strong>. Save your role, communication style, and settings once. Claude will automatically apply them to every new chat.</p>
+<h2 id="6-turn-off-features-youre-not-actively-using">6. Turn Off Features You're Not Actively Using</h2>
+<p>Web search, connectors, and "Explore" mode — all of these add tokens to every response, even if you don't need them.</p>
+<p>Writing your own content? Turn off the&nbsp;<strong>Search and Tools</strong>&nbsp;feature.</p>
+<p>The&nbsp;<strong>Advanced Thinking</strong>&nbsp;feature also consumes tokens. Keep it turned off by default. Only turn it on if your first attempt was unsatisfactory.</p>
+<p><strong>Rule:</strong>&nbsp;if you didn't turn a feature on intentionally, turn it off.</p>
+<h2 id="7-use-haiku-for-simple-tasks">7. Use Haiku for Simple Tasks</h2>
+<p>Grammar checking, brainstorming, formatting, quick translations, short answers — Haiku handles all of this at a much lower cost than Sonnet or Opus.</p>
+<p>Choosing the right model is the most important decision you make every day. Haiku for drafts and simple tasks → frees up 50–70% of your budget for tasks that truly require powerful models.</p>
+<p><strong>Mental model:</strong></p>
+<figure class="wp-block-table"><table><thead><tr><th>Model</th><th>Use Case</th><th>Cost</th></tr></thead><tbody><tr><td>Haiku</td><td>Quick tasks</td><td>Low</td></tr><tr><td>Sonnet</td><td>Real work</td><td>Medium</td></tr><tr><td>Opus</td><td>Deep thinking</td><td>High</td></tr></tbody></table></figure>
+<p>You don't need powerful models for simple tasks!</p>
+<h2 id="8-spread-your-work-across-the-day">8. Spread Your Work Across the Day</h2>
+<p>The Claude system uses a&nbsp;<strong>rolling 5-hour window</strong>. It does not reset at midnight — your limit gradually decreases.</p>
+<p>Messages sent at 9 a.m. will no longer count by 2 p.m.</p>
+<p>If you use up your entire limit during a single morning session, most of your daily limit will remain unused.</p>
+<p>Divide your day into 2–3 sessions: morning, afternoon, and evening. By the time you return, your previous usage is no longer counted, and you have a new limit.</p>
+<h2 id="9-work-during-off-peak-hours">9. Work During Off-Peak Hours</h2>
+<p>Starting&nbsp;<strong>March 26, 2026</strong>: Anthropic will now use up your 5-hour session limit more quickly during peak hours:</p>
+<blockquote class="wp-block-quote"><p><strong>5:00 AM to 11:00 AM Pacific Time / 8:00 AM to 2:00 PM Eastern Time</strong>&nbsp;on weekdays.</p>
+</blockquote>
+<p>Same query, same chat — but during peak hours, it impacts your limit more. Your weekly limit remains the same, but how it's distributed has changed.</p>
+<p>Running resource-intensive tasks in the evening or on weekends will significantly stretch your plan.</p>
+<p>If you're outside the U.S. (in Europe, Latin America, or Asia), peak hours may actually fall during your afternoon, so check the calculation based on time zones.</p>
+<h2 id="10-use-rtk-rust-token-killer-to-compress-shell-output">10. Use RTK (Rust Token Killer) to Compress Shell Output</h2>
+<p>Every time Claude Code runs a shell command —&nbsp;<code>git log</code>,&nbsp;<code>cat</code>,&nbsp;<code>npm test</code>,&nbsp;<code>grep</code>&nbsp;— the full, unfiltered output gets dumped into the context window. The model has to process all of it. And most of it is noise: commit metadata, GPG signatures, passing test boilerplate, decorative separators.</p>
+<p>One developer tracked a typical 30-minute session and found&nbsp;<strong>150,000 tokens</strong>&nbsp;burned — not on reasoning or code generation, but on reading command output.</p>
+<p><a href="https://github.com/rtk-ai/rtk">RTK</a>&nbsp;is a single Rust binary that sits between your AI agent and the shell. It intercepts command output and applies four compression strategies before the tokens hit the context window:</p>
+<ol><li><strong>Smart Filtering</strong>&nbsp;— strips comments, blank lines, boilerplate headers, and metadata the model will never act on.</li>
+
+<li><strong>Grouping</strong>&nbsp;— aggregates similar items. Instead of listing 47&nbsp;<code>.tsx</code>&nbsp;files individually, RTK outputs:&nbsp;<code>components/ (47 .tsx files)</code>.</li>
+
+<li><strong>Truncation</strong>&nbsp;— preserves the head and tail of long outputs while cutting the redundant middle. 200 passing tests become a count and the 3 failures.</li>
+
+<li><strong>Deduplication</strong>&nbsp;— collapses repeated entries. Five identical warning lines become one line with&nbsp;<code>(×5)</code>.</li>
+</ol>
+<p><strong>Real-world savings by operation:</strong></p>
+<figure class="wp-block-table"><table><thead><tr><th>Operation</th><th>Raw Tokens</th><th>With RTK</th><th>Savings</th></tr></thead><tbody><tr><td><code>git log</code></td><td>~4,200</td><td>~840</td><td>80%</td></tr><tr><td><code>git diff</code></td><td>~12,000</td><td>~960</td><td>92%</td></tr><tr><td><code>npm test</code>&nbsp;/&nbsp;<code>pytest</code></td><td>~6,000</td><td>~600</td><td>90%</td></tr><tr><td><code>grep</code>&nbsp;/&nbsp;<code>rg</code>&nbsp;(search)</td><td>~8,500</td><td>~1,700</td><td>80%</td></tr><tr><td><code>cat</code>&nbsp;/ file reads</td><td>~3,500</td><td>~1,050</td><td>70%</td></tr></tbody></table></figure>
+<p>The same 30-minute session drops from&nbsp;<strong>150K tokens to about 45K</strong>&nbsp;— a 70% reduction for the exact same work.</p>
+<p>Setup takes about 60 seconds. RTK's hook-first architecture means Claude Code doesn't need to prefix commands with&nbsp;<code>rtk</code>&nbsp;— a single&nbsp;<code>init</code>&nbsp;command installs a transparent hook that rewrites operations automatically. No workflow changes, no friction.</p>
+<p>The secondary benefit is context window quality. When the window isn't bloated with raw command output, the model's attention stays focused. More room for actual code, actual reasoning — and noticeably better results.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>At first, it will be very difficult to follow all the rules, but once you can apply them automatically, you'll hopefully never hit your limits or use them up a lot later.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"When working with LLMS, think in tokens."-Rushi</div>

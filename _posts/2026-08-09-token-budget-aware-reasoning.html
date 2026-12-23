@@ -1,0 +1,123 @@
+---
+title: "Token budget aware reasoning"
+date: 2026-08-09 12:47:54 -0800
+categories: ["tech"]
+tags: ["agent memory", "AI agents", "AI cost optimization", "Chain of Draft", "Chain-of-Thought", "llm", "LLM inference", "Model Routing", "OpenTelemetry", "prompt engineering", "Reasoning Models", "semantic caching", "TALE", "token aware reasoning", "token budget"]
+wp_id: 4060
+render_with_liquid: false
+---
+<p>Ask some reasoning models "What's 2+3?" and they'll chew through <a href="https://evalscope.readthedocs.io/en/v1.2.0/best_practice/think_eval.html" target="_blank" rel="noopener nofollow" title=""><strong>900+ tokens</strong></a> before telling you "5."</p>
+<p>That's like hiring a consultant who writes a ten-page memo to confirm the sky is blue, then bills you by the page.</p>
+<p>This is the problem <a href="https://arxiv.org/html/2412.18547v5" target="_blank" rel="noopener nofollow" title=""><strong>token-budget-aware reasoning</strong></a> solves. Here's what it is, why it matters, and how to actually use it.</p>
+<h2>Table of Contents</h2>
+<ul><li><a href="#a-30-second-primer">A 30-second primer</a></li>
+
+<li><a href="#the-what">The What</a></li>
+
+<li><a href="#the-why">The Why</a><ul><li><a href="#1-thinking-is-the-priciest-part-of-the-bill">1. Thinking is the priciest part of the bill</a></li>
+
+<li><a href="#2-models-overthink-the-easy-stuff">2. Models overthink the easy stuff</a></li>
+
+<li><a href="#3-a-lot-of-the-reasoning-is-filler">3. A lot of the "reasoning" is filler</a></li>
+</ul>
+</li>
+
+<li><a href="#the-how">The How</a><ul><li><a href="#level-1-fix-the-prompt">Level 1: Fix the prompt</a></li>
+
+<li><a href="#level-2-fix-the-architecture">Level 2: Fix the architecture</a></li>
+
+<li><a href="#level-3-measure-everything">Level 3: Measure everything</a></li>
+</ul>
+</li>
+
+<li><a href="#cheat-sheet">Cheat sheet</a></li>
+
+<li><a href="#the-bottom-line">The bottom line</a></li>
+</ul>
+<h2 id="a-30-second-primer">A 30-second primer</h2>
+<p>Two terms you need:</p>
+<ul><li><strong>Token:</strong> A chunk of text, roughly a piece of a word. AI models read and write in tokens, and you pay per token.</li>
+
+<li><strong>Reasoning model:</strong> A model that "thinks" step by step before it answers. That thinking is made of tokens too, and they're <a href="https://developers.openai.com/api/docs/guides/reasoning" target="_blank" rel="noopener nofollow" title="">billed as <strong>output tokens</strong></a>, the expensive kind.</li>
+</ul>
+<p>So every bit of internal "hmm, let me think about this" shows up on your bill.</p>
+<h2 id="the-what">The What</h2>
+<p><strong>Token-budget-aware reasoning means giving the model a thinking allowance that matches the difficulty of the problem.</strong></p>
+<ul><li>Easy question → small budget.</li>
+
+<li>Hard problem → room to think.</li>
+</ul>
+<p>The goal is simple: stop paying for thinking you don't need, without hurting answer quality.</p>
+<h2 id="the-why">The Why</h2>
+<h3 id="1-thinking-is-the-priciest-part-of-the-bill">1. Thinking is the priciest part of the bill</h3>
+<p>On OpenAI's standard models, output tokens cost <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow" title=""><strong>six times</strong></a> more than input tokens. Google's Gemini bills its thinking tokens <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener nofollow" title="">at the output rate</a> too. If your AI costs jumped after switching to a reasoning model, this is usually the culprit.</p>
+<h3 id="2-models-overthink-the-easy-stuff">2. Models overthink the easy stuff</h3>
+<p>Reasoning models can use many times more tokens than regular models to reach the same answer, and <a href="https://evalscope.readthedocs.io/en/v1.2.0/best_practice/think_eval.html" target="_blank" rel="noopener nofollow" title="">most of that waste happens on simple questions</a> (hello again, 2+3).</p>
+<h3 id="3-a-lot-of-the-reasoning-is-filler">3. A lot of the "reasoning" is filler</h3>
+<p>Researchers tested this with a technique called <a href="https://arxiv.org/html/2502.18600v1" target="_blank" rel="noopener nofollow" title=""><strong>Chain of Draft</strong></a>, which limits every reasoning step to five words or fewer. If accuracy holds up, the cut words weren't doing real work.</p>
+<p>The results:</p>
+<ul><li><strong>Sports trivia (Claude 3.5 Sonnet):</strong> Tokens dropped from 190 to just 14, and accuracy actually <em>rose</em>, from 93.2% to 97.3%.</li>
+
+<li><strong>Coin-flip logic puzzles:</strong> Accuracy stayed at a perfect 100% while tokens fell by 68–86%.</li>
+
+<li><strong>Math word problems:</strong> Here's the exception. Models gave up about 4 points of accuracy for an 80% token saving.</li>
+</ul>
+<p><strong>Takeaway:</strong> What kind of task you're running matters more than which model you use. Test compression per task type before you roll it out.</p>
+<h2 id="the-how">The How</h2>
+<p>There are two levels to work at: <strong>the prompt</strong> (quick wins) and <strong>the architecture</strong> (big wins).</p>
+<h3 id="level-1-fix-the-prompt">Level 1: Fix the prompt</h3>
+<p><strong>Let the model set its own budget.</strong> A method called <a href="https://arxiv.org/html/2412.18547v5" target="_blank" rel="noopener nofollow" title=""><strong>TALE-EP</strong></a> works in two steps:</p>
+<ol><li><strong>Estimate:</strong> Ask the model how many tokens it thinks it needs for this problem.</li>
+
+<li><strong>Constrain:</strong> Put that number into the real prompt as a hard budget.</li>
+</ol>
+<p>On GPT-4o-mini across seven datasets, this cut output tokens by <a href="https://arxiv.org/html/2412.18547v5" target="_blank" rel="noopener nofollow" title=""><strong>67% on average</strong></a> with less than a 3% accuracy drop. On one math benchmark, accuracy went <em>up</em> (81.35% → 84.46%) while output shrank from 318 tokens to 77. Less overthinking, fewer mistakes.</p>
+<p><strong>Or just say "be concise."</strong> Adding that one instruction made GPT-3.5 and GPT-4 responses about <a href="https://arxiv.org/html/2401.05618v2" target="_blank" rel="noopener nofollow" title=""><strong>49% shorter</strong></a> with little impact on most tasks. But on math, GPT-3.5 took a 28% performance hit. "Be shorter" isn't free when the problem genuinely needs the steps.</p>
+<p><strong>The catch: squeeze too hard and it backfires.</strong> In <a href="https://arxiv.org/html/2412.18547v5" target="_blank" rel="noopener nofollow" title="">one test</a>, a 50-token budget trimmed a response from 258 tokens to 86. Great. But a 10-token budget on the same problem produced <strong>157 tokens</strong>, nearly double. When a model can't meet an impossible limit, it tends to ignore it entirely. Smaller models are especially bad at this.</p>
+<p>That's why AI providers are moving budgets out of prompts and into API settings:</p>
+<ul><li><strong>Gemini</strong> has a <a href="https://ai.google.dev/gemini-api/docs/generate-content/thinking" target="_blank" rel="noopener nofollow" title="">thinking budget setting</a>: <code>0</code> turns thinking off, <code>-1</code> lets the model decide.</li>
+
+<li><strong>Claude's</strong> newer models (Opus 4.7 and later) use <a href="https://platform.claude.com/docs/en/about-claude/models/migration-guide" target="_blank" rel="noopener nofollow" title="">adaptive, model-controlled thinking</a>, steered by an "effort" setting rather than a fixed token count.</li>
+
+<li><strong>OpenAI</strong> <a href="https://developers.openai.com/api/docs/guides/reasoning-best-practices" target="_blank" rel="noopener nofollow" title="">advises <em>against</em></a> adding step-by-step prompts to its reasoning models at all, since they already reason internally.</li>
+</ul>
+<h3 id="level-2-fix-the-architecture">Level 2: Fix the architecture</h3>
+<p>Prompt tricks make each answer cheaper. Architecture changes let you skip answers altogether. Three moves:</p>
+<p><strong>1. Semantic caching: don't answer the same question twice</strong></p>
+<p>In one analyzed workload, <a href="https://arxiv.org/html/2508.07675v1" target="_blank" rel="noopener nofollow" title=""><strong>over 30% of queries</strong></a> were basically repeats of earlier ones, just worded differently. "How do I reset my password?" and "I forgot my password, help" deserve the same answer, and you shouldn't pay for it twice.</p>
+<p>How it works:</p>
+<ol><li><strong>Store</strong> each answer alongside an <em>embedding</em>, a numeric fingerprint of what the question means.</li>
+
+<li><strong>Match</strong> each new question's fingerprint against the stored ones.</li>
+
+<li><strong>Serve or call:</strong> Close enough? Return the saved answer instantly. If not, call the model.</li>
+</ol>
+<p>A cache hit means zero reasoning tokens. In <a href="https://arxiv.org/html/2411.05276v2" target="_blank" rel="noopener nofollow" title="">one implementation</a>, hit rates landed between 61.6% and 68.8%, with cached answers correct 92.5–97.3% of the time. Redis reports that its managed caching service, <a href="https://redis.io/docs/latest/develop/ai/context-engine/langcache/" target="_blank" rel="noopener nofollow" title="">LangCache</a>, delivered up to <a href="https://redis.io/blog/llm-token-optimization-speed-up-apps/" target="_blank" rel="noopener nofollow" title=""><strong>73% lower inference costs</strong></a> and <a href="https://redis.io/blog/langcache-public-preview" target="_blank" rel="noopener nofollow" title=""><strong>15x faster responses</strong></a> on hits in its own benchmarks.</p>
+<p><strong>2. Smart routing: don't send easy questions to your most expensive model</strong></p>
+<p>Not every question needs the heavyweight model. Routing sends each query to the cheapest model that can handle it. Two common designs:</p>
+<ul><li><strong>Pre-routing:</strong> Decide which model to use <em>before</em> calling anything, based on the question.</li>
+
+<li><strong>Cascading:</strong> Try the cheap model first, and escalate only if it isn't confident.</li>
+</ul>
+<p>Research results are striking: <a href="https://github.com/lm-sys/routellm" target="_blank" rel="noopener nofollow" title="">one router</a> cut costs by <strong>up to 85%</strong> while keeping 95% of GPT-4's performance, and <a href="https://arxiv.org/pdf/2305.05176" target="_blank" rel="noopener nofollow" title="">a cascade approach</a> saved <strong>up to 98%</strong> while matching the best single model on tested tasks. Your mileage will vary by models and traffic, but the pattern holds: most traffic doesn't need the big model.</p>
+<p><strong>3. Memory: don't make your agent re-learn what it already knows</strong></p>
+<p>AI agents waste tokens in two ways:</p>
+<ul><li><strong>Turn-by-turn bloat:</strong> Many agents resend the full chat history on every call, so costs can <a href="https://arxiv.org/html/2510.16786v1" target="_blank" rel="noopener nofollow" title="">grow roughly <em>quadratically</em></a> as conversations get longer.</li>
+
+<li><strong>Session amnesia:</strong> Without memory, an agent re-figures-out the same conclusions every new session.</li>
+</ul>
+<p>The fix is to <a href="https://arxiv.org/html/2303.11366" target="_blank" rel="noopener nofollow" title="">store what the agent learned</a>, both short-term (this session's notes) and long-term (facts, preferences, past events), and retrieve it instead of re-deriving it.</p>
+<h3 id="level-3-measure-everything">Level 3: Measure everything</h3>
+<p>You can't cut what you can't see. The emerging <a href="https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/" target="_blank" rel="noopener nofollow" title="">OpenTelemetry standard for AI</a> (still in development) defines counters for <strong>input tokens</strong>, <strong>output tokens</strong>, and, crucially, <strong>reasoning tokens</strong> on their own.</p>
+<p>Two numbers to watch:</p>
+<ul><li><strong>Output token ratio:</strong> Output divided by total tokens. If it creeps up, your prompts or reasoning are getting wordy.</li>
+
+<li><strong>Cache hit rate:</strong> Hits divided by queries. The most direct measure of how much work you're skipping.</li>
+</ul>
+<p>Proof it pays off: GitHub cut token spend in its agent workflows by <a href="https://www.infoq.com/news/2026/05/github-agentic-token-savings" target="_blank" rel="noopener nofollow" title=""><strong>up to 62%</strong></a> after instrumenting usage and weighting output tokens far above cheap cached reads.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<figure class="wp-block-table"><table><tbody><tr><th>Lever</th><th>What it does</th><th>Reported savings</th></tr><tr><td>Self-estimated budgets (TALE-EP)</td><td>Model sizes its own thinking allowance</td><td><a href="https://arxiv.org/html/2412.18547v5" target="_blank" rel="noopener nofollow" title="">~67% fewer output tokens</a></td></tr><tr><td>"Be concise" prompting</td><td>Asks for shorter reasoning</td><td><a href="https://arxiv.org/html/2401.05618v2" target="_blank" rel="noopener nofollow" title="">~49% shorter responses</a> (risky on math)</td></tr><tr><td>Semantic caching</td><td>Reuses answers to similar questions</td><td><a href="https://redis.io/blog/llm-token-optimization-speed-up-apps/" target="_blank" rel="noopener nofollow" title="">Up to 73% lower cost</a> (vendor benchmark)</td></tr><tr><td>Model routing</td><td>Sends easy queries to cheaper models</td><td>Up to <a href="https://github.com/lm-sys/routellm" target="_blank" rel="noopener nofollow" title="">85</a>–<a href="https://arxiv.org/pdf/2305.05176" target="_blank" rel="noopener nofollow" title="">98%</a> (study-dependent)</td></tr><tr><td>Agent memory</td><td>Stops re-deriving past conclusions</td><td><a href="https://arxiv.org/html/2510.16786v1" target="_blank" rel="noopener nofollow" title="">Avoids quadratic history growth</a></td></tr><tr><td>Token instrumentation</td><td>Shows where spend goes</td><td><a href="https://www.infoq.com/news/2026/05/github-agentic-token-savings" target="_blank" rel="noopener nofollow" title="">Up to 62% (GitHub)</a></td></tr></tbody></table></figure>
+<h2 id="the-bottom-line">The bottom line</h2>
+<p>Prompt-level budgets are a quick, cheap first step, and API-level settings make them more reliable. But they only shrink each answer. The real savings come from <strong>not generating answers you don't need</strong>: cache repeats, route easy questions to cheaper models, give agents a memory, and measure everything so you know what's working.</p>
+<p>Make your AI think as hard as the problem requires, and not one token more.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“Plan with the budget in hindsight.”-Rushi</div>

@@ -1,0 +1,29 @@
+---
+title: "Consolas Font On Ubuntu"
+date: 2013-03-09 07:02:08 -0800
+categories: ["tech"]
+tags: ["apt-get", "bash", "cab", "cabextract", "commandline", "consolas", "font", "fontmanager", "install", "linux", "powerpoint", "ppviewer.cab", "shell", "sudo", "ubuntu"]
+wp_id: 1443
+render_with_liquid: false
+---
+<p><a href="http://en.wikipedia.org/wiki/Consolas" target="_blank">Consolas</a> is a nice to have <a href="http://hivelogic.com/articles/top-10-programming-fonts" target="_blank">font for programming</a>. It is available by default on all versions(after win XP) of windows operating systems. If you are on Linux and want to use this font, the following are few easy ways to get it.</p>
+<p>Before we move further have "font Manager" and "cabextract" installed on your ubuntu box.</p>
+<pre><code class="language-bash">sudo apt-get install font-manager</code></pre>
+<pre><code class="language-bash">sudo apt-get install cabextract</code></pre>
+<p><strong>Option 1:</strong><br />
+If you could get your hands on any windows machine, go to C:\Windows\Fonts folder and just copy the consolas font onto any removable media. Copy that font file on the linux machine(no specific location, can do it anywhere) and install it using "Font Manager" application.</p>
+<p><strong>Option 2:</strong><br />
+This procedure involves running the following script. The script downloads the powerpointviewer executable from the microsoft site and extracts it's contents. After the extraction you just have to install consolas font from the extracted folder. The extracted folder has other files and fonts, you could install all the fonts if you wish and delete the folder.</p>
+<p>Create a file named consolas.sh on your desktop and copy paste the following contents into that file:</p>
+<pre><code class="language-bash">#!/bin/sh
+set -e
+set -x
+mkdir temp
+cd temp
+wget http://download.microsoft.com/download/E/6/7/E675FFFC-2A6D-4AB0-B3EB-27C9F8C8F696/PowerPointViewer.exe
+cabextract -L -F ppviewer.cab PowerPointViewer.exe
+cabextract ppviewer.cab</code></pre>
+<p>Use Ctrl+Alt+T shortcut to open the terminal, change the directory on the command line to Desktop<br />
+now execute the shell script using the following command:</p>
+<pre><code class="language-bash">bash consolas.sh</code></pre>
+<p>after the program runs successfully, you can open the temp folder on the Desktop and install the fonts using font manager application. Happy coding :)</p>

@@ -1,0 +1,60 @@
+---
+title: "Install node.js on Ubuntu"
+date: 2013-02-21 08:58:10 -0800
+categories: ["tech"]
+tags: ["build-essential", "debian", "install", "make", "make[1]: g++: Command not found", "node", "node-v0.8.20.tar.gz", "node.js", "sudo", "tar", "ubuntu"]
+wp_id: 1406
+render_with_liquid: false
+---
+<p>This blog post exclusively deals with installing node.js from binaries on Ubuntu. First you need to download the tar ball from <a href="http://nodejs.org/download/" target="_blank">node.js website</a>.<br />
+Say if the downloaded file(example: <strong>node-v0.8.20.tar.gz</strong>) is in the Download folder, you need to copy it to <strong>/usr/local/src</strong>. Fire up the terminal and type in the commands.</p>
+<pre><code class="language-bash"> 
+sudo cp /home/username/Downloads/node-v0.8.20.tar.gz  /usr/local/src</code></pre>
+<p>Now change the directory</p>
+<pre><code class="language-bash"> 
+cd /usr/local/src</code></pre>
+<p>Extract the tar ball</p>
+<pre><code class="language-bash"> 
+sudo tar -xzvf node-v0.8.20.tar.gz</code></pre>
+<p>Change the directory to the extracted folder</p>
+<pre><code class="language-bash"> 
+cd node-v0.8.20</code></pre>
+<p>The configure script checks your system to see if the required dependencies are present. </p>
+<pre><code class="language-bash"> 
+sudo ./configure</code></pre>
+<p>Compile the source files using the following command</p>
+<pre><code class="language-bash"> 
+sudo make</code></pre>
+<p>I have encountered the following error during make.</p>
+<pre><code class="language-bash"> 
+make[1]: g++: Command not found</code></pre>
+<p>You can solve this by installing the <strong>build essentials</strong>,this package contains an informational list of packages which are considered essential for building Debian packages. here is the command.</p>
+<pre><code class="language-bash"> 
+apt-get install build-essential</code></pre>
+<p>Once you have installed the build essentials, run the make command again. This time hopefully there should be no errors. After make runs successfully install node using the folllowing command</p>
+<pre><code class="language-bash"> 
+sudo make install</code></pre>
+<p>Now get ready for the customary Hello World program.</p>
+<p>Fire up a text editor and paste the following contents, save it as hello.js</p>
+<pre><code class="language-javascript"> 
+// Load the http module to create an http server.
+var http = require('http');
+
+// Configure our HTTP server to respond with Hello World to all requests.
+var server = http.createServer(function (request, response) {
+  response.writeHead(200, {"Content-Type": "text/plain"});
+  response.end("Hello World\n");
+});
+
+// Listen on port 8000, IP defaults to 127.0.0.1
+server.listen(8000);
+
+// Put a friendly message on the terminal
+console.log("Server running at http://127.0.0.1:8000/");</code></pre>
+<p>If you have saved the hello.js on the desktop, open the terminal navigate to the Desktop folder, then issue the following command</p>
+<pre><code class="language-bash"> 
+[user]@[system]:~/Desktop$ node hello.js</code></pre>
+<p>Open a browser and navigate to the following address:</p>
+<p><strong>http://127.0.0.1:8000/</strong><br />
+You should see Hello World message.</p>
+<p>Congratulations on successfully installing node.js and testing the setup.</p>

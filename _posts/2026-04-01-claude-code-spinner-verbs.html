@@ -1,0 +1,651 @@
+---
+title: "Claude Code Spinner Verbs"
+date: 2026-04-01 13:36:51 -0800
+categories: ["tech"]
+tags: ["claude-code", "CLI", "customization", "developer-experience", "Fun", "productivity", "settings", "spinner-verbs", "terminal"]
+wp_id: 3771
+render_with_liquid: false
+---
+<p>If you've used Claude Code for more than five minutes, you've seen it. That single word that cycles above the blinking cursor while Claude is off doing its thing.&nbsp;<em>Pondering...</em>&nbsp;then&nbsp;<em>Orchestrating...</em>&nbsp;then, if you're lucky,&nbsp;<em>Flibbertigibbeting...</em></p>
+<p>Those are spinner verbs.</p>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#what-even-is-a-spinner-verb">What even is a spinner verb?</a></li>
+
+<li><a href="#adding-your-own-spinner-verbs">Adding your own spinner verbs</a><ul><li><a href="#append-mode-keep-the-defaults-add-yours-on-top">Append mode: keep the defaults, add yours on top</a></li>
+
+<li><a href="#replace-mode-burn-the-defaults-start-fresh">Replace mode: burn the defaults, start fresh</a></li>
+</ul>
+</li>
+
+<li><a href="#the-mechanics-briefly">The mechanics, briefly</a></li>
+
+<li><a href="#where-the-file-lives">Where the file lives</a></li>
+
+<li><a href="#why-bother">Why bother?</a></li>
+
+<li><a href="#here-is-my-collection">My Collection</a></li>
+</ul>
+<h2 id="what-even-is-a-spinner-verb">What even is a spinner verb?</h2>
+<p>A spinner verb is the gerund (the -ing word) that appears in Claude Code's CLI while it's processing your request. It's the loading indicator. Other tools give you a boring spinning circle or a progress bar that lies to you. Claude Code gives you a rotating vocabulary lesson instead.</p>
+<p>There are 185 of them baked in by default. Some are sensible:&nbsp;<em>Thinking</em>,&nbsp;<em>Processing</em>,&nbsp;<em>Computing</em>. Some are culinary:&nbsp;<em>Sauteing</em>,&nbsp;<em>Caramelizing</em>,&nbsp;<em>Julienning</em>. Some are just vibes:&nbsp;<em>Beboppin'</em>,&nbsp;<em>Lollygagging</em>,&nbsp;<em>Canoodling</em>.</p>
+<p>Here's a handful of my favorites from the default set:</p>
+<ul><li><strong>Combobulating</strong>&nbsp;(and its evil twin,&nbsp;<em>Discombobulating</em>)</li>
+
+<li><strong>Recombobulating</strong>&nbsp;(Milwaukee airport has a Recombobulation Area, so this one checks out)</li>
+
+<li><strong>Flibbertigibbeting</strong>&nbsp;(try saying that three times fast)</li>
+
+<li><strong>Boondoggling</strong>&nbsp;(honestly, sometimes accurate)</li>
+
+<li><strong>Clauding</strong>&nbsp;(self-referential, I respect it)</li>
+
+<li><strong>Prestidigitating</strong>&nbsp;(sleight of hand, which is basically what an LLM does)</li>
+</ul>
+<p>The full list ships with Claude Code and you never need to think about it. But if you're the kind of person who&nbsp;<em>does</em>&nbsp;think about it, you can customize it. And you should.</p>
+<h2 id="adding-your-own-spinner-verbs">Adding your own spinner verbs</h2>
+<p>Spinner verbs live in your&nbsp;<code>~/.claude/settings.json</code>&nbsp;file under the&nbsp;<code>spinnerVerbs</code>&nbsp;key. There are two modes:&nbsp;<code>append</code>&nbsp;and&nbsp;<code>replace</code>.</p>
+<h3 id="append-mode-keep-the-defaults-add-yours-on-top">Append mode: keep the defaults, add yours on top</h3>
+<p>This is the safe option. You keep all 185 built-in verbs and toss your own into the mix. Your settings file would look like this:</p>
+<pre class="wp-block-code"><code>{
+  "spinnerVerbs": {
+    "mode": "append",
+    "verbs": &#91;
+      "Overthinking",
+      "Procrastinating",
+      "Doom-scrolling",
+      "Rubber-ducking",
+      "Yak-shaving"
+    ]
+  }
+}
+</code></pre>
+<p>Now Claude will occasionally tell you it's&nbsp;<em>Yak-shaving</em>&nbsp;while it works. Which, depending on the task, might be the most honest status indicator in all of software.</p>
+<p>You can also ask Claude Code itself to do this for you. Just paste something like:</p>
+<blockquote class="wp-block-quote"><p>Add the following spinner verbs to my ~/.claude/settings.json using "mode": "append": Overthinking, Procrastinating, Doom-scrolling</p>
+</blockquote>
+<p>Claude will handle the JSON for you. It's strangely satisfying to make Claude modify its own loading messages.</p>
+<h3 id="replace-mode-burn-the-defaults-start-fresh">Replace mode: burn the defaults, start fresh</h3>
+<p>If you want full control,&nbsp;<code>replace</code>&nbsp;mode wipes all 185 defaults and uses only your list. This means you need to supply enough verbs to keep things interesting, otherwise you'll just see the same word over and over.</p>
+<p>Here's where it gets fun. You can make themed sets.</p>
+<p><strong>Physics equations as spinner verbs:</strong></p>
+<pre class="wp-block-code"><code>{
+  "spinnerVerbs": {
+    "mode": "replace",
+    "verbs": &#91;
+      "F = ma (Newton's Second Law)",
+      "p = mv (Momentum)",
+      "W = Fd cos θ (Work)",
+      "KE = ½mv² (Kinetic Energy)",
+      "PE = mgh (Gravitational Potential Energy)",
+      "PE = ½kx² (Elastic Potential Energy)",
+      "F = -kx (Hooke's Law)",
+      "τ = rF sin θ (Torque)",
+      "L = Iω (Angular Momentum)",
+      "τ = Iα (Rotational Newton's Second Law)"
+    ]
+  }
+}
+</code></pre>
+<p>Now instead of&nbsp;<em>Pondering...</em>&nbsp;you get&nbsp;<em>F = ma (Newton's Second Law)...</em>&nbsp;while Claude figures out your code. It's completely useless. I love it.</p>
+<p><strong>Other theme ideas people have tried:</strong></p>
+<ul><li>Git commands: "git rebasing", "git blaming", "git stashing"</li>
+
+<li>HTTP status codes: "418 I'm a Teapot", "202 Accepted", "503 Service Unavailable"</li>
+
+<li>Cat behaviors: "Knocking things off tables", "Ignoring you", "Sitting in a box"</li>
+
+<li>Cooking terms: "Deglazing the fond", "Chiffonading basil", "Tempering chocolate"</li>
+
+<li>Dad Jokes: <em>Why don't some fish play piano? Because you can't tuna fish</em>!</li>
+</ul>
+<h2 id="the-mechanics-briefly">The mechanics, briefly</h2>
+<p>The spinner cycles through the verb list at random. There's no weighting or ordering logic. Each time the spinner needs a new word, it picks one from the combined pool (defaults + appended, or just your replacements). If your list is short, you'll see repeats. If it's long, you might never see some of them.</p>
+<p>The verbs don't need to be actual gerunds, by the way. The physics equations above prove that. You can put whatever string you want in there. "Loading..." or "Please wait..." or "I'm doing my best..." all work fine. Claude doesn't judge. (Well, it might judge a little.)</p>
+<h2 id="where-the-file-lives">Where the file lives</h2>
+<p>The settings file is at&nbsp;<code>~/.claude/settings.json</code>. If it doesn't exist yet, create it. If it already has other settings in it, just add the&nbsp;<code>spinnerVerbs</code>&nbsp;key alongside them. The structure is:</p>
+<pre class="wp-block-code"><code>{
+  "spinnerVerbs": {
+    "mode": "append | replace",
+    "verbs": &#91;"Your", "Verbs", "Here"]
+  }
+}
+</code></pre>
+<p>That's the whole thing. Two fields.&nbsp;<code>mode</code>&nbsp;decides whether you're adding to the defaults or replacing them.&nbsp;<code>verbs</code>&nbsp;is your list of strings.</p>
+<h2 id="why-bother">Why bother?</h2>
+<p>I get asked this. It's a loading indicator. Who cares?</p>
+<p>Here's the thing: you stare at that spinner a lot. Every time Claude reads a file, every time it thinks through your architecture question, every time it writes a test. That little word is the only sign of life while you wait. Making it yours turns a passive waiting experience into something that occasionally makes you smile.</p>
+<p>And if you're pair programming with someone and they see&nbsp;<em>Yak-shaving...</em>&nbsp;flash by on your terminal, that's a conversation starter. Or a conversation ender, depending on the person.</p>
+<p>The best customizations I've seen come from people who tailor the verbs to their project. A game dev who added enemy types. A data engineer who used SQL keywords. A frontend dev whose spinner verbs were all CSS properties they could never remember.</p>
+<p>Pick a theme. Make it weird. It costs you two minutes and a JSON file.</p>
+<h2 id="here-is-my-collection">Here is my collection</h2>
+<h4 id="classical-mechanics">CLASSICAL MECHANICS</h4>
+<ul><li>F = ma (Newton's Second Law)</li>
+
+<li>p = mv (Momentum)</li>
+
+<li>W = Fd cos θ (Work)</li>
+
+<li>KE = ½mv² (Kinetic Energy)</li>
+
+<li>PE = mgh (Gravitational Potential Energy)</li>
+
+<li>PE = ½kx² (Elastic Potential Energy)</li>
+
+<li>F = -kx (Hooke's Law)</li>
+
+<li>τ = rF sin θ (Torque)</li>
+
+<li>L = Iω (Angular Momentum)</li>
+
+<li>τ = Iα (Rotational Newton's Second Law)</li>
+
+<li>KE_rot = ½Iω² (Rotational Kinetic Energy)</li>
+
+<li>v = v₀ + at (Kinematic Equation)</li>
+
+<li>x = x₀ + v₀t + ½at² (Position)</li>
+
+<li>v² = v₀² + 2a(x - x₀) (Velocity-Displacement)</li>
+
+<li>ω = ω₀ + αt (Angular Kinematics)</li>
+
+<li>θ = θ₀ + ω₀t + ½αt² (Angular Position)</li>
+
+<li>a_c = v²/r (Centripetal Acceleration)</li>
+
+<li>F_c = mv²/r (Centripetal Force)</li>
+
+<li>T = 2π/ω (Period)</li>
+
+<li>f = 1/T (Frequency)</li>
+
+<li>v = rω (Tangential Velocity)</li>
+
+<li>I = Σmr² (Moment of Inertia)</li>
+
+<li>F_friction = μN (Friction Force)</li>
+
+<li>J = FΔt = Δp (Impulse)</li>
+
+<li>x(t) = A cos(ωt + φ) (Simple Harmonic Motion)</li>
+
+<li>T = 2π√(m/k) (SHM Period — Spring)</li>
+
+<li>T = 2π√(L/g) (SHM Period — Pendulum)</li>
+
+<li>P = W/t (Power)</li>
+
+<li>P = Fv (Power — Force × Velocity)</li>
+
+<li>η = W_out / W_in (Efficiency)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="gravitation">GRAVITATION</h4>
+<ul><li>F = Gm₁m₂/r² (Newton's Law of Gravitation)</li>
+
+<li>g = GM/r² (Gravitational Field Strength)</li>
+
+<li>U = -Gm₁m₂/r (Gravitational Potential Energy)</li>
+
+<li>v_orbital = √(GM/r) (Orbital Velocity)</li>
+
+<li>v_escape = √(2GM/r) (Escape Velocity)</li>
+
+<li>T² = (4π²/GM)r³ (Kepler's Third Law)</li>
+
+<li>Φ = -GM/r (Gravitational Potential)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="fluid-mechanics">FLUID MECHANICS</h4>
+<ul><li>P = F/A (Pressure)</li>
+
+<li>P = P₀ + ρgh (Hydrostatic Pressure)</li>
+
+<li>F_buoyancy = ρVg (Archimedes' Principle)</li>
+
+<li>A₁v₁ = A₂v₂ (Continuity Equation)</li>
+
+<li>P + ½ρv² + ρgh = const (Bernoulli's Equation)</li>
+
+<li>F = ηA(dv/dx) (Viscous Force)</li>
+
+<li>Re = ρvL/η (Reynolds Number)</li>
+
+<li>F_drag = ½CρAv² (Drag Force)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="thermodynamics">THERMODYNAMICS</h4>
+<ul><li>Q = mcΔT (Heat Transfer)</li>
+
+<li>Q = mL (Latent Heat)</li>
+
+<li>PV = nRT (Ideal Gas Law)</li>
+
+<li>PV = NkT (Ideal Gas — Boltzmann Form)</li>
+
+<li>KE_avg = (3/2)kT (Average Kinetic Energy)</li>
+
+<li>v_rms = √(3kT/m) (RMS Speed)</li>
+
+<li>ΔU = Q - W (First Law of Thermodynamics)</li>
+
+<li>W = PΔV (Work — Isobaric)</li>
+
+<li>W = nRT ln(V₂/V₁) (Work — Isothermal)</li>
+
+<li>PV^γ = const (Adiabatic Process)</li>
+
+<li>η = 1 - T_C/T_H (Carnot Efficiency)</li>
+
+<li>η = W/Q_H (Thermal Efficiency)</li>
+
+<li>ΔS = Q/T (Entropy Change)</li>
+
+<li>S = k ln Ω (Boltzmann Entropy)</li>
+
+<li>dS ≥ 0 (Second Law of Thermodynamics)</li>
+
+<li>F = U - TS (Helmholtz Free Energy)</li>
+
+<li>G = H - TS (Gibbs Free Energy)</li>
+
+<li>H = U + PV (Enthalpy)</li>
+
+<li>C_p - C_v = nR (Mayer's Relation)</li>
+
+<li>dU = TdS - PdV (Fundamental Thermodynamic Relation)</li>
+
+<li>P₁V₁/T₁ = P₂V₂/T₂ (Combined Gas Law)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="electrostatics--electromagnetism">ELECTROSTATICS &amp; ELECTROMAGNETISM</h4>
+<ul><li>F = kq₁q₂/r² (Coulomb's Law)</li>
+
+<li>E = F/q (Electric Field)</li>
+
+<li>E = kQ/r² (Point Charge Field)</li>
+
+<li>V = kQ/r (Electric Potential)</li>
+
+<li>U = kq₁q₂/r (Electric Potential Energy)</li>
+
+<li>U = qV (Potential Energy)</li>
+
+<li>V = Ed (Voltage — Uniform Field)</li>
+
+<li>C = Q/V (Capacitance)</li>
+
+<li>C = ε₀A/d (Parallel Plate Capacitor)</li>
+
+<li>U = ½CV² (Energy Stored in Capacitor)</li>
+
+<li>U = ½QV (Capacitor Energy)</li>
+
+<li>U = Q²/2C (Capacitor Energy)</li>
+
+<li>Φ_E = EA cos θ (Electric Flux)</li>
+
+<li>∮ E·dA = Q_enc/ε₀ (Gauss's Law)</li>
+
+<li>ΔV = -∫E·dl (Potential Difference)</li>
+
+<li>D = εE (Electric Displacement)</li>
+
+<li>P = ε₀χE (Electric Polarization)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="circuits--current">CIRCUITS &amp; CURRENT</h4>
+<ul><li>V = IR (Ohm's Law)</li>
+
+<li>I = Q/t (Current)</li>
+
+<li>R = ρL/A (Resistance)</li>
+
+<li>P = IV (Electrical Power)</li>
+
+<li>P = I²R (Power — Current Form)</li>
+
+<li>P = V²/R (Power — Voltage Form)</li>
+
+<li>R_series = R₁ + R₂ + ... (Series Resistance)</li>
+
+<li>1/R_parallel = 1/R₁ + 1/R₂ + ... (Parallel Resistance)</li>
+
+<li>C_parallel = C₁ + C₂ + ... (Parallel Capacitance)</li>
+
+<li>1/C_series = 1/C₁ + 1/C₂ + ... (Series Capacitance)</li>
+
+<li>τ = RC (RC Time Constant)</li>
+
+<li>ΣV = 0 (Kirchhoff's Voltage Law)</li>
+
+<li>ΣI = 0 (Kirchhoff's Current Law)</li>
+
+<li>ε = V + Ir (EMF with Internal Resistance)</li>
+
+<li>Q(t) = Q₀e^(-t/RC) (RC Discharge)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h2 id="magnetism">MAGNETISM</h2>
+<ul><li>F = qv × B (Lorentz Force)</li>
+
+<li>F = qvB sin θ (Magnetic Force on Charge)</li>
+
+<li>F = BIL sin θ (Force on Current-Carrying Wire)</li>
+
+<li>B = μ₀I/(2πr) (Magnetic Field — Long Wire)</li>
+
+<li>B = μ₀nI (Solenoid Field)</li>
+
+<li>Φ_B = BA cos θ (Magnetic Flux)</li>
+
+<li>ε = -dΦ_B/dt (Faraday's Law)</li>
+
+<li>ε = -N dΦ/dt (Faraday's Law — N Turns)</li>
+
+<li>ε = BLv (Motional EMF)</li>
+
+<li>F = μ₀I₁I₂L/(2πd) (Force Between Parallel Wires)</li>
+
+<li>τ = NBIA sin θ (Torque on Current Loop)</li>
+
+<li>μ = NIA (Magnetic Dipole Moment)</li>
+
+<li>L = NΦ/I (Inductance)</li>
+
+<li>U = ½LI² (Energy in Inductor)</li>
+
+<li>τ = L/R (RL Time Constant)</li>
+
+<li>∮ B·dl = μ₀I_enc (Ampère's Law)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="maxwells-equations-integral-form">MAXWELL'S EQUATIONS (Integral Form)</h4>
+<ul><li>∮ E·dA = Q/ε₀ (Gauss's Law — Electric)</li>
+
+<li>∮ B·dA = 0 (Gauss's Law — Magnetic)</li>
+
+<li>∮ E·dl = -dΦ_B/dt (Faraday's Law)</li>
+
+<li>∮ B·dl = μ₀I + μ₀ε₀ dΦ_E/dt (Ampère-Maxwell Law)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="maxwells-equations-differential-form">MAXWELL'S EQUATIONS (Differential Form)</h4>
+<ul><li>∇·E = ρ/ε₀</li>
+
+<li>∇·B = 0</li>
+
+<li>∇×E = -∂B/∂t</li>
+
+<li>∇×B = μ₀J + μ₀ε₀ ∂E/∂t</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h2 id="electromagnetic-waves--optics">ELECTROMAGNETIC WAVES &amp; OPTICS</h2>
+<ul><li>c = λf (Wave Speed)</li>
+
+<li>c = 1/√(μ₀ε₀) (Speed of Light)</li>
+
+<li>E = cB (E-B Relationship)</li>
+
+<li>S = (1/μ₀)E × B (Poynting Vector)</li>
+
+<li>I = P/A (Intensity)</li>
+
+<li>I = ½ε₀cE₀² (Intensity — EM Wave)</li>
+
+<li>n = c/v (Refractive Index)</li>
+
+<li>n₁ sin θ₁ = n₂ sin θ₂ (Snell's Law)</li>
+
+<li>sin θ_c = n₂/n₁ (Critical Angle)</li>
+
+<li>1/f = 1/d_o + 1/d_i (Thin Lens Equation)</li>
+
+<li>m = -d_i/d_o (Magnification)</li>
+
+<li>P = 1/f (Lens Power — Diopters)</li>
+
+<li>d sin θ = mλ (Diffraction Grating)</li>
+
+<li>a sin θ = mλ (Single Slit Diffraction)</li>
+
+<li>Δx = λL/d (Double Slit Fringe Spacing)</li>
+
+<li>θ_min = 1.22λ/D (Rayleigh Criterion)</li>
+
+<li>I = I₀ cos²θ (Malus's Law — Polarization)</li>
+
+<li>θ_B = arctan(n₂/n₁) (Brewster's Angle)</li>
+
+<li>Δ = 2nt cos θ (Thin Film Interference)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h2 id="waves--sound">WAVES &amp; SOUND</h2>
+<ul><li>v = fλ (Wave Equation)</li>
+
+<li>v = √(T/μ) (Wave on String)</li>
+
+<li>v = √(B/ρ) (Sound Speed in Fluid)</li>
+
+<li>f_n = n v/(2L) (Standing Wave — Both Ends Fixed)</li>
+
+<li>f_n = n v/(4L) (Standing Wave — One End Open)</li>
+
+<li>β = 10 log(I/I₀) (Sound Level — Decibels)</li>
+
+<li>f' = f(v ± v_o)/(v ∓ v_s) (Doppler Effect)</li>
+
+<li>f_beat = |f₁ - f₂| (Beat Frequency)</li>
+
+<li>y = A sin(kx - ωt) (Travelling Wave)</li>
+
+<li>k = 2π/λ (Wave Number)</li>
+
+<li>ω = 2πf (Angular Frequency)</li>
+
+<li>v = ω/k (Phase Velocity)</li>
+
+<li>v_g = dω/dk (Group Velocity)</li>
+
+<li>I ∝ 1/r² (Inverse Square Law)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="modern-physics--quantum-mechanics">MODERN PHYSICS — QUANTUM MECHANICS</h4>
+<ul><li>E = hf (Planck-Einstein Relation)</li>
+
+<li>E = ℏω (Energy — Angular Frequency)</li>
+
+<li>p = h/λ (de Broglie Wavelength)</li>
+
+<li>p = ℏk (Momentum — Wave Number)</li>
+
+<li>λ = h/mv (de Broglie Wavelength)</li>
+
+<li>KE_max = hf - φ (Photoelectric Effect)</li>
+
+<li>ΔxΔp ≥ ℏ/2 (Heisenberg Uncertainty — Position)</li>
+
+<li>ΔEΔt ≥ ℏ/2 (Heisenberg Uncertainty — Energy)</li>
+
+<li>Ĥψ = Eψ (Time-Independent Schrödinger Equation)</li>
+
+<li>iℏ ∂ψ/∂t = Ĥψ (Time-Dependent Schrödinger Equation)</li>
+
+<li>|ψ|² = probability density (Born Rule)</li>
+
+<li>E_n = -13.6/n² eV (Hydrogen Energy Levels)</li>
+
+<li>1/λ = R(1/n₁² - 1/n₂²) (Rydberg Formula)</li>
+
+<li>r_n = n²a₀/Z (Bohr Radius)</li>
+
+<li>L = nℏ (Quantized Angular Momentum)</li>
+
+<li>S = ℏ√(s(s+1)) (Spin Angular Momentum)</li>
+
+<li>E_n = (n + ½)ℏω (Quantum Harmonic Oscillator)</li>
+
+<li>T ≈ e^(-2κL) (Quantum Tunnelling Probability)</li>
+
+<li>[x̂, p̂] = iℏ (Canonical Commutation Relation)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="special-relativity">SPECIAL RELATIVITY</h4>
+<ul><li>γ = 1/√(1 - v²/c²) (Lorentz Factor)</li>
+
+<li>E = mc² (Mass-Energy Equivalence)</li>
+
+<li>E = γmc² (Relativistic Energy)</li>
+
+<li>E² = (pc)² + (mc²)² (Energy-Momentum Relation)</li>
+
+<li>p = γmv (Relativistic Momentum)</li>
+
+<li>t' = γt (Time Dilation)</li>
+
+<li>L' = L/γ (Length Contraction)</li>
+
+<li>KE = (γ - 1)mc² (Relativistic Kinetic Energy)</li>
+
+<li>u' = (u + v)/(1 + uv/c²) (Velocity Addition)</li>
+
+<li>ds² = -c²dt² + dx² + dy² + dz² (Spacetime Interval)</li>
+
+<li>x' = γ(x - vt) (Lorentz Transformation — x)</li>
+
+<li>t' = γ(t - vx/c²) (Lorentz Transformation — t)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="general-relativity">GENERAL RELATIVITY</h4>
+<ul><li>G_μν + Λg_μν = (8πG/c⁴)T_μν (Einstein Field Equations)</li>
+
+<li>ds² = -(1-2GM/rc²)c²dt² + dr²/(1-2GM/rc²) + r²dΩ² (Schwarzschild Metric)</li>
+
+<li>r_s = 2GM/c² (Schwarzschild Radius)</li>
+
+<li>Δf/f = GM/(rc²) (Gravitational Redshift)</li>
+
+<li>R_μν - ½Rg_μν = (8πG/c⁴)T_μν (Einstein Equations — no Λ)</li>
+
+<li>Γ^α_βγ = ½g^αδ(∂_βg_γδ + ∂_γg_βδ - ∂_δg_βγ) (Christoffel Symbols)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="nuclear--particle-physics">NUCLEAR &amp; PARTICLE PHYSICS</h4>
+<ul><li>E = Δmc² (Mass Defect Energy)</li>
+
+<li>N(t) = N₀e^(-λt) (Radioactive Decay)</li>
+
+<li>t₁/₂ = ln2/λ (Half-Life)</li>
+
+<li>A = λN (Activity)</li>
+
+<li>A = A₀e^(-λt) (Activity Decay)</li>
+
+<li>Q = (m_reactants - m_products)c² (Q-Value)</li>
+
+<li>R = R₀A^(1/3) (Nuclear Radius)</li>
+
+<li>BE/A = binding energy per nucleon</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h2 id="statistical-mechanics">STATISTICAL MECHANICS</h2>
+<ul><li>Z = Σ e^(-E_i/kT) (Partition Function)</li>
+
+<li>⟨E⟩ = -∂ ln Z/∂β (Average Energy)</li>
+
+<li>f(E) = 1/(e^((E-μ)/kT) + 1) (Fermi-Dirac Distribution)</li>
+
+<li>f(E) = 1/(e^((E-μ)/kT) - 1) (Bose-Einstein Distribution)</li>
+
+<li>f(E) = e^(-(E-μ)/kT) (Maxwell-Boltzmann Distribution)</li>
+
+<li>S = -k Σ p_i ln p_i (Gibbs Entropy)</li>
+
+<li>F = -kT ln Z (Free Energy from Partition Function)</li>
+
+<li>P(E) = e^(-E/kT)/Z (Boltzmann Probability)</li>
+
+<li>u(ν) = (8πhν³/c³) × 1/(e^(hν/kT) - 1) (Planck's Radiation Law)</li>
+
+<li>λ_max T = 2.898 × 10⁻³ m·K (Wien's Displacement Law)</li>
+
+<li>P = σT⁴ (Stefan-Boltzmann Law — per unit area)</li>
+
+<li>j = εσT⁴ (Stefan-Boltzmann — with emissivity)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="cosmology">COSMOLOGY</h4>
+<ul><li>v = H₀d (Hubble's Law)</li>
+
+<li>z = Δλ/λ (Redshift)</li>
+
+<li>z = v/c (Cosmological Redshift — low v)</li>
+
+<li>ρ_c = 3H²/(8πG) (Critical Density)</li>
+
+<li>Ω = ρ/ρ_c (Density Parameter)</li>
+
+<li>(ȧ/a)² = (8πG/3)ρ - k/a² + Λ/3 (Friedmann Equation)</li>
+
+<li>ds² = -c²dt² + a(t)²[dr²/(1-kr²) + r²dΩ²] (FLRW Metric)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="quantum-field-theory-selected">QUANTUM FIELD THEORY (Selected)</h4>
+<ul><li>L = ψ̄(iγ^μ∂_μ - m)ψ (Dirac Lagrangian)</li>
+
+<li>(iγ^μ∂_μ - m)ψ = 0 (Dirac Equation)</li>
+
+<li>L = -¼F_μνF^μν (Maxwell Lagrangian)</li>
+
+<li>F_μν = ∂_μA_ν - ∂_νA_μ (Electromagnetic Field Tensor)</li>
+
+<li>α = e²/(4πε₀ℏc) ≈ 1/137 (Fine Structure Constant)</li>
+
+<li>L_QED = ψ̄(iγ^μD_μ - m)ψ - ¼F_μνF^μν (QED Lagrangian)</li>
+
+<li>D_μ = ∂_μ + ieA_μ (Covariant Derivative)</li>
+
+<li>{γ^μ, γ^ν} = 2g^μν (Clifford Algebra)</li>
+</ul>
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<h4 id="string-theory-selected">STRING THEORY (Selected)</h4>
+<ul><li>S = -(1/2πα') ∫ d²σ √(-h) h^ab ∂_aX^μ ∂_bX_μ (Polyakov Action)</li>
+
+<li>D = 26 (Bosonic String Dimensions)</li>
+
+<li>D = 10 (Superstring Dimensions)</li>
+</ul>
+<h4 id="key-physical-constants">KEY PHYSICAL CONSTANTS</h4>
+<ul><li>c = 3 × 10⁸ m/s (Speed of Light)</li>
+
+<li>G = 6.674 × 10⁻¹¹ N·m²/kg² (Gravitational Constant)</li>
+
+<li>h = 6.626 × 10⁻³⁴ J·s (Planck's Constant)</li>
+
+<li>ℏ = h/2π = 1.055 × 10⁻³⁴ J·s (Reduced Planck's Constant)</li>
+
+<li>k_B = 1.381 × 10⁻²³ J/K (Boltzmann Constant)</li>
+
+<li>e = 1.602 × 10⁻¹⁹ C (Elementary Charge)</li>
+
+<li>m_e = 9.109 × 10⁻³¹ kg (Electron Mass)</li>
+
+<li>m_p = 1.673 × 10⁻²⁷ kg (Proton Mass)</li>
+
+<li>N_A = 6.022 × 10²³ /mol (Avogadro's Number)</li>
+
+<li>R = 8.314 J/(mol·K) (Gas Constant)</li>
+
+<li>ε₀ = 8.854 × 10⁻¹² F/m (Permittivity of Free Space)</li>
+
+<li>μ₀ = 4π × 10⁻⁷ H/m (Permeability of Free Space)</li>
+
+<li>σ = 5.670 × 10⁻⁸ W/(m²·K⁴) (Stefan-Boltzmann Constant)</li>
+
+<li>a₀ = 5.292 × 10⁻¹¹ m (Bohr Radius)</li>
+
+<li>R∞ = 1.097 × 10⁷ /m (Rydberg Constant)</li>
+
+<li>α ≈ 1/137 (Fine Structure Constant)</li>
+</ul>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"The best loading indicators don't tell you to wait. They make you forget you're waiting."-Rushi</div>

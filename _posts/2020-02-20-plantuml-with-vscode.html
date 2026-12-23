@@ -1,0 +1,43 @@
+---
+title: "PlantUML With VSCode"
+date: 2020-02-20 16:08:55 -0800
+categories: ["tech"]
+tags: ["PlantUML", "vscode"]
+wp_id: 3371
+render_with_liquid: false
+---
+<p><a href="https://plantuml.com/" rel="noopener" target="_blank">PlantUML</a> is a super awesome tool where you can specify your UML diagrams in a text format. It is open source and has a rich library to generate diagrams for all your UML needs. Here are <a href="/plantuml/" rel="noopener" target="_blank">my thoughts</a> on why PlantUML is awesome. I prefer VSCode as my default editor and installing PlantUML for VSCode is a matter of installing few plugins. Here is what you need:</p>
+<ul>
+<li><a href="https://aka.ms/vscode-java-installer-win" rel="noopener" target="_blank">Java for VSCode</a></li>
+<li><a href="https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml" rel="noopener" target="_blank">PlantUML Plugin</a></li>
+<li><a href="https://marketplace.visualstudio.com/items?itemName=Yog.yog-plantuml-highlight" rel="noopener" target="_blank">PlantUML Highlighter</a></li>
+</ul>
+<p>Now open a new document, paste the following code and save it as hello.puml, the valid extensions are <strong>*.wsd, *.pu, *.puml, *.plantuml, *.iuml, .txt</strong></p>
+<pre>
+'Everything that starts with a simple quote 'is a comment. You can also put comments on several lines using/'to start and '/to end.
+
+'Start of UML diagram
+@startuml
+header Awesome PlantUML
+footer Page %page% of %lastpage%
+
+title Sequence Diagram
+' Scale determines the size of the output
+scale 1
+
+' A single dash in the arrow gives solid line
+Alice -> Bob: Authentication Request
+
+' A double dash in the arrow gives dotted line
+Bob --> Alice: Authentication Response
+
+Alice -> Bob: Another authentication Request
+Alice <-- Bob: Another authentication Response
+@enduml
+' End of UML diagram
+</pre>
+<p>Save the file and run it using Alt+D or open up the Command Palette (Ctrl+Shift+P) and type PlantUML, you would see the following:<br />
+<img loading="lazy" src="/wp-content/uploads/2020/02/VSCode_PlantUML1-300x99.png" alt="VSCode_PlantUML1" width="300" height="99" class="aligncenter size-medium wp-image-3373" /><br />
+Select the Preview Diagram option, now you can see the split pane with the diagram. You can edit the plantUML code and the image would render instantly giving an immediate feedback loop.<br />
+<img loading="lazy" src="/wp-content/uploads/2020/02/VSCode_PlantUML2.png" alt="VSCode_PlantUML2" width="924" height="502" class="aligncenter size-full wp-image-3375" /></p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Right tool for the right job is the essence of productivity”<br /> -Rushi</div>

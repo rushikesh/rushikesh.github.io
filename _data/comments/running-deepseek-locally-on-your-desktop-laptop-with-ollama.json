@@ -1,0 +1,20 @@
+[
+ {
+  "id": 3450,
+  "parent": 0,
+  "type": "pingback",
+  "author": "AI Toolkit for Visual Studio Code - Rushi's",
+  "url": "/ai-toolkit-for-visual-studio-code/",
+  "date": "2025-01-31 10:36:25 -0800",
+  "html": "<p>[&#8230;] For instructions on installing Ollama and Deepseek-r1 locally on your machine, please refer to this guide. [&#8230;]</p>"
+ },
+ {
+  "id": 4816,
+  "parent": 0,
+  "type": "pingback",
+  "author": "The Simple Guide to Running Qwen 3.5 9B Locally with Ollama - Rushi's",
+  "url": "/the-simple-guide-to-running-qwen-3-5-9b-locally-with-ollama/",
+  "date": "2026-03-04 10:42:39 -0800",
+  "html": "<p>[&#8230;] If you&#8217;re interested in running other models like DeepSeek, check out this detailed guide: Running DeepSeek Locally on your desktop/laptop with Ollama [&#8230;]</p>"
+ }
+]

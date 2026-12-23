@@ -1,0 +1,5 @@
+<aside aria-label="Tags">
+  <h2>Tags</h2>
+  <p class="cloud">{% for t in site.tag_cloud %}<a href="{{ t.url | relative_url }}" style="font-size:{{ t.size }}em" title="{{ t.count }} posts">{{ t.name | escape }}</a> {% endfor %}</p>
+  <p><a href="{{ '/archive/' | relative_url }}">All posts by year</a></p>
+</aside>

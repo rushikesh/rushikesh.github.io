@@ -1,0 +1,11 @@
+[
+ {
+  "id": 761,
+  "parent": 0,
+  "type": "comment",
+  "author": "david",
+  "url": "",
+  "date": "2013-09-05 21:09:14 -0800",
+  "html": "<p>FYI, this is not installing from binaries, but from source. The title is confusing because there is actually a pre-compiled tarball containing binaries available from node.</p>"
+ }
+]

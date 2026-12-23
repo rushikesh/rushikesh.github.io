@@ -1,0 +1,9 @@
+---
+title: Search
+permalink: /search/
+sitemap: false
+---
+<form action="{{ '/search/' | relative_url }}" role="search"><input type="search" name="q" id="q" aria-label="Search" placeholder="Search …"></form>
+<p id="status" aria-live="polite"></p>
+<ul id="results"></ul>
+<script src="{{ '/assets/js/search.js' | relative_url }}" data-index="{{ '/search.json' | relative_url }}"></script>

@@ -1,0 +1,10 @@
+---
+layout: default
+---
+<article>
+<h1 class="title">{{ page.title | escape }}</h1>
+<div class="content">
+{{ content }}
+</div>
+</article>
+{% assign thread = site.data.comments[page.slug] %}{% include comments.html list=thread %}

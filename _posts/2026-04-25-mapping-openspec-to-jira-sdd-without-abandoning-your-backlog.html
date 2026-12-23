@@ -1,0 +1,378 @@
+---
+title: "Mapping OpenSpec to Jira: SDD Without Abandoning Your Backlog"
+date: 2026-04-25 05:11:41 -0800
+categories: ["tech"]
+tags: ["Agile", "backlog management", "documentation as code", "enterprise tooling", "git", "issue tracking", "Jira", "Linear", "MCP", "OpenSpec", "product ownership", "requirements", "SDD", "software delivery", "Spec-Driven Development", "traceability", "workflow"]
+wp_id: 3803
+render_with_liquid: false
+---
+<blockquote class="wp-block-quote"><p>Specs and change proposals live in the repo; Jira still owns Epics, Stories, and the board. You can do both without maintaining two truths: tie one OpenSpec change folder to one Story, leave&nbsp;<code>tasks.md</code>&nbsp;out of Sub-tasks, and link every ticket to&nbsp;<code>openspec/changes/...</code>. Most organizations will not retire Jira; this split is how you get SDD anyway without duplicate work or broken traceability.</p>
+</blockquote>
+<p><strong>Contents</strong></p>
+<ul><li><a href="#1-context--the-core-tension">1. Context &amp; The Core Tension</a></li>
+
+<li><a href="#2-anatomy-of-what-youre-mapping">2. Anatomy of What You're Mapping</a><ul><li><a href="#21-openspec-artifacts-in-detail">2.1 OpenSpec artifacts in detail</a></li>
+
+<li><a href="#22-jira-artifacts-in-detail">2.2 Jira artifacts in detail</a></li>
+</ul>
+</li>
+
+<li><a href="#3-four-mapping-strategies">3. Four Mapping Strategies</a><ul><li><a href="#strategy-a--change--epic-11-mapping">Strategy A — Change = Epic (1:1 mapping)</a></li>
+
+<li><a href="#strategy-b--domain--epic-change--story">Strategy B — Domain = Epic, Change = Story</a></li>
+
+<li><a href="#strategy-c--initiative--epic--change-jira-premium">Strategy C — Initiative → Epic = change (Jira Premium)</a></li>
+
+<li><a href="#strategy-d--whathow-separation-recommended-for-most-teams">Strategy D — What/How separation (recommended for most teams)</a></li>
+</ul>
+</li>
+
+<li><a href="#4-how-to-break-a-spec-down">4. How to Break a Spec Down</a><ul><li><a href="#step-1--start-with-the-capability-domain">Step 1 — Start with the capability (domain)</a></li>
+
+<li><a href="#step-2--scope-the-change">Step 2 — Scope the change</a></li>
+
+<li><a href="#step-3--enumerate-requirements-in-the-delta-spec">Step 3 — Enumerate requirements in the delta spec</a></li>
+
+<li><a href="#step-4--generate-tasksmd">Step 4 — Generate tasks.md</a></li>
+
+<li><a href="#step-5--size-check">Step 5 — Size check</a></li>
+</ul>
+</li>
+
+<li><a href="#5-is-breaking-specs-into-jira-tickets-still-good-practice">5. Is Breaking Specs into Jira Tickets Still Good Practice?</a><ul><li><a href="#arguments-for-continuing-to-use-jira-alongside-openspec">Arguments for continuing to use Jira alongside OpenSpec</a></li>
+
+<li><a href="#arguments-against-or-at-least-cautions">Arguments against (or at least cautions)</a></li>
+
+<li><a href="#the-verdict">The verdict</a></li>
+</ul>
+</li>
+
+<li><a href="#6-recommended-workflow-strategy-d-in-practice">6. Recommended Workflow (Strategy D in practice)</a><ul><li><a href="#61-starting-from-a-jira-story">6.1 Starting from a Jira Story</a></li>
+
+<li><a href="#62-jira-field-conventions">6.2 Jira field conventions</a></li>
+
+<li><a href="#63-status-mapping">6.3 Status mapping</a></li>
+
+<li><a href="#64-what-does-not-go-into-jira">6.4 What does NOT go into Jira</a></li>
+
+<li><a href="#65-what-must-always-be-in-jira">6.5 What must always be in Jira</a></li>
+</ul>
+</li>
+
+<li><a href="#7-anti-patterns">7. Anti-Patterns</a></li>
+
+<li><a href="#8-tooling-for-sync--automation">8. Tooling for Sync &amp; Automation</a></li>
+
+<li><a href="#9-worked-example">9. Worked Example</a><ul><li><a href="#91-the-jira-epic-po-authored">9.1 The Jira Epic (PO-authored)</a></li>
+
+<li><a href="#92-the-jira-story-po-authored">9.2 The Jira Story (PO-authored)</a></li>
+
+<li><a href="#93-the-openspec-change-dev-authored-via-ai">9.3 The OpenSpec change (dev-authored via AI)</a></li>
+
+<li><a href="#94-what-the-po-sees">9.4 What the PO sees</a></li>
+
+<li><a href="#95-what-the-dev-and-the-agent-see">9.5 What the dev and the agent see</a></li>
+</ul>
+</li>
+
+<li><a href="#10-decision-matrix">10. Decision Matrix</a></li>
+
+<li><a href="#11-summary">11. Summary</a></li>
+</ul>
+<h2 id="1-context--the-core-tension">1. Context &amp; The Core Tension</h2>
+<p>OpenSpec is a lightweight spec-driven development (SDD) framework where specifications live in the repository alongside code. Each active change is a folder; it normally contains a proposal, a delta to the spec, a&nbsp;<code>tasks.md</code>&nbsp;checklist, and often&nbsp;<code>design.md</code>&nbsp;for nontrivial work:</p>
+<pre class="wp-block-code"><code>openspec/
+├── specs/                              # Source of truth (current system behavior)
+│   └── &lt;domain&gt;/
+│       └── spec.md
+└── changes/
+    └── &lt;change-name&gt;/
+        ├── proposal.md                 # Why &amp; what is changing
+        ├── design.md                   # Technical approach (optional)
+        ├── tasks.md                    # Implementation checklist
+        └── specs/
+            └── &lt;domain&gt;/
+                └── spec.md             # Delta (ADDED / MODIFIED / REMOVED)
+</code></pre>
+<p>Jira, by contrast, uses a flat three-level hierarchy:</p>
+<pre class="wp-block-code"><code>Epic
+└── Story | Task | Bug          # Peers at the same level
+    └── Sub-task
+</code></pre>
+<p>A widely-held misconception is that Jira supports&nbsp;<code>Epic → Story → Task → Sub-task</code>.&nbsp;<strong>It does not.</strong>&nbsp;Stories and Tasks are siblings, not parent-child. Any deeper hierarchy (Initiative above Epic, Feature between Epic and Story) requires Jira Premium with Advanced Roadmaps or a marketplace app like Structure or JXL.</p>
+<p>The tension: OpenSpec's natural unit of work is the&nbsp;<strong>change folder</strong>&nbsp;(a proposal plus its specs, design, and tasks). Jira's natural unit of work is the&nbsp;<strong>issue</strong>&nbsp;(Epic, Story, Task). They do not line up 1:1; forcing a match yields double-bookkeeping or a lossy map.</p>
+<p>Below are four ways to line them up, when each tends to work, and a workflow that usually survives contact with a real backlog.</p>
+<h2 id="2-anatomy-of-what-youre-mapping">2. Anatomy of What You're Mapping</h2>
+<h3 id="21-openspec-artifacts-in-detail">2.1 OpenSpec artifacts in detail</h3>
+<figure class="wp-block-table"><table><thead><tr><th>Artifact</th><th>Content</th><th>Granularity</th></tr></thead><tbody><tr><td><code>specs/&lt;domain&gt;/spec.md</code></td><td>Living requirements for a capability. Uses&nbsp;<code>SHALL</code>/<code>MUST</code>&nbsp;statements with Given/When/Then scenarios.</td><td>Domain-level, persistent</td></tr><tr><td><code>changes/&lt;name&gt;/proposal.md</code></td><td>Why this change exists, what's in scope, rollback plan</td><td>One change = one concrete feature/modification</td></tr><tr><td><code>changes/&lt;name&gt;/design.md</code></td><td>Technical decisions, data model changes, risks, sequence diagrams</td><td>One change, optional for small work</td></tr><tr><td><code>changes/&lt;name&gt;/tasks.md</code></td><td>Checkboxed implementation list:&nbsp;<code>- [ ] 1.1 Add theme context provider</code></td><td>Dozens of items per change</td></tr><tr><td><code>changes/&lt;name&gt;/specs/&lt;domain&gt;/spec.md</code></td><td>Delta: what's being ADDED / MODIFIED / REMOVED in the living spec</td><td>Per-requirement diffs</td></tr></tbody></table></figure>
+<p>A delta spec nests scenarios under requirements inside one file. That is roughly the shape of&nbsp;<code>Epic → Story → acceptance criteria</code>, except it stays plain text in git instead of a ticket tree.</p>
+<h3 id="22-jira-artifacts-in-detail">2.2 Jira artifacts in detail</h3>
+<figure class="wp-block-table"><table><thead><tr><th>Issue Type</th><th>Purpose</th><th>Typical duration</th></tr></thead><tbody><tr><td>Epic</td><td>Large goal-driven body of work, usually cross-sprint</td><td>Weeks to months</td></tr><tr><td>Story</td><td>User-facing feature/requirement with clear value</td><td>Fits in one sprint</td></tr><tr><td>Task</td><td>Non-user-facing work (infra, refactor, ops)</td><td>Fits in one sprint</td></tr><tr><td>Sub-task</td><td>Concrete implementation step under a Story or Task</td><td>Hours to a day or two</td></tr><tr><td>Bug</td><td>Defect</td><td>Variable</td></tr></tbody></table></figure>
+<p>Stories and Tasks are siblings. Sub-tasks are strictly within the same project as their parent. Epics can span projects.</p>
+<h2 id="3-four-mapping-strategies">3. Four Mapping Strategies</h2>
+<h3 id="strategy-a--change--epic-11-mapping">Strategy A — Change = Epic (1:1 mapping)</h3>
+<p>The most direct mapping. Each OpenSpec change folder corresponds to one Jira Epic.</p>
+<pre class="wp-block-code"><code>OpenSpec change folder        Jira
+─────────────────────────     ───────────────────
+changes/add-dark-mode/    ──► Epic: "Add dark mode"
+  proposal.md             ──► (Epic description)
+  specs/ui/spec.md        ──►
+    Requirement 1         ──► Story 1
+      Scenario A          ──►   (acceptance criterion)
+      Scenario B          ──►   (acceptance criterion)
+    Requirement 2         ──► Story 2
+  tasks.md                ──►
+    1.1, 1.2, 1.3         ──►   Sub-tasks under Story 1
+    2.1, 2.2              ──►   Sub-tasks under Story 2
+  design.md               ──► Attached/linked to Epic
+</code></pre>
+<p><strong>When it fits:</strong>&nbsp;Small-to-mid teams with one Jira project per system, where each change is a genuine Epic-sized effort (multi-sprint, multiple requirements).</p>
+<p><strong>Problems:</strong></p>
+<ul><li>Small OpenSpec changes (a single requirement modification) become over-specified Epics with one Story.</li>
+
+<li>Jira Sub-tasks are scoped to the same project as the parent — if&nbsp;<code>tasks.md</code>&nbsp;items cross repos or teams, you cannot model them as Sub-tasks cleanly.</li>
+
+<li>You maintain requirements in two places: delta spec and Story descriptions. That is the double-bookkeeping trap.</li>
+</ul>
+<h3 id="strategy-b--domain--epic-change--story">Strategy B — Domain = Epic, Change = Story</h3>
+<p>Shift everything up one level. The Epic represents the long-lived&nbsp;<em>domain</em>&nbsp;or&nbsp;<em>capability</em>&nbsp;(matching&nbsp;<code>openspec/specs/&lt;domain&gt;/</code>), and each change folder maps to a Story under that Epic.</p>
+<pre class="wp-block-code"><code>openspec/specs/auth/spec.md   ──► Epic: "Authentication"
+  changes/add-2fa/            ──►   Story: "Add 2FA"
+    tasks.md items            ──►     Sub-tasks
+  changes/fix-session-expiry/ ──►   Story: "Fix session expiry"
+    tasks.md items            ──►     Sub-tasks
+</code></pre>
+<p><strong>When it fits:</strong>&nbsp;Product-led teams where "Authentication," "Payments," "Notifications" are long-running investment areas with a continuous stream of small changes.</p>
+<p><strong>Problems:</strong></p>
+<ul><li>Epics never close — they're effectively themes or components. This breaks Jira's Epic Burndown report, which assumes Epics have a lifecycle.</li>
+
+<li>Cross-domain changes (a change that touches&nbsp;<code>auth/</code>&nbsp;<em>and</em>&nbsp;<code>payments/</code>) need to live under two Epics, which Jira does not support cleanly for a single Story.</li>
+</ul>
+<p><strong>Mitigation:</strong>&nbsp;Use Jira Components or Labels for the domain, and let Epics remain genuine initiatives. This effectively moves you toward Strategy D.</p>
+<h3 id="strategy-c--initiative-%E2%86%92-epic--change-jira-premium">Strategy C — Initiative → Epic = change (Jira Premium)</h3>
+<p><strong>Jira Premium</strong>&nbsp;and&nbsp;<strong>Advanced Roadmaps</strong>&nbsp;add a level above Epic, usually&nbsp;<strong>Initiative</strong>&nbsp;(portfolio or program: a quarter, theme, or release train). Map&nbsp;<strong>one OpenSpec change</strong>&nbsp;to&nbsp;<strong>one Epic</strong>&nbsp;under that Initiative; under the Epic, use Stories for big requirements and Sub-tasks for&nbsp;<code>tasks.md</code>&nbsp;steps only if you want a strict ticket mirror. That layer avoids some "Epic" naming clashes from Strategy A, at the cost of license and admin overhead.</p>
+<pre class="wp-block-code"><code>Initiative: "Q2 Security Improvements"
+├── Epic: Change "add-2fa"            ──► openspec/changes/add-2fa/
+│     ├── Story: Requirement 1        ──► delta spec requirement 1
+│     └── Story: Requirement 2        ──► delta spec requirement 2
+│           └── Sub-task: task 1.1    ──► tasks.md item 1.1
+└── Epic: Change "enforce-pw-rotation"
+</code></pre>
+<p><strong>When it fits:</strong>&nbsp;Enterprises on Jira Premium that need SAFe-style planning, portfolio visibility, and regulatory traceability.</p>
+<p><strong>Problems:</strong></p>
+<ul><li>Cost and complexity. Advanced Roadmaps is significant overhead.</li>
+
+<li>You still need discipline to keep spec deltas and Story descriptions in sync.</li>
+</ul>
+<h3 id="strategy-d--whathow-separation-recommended-for-most-teams">Strategy D — What/How separation (recommended for most teams)</h3>
+<p>Do not mirror the whole tree. Jira is for planning and status; the repo is for the spec and the checklist you actually execute against.</p>
+<figure class="wp-block-table"><table><thead><tr><th>Jira (coordination)</th><th>OpenSpec (spec and execution)</th></tr></thead><tbody><tr><td>Epic — business outcome or program slice</td><td>Groups several changes; not a single file in the repo</td></tr><tr><td>Story or Task — one deliverable, one owner, one card</td><td>One&nbsp;<code>changes/&lt;name&gt;/</code>&nbsp;folder per ticket, linked from the description. That folder holds&nbsp;<code>proposal.md</code>, optional&nbsp;<code>design.md</code>,&nbsp;<code>tasks.md</code>, and the delta under&nbsp;<code>specs/.../spec.md</code></td></tr><tr><td>Acceptance criteria — short bullets for stakeholders</td><td>The delta spec's&nbsp;<code>SHALL</code>&nbsp;/&nbsp;<code>MUST</code>&nbsp;and Given / When / Then. If Jira and the spec disagree, trust the spec.</td></tr><tr><td>Status, priority, sprint, assignee, estimates</td><td>Behavior and the ordered list in&nbsp;<code>tasks.md</code>&nbsp;(do not retype into Sub-tasks)</td></tr></tbody></table></figure>
+<p><strong>Mapping rule:</strong>&nbsp;A Jira Story/Task is linked to exactly one OpenSpec change folder (via a link in the Story description:&nbsp;<code>Spec: openspec/changes/add-2fa/</code>). The Jira Epic groups related Stories into a business initiative.</p>
+<p>Do not mirror&nbsp;<code>tasks.md</code>&nbsp;into Jira Sub-tasks. That checklist is for the agent and for whoever is implementing; copying it into Jira adds board noise, weakens the checklist inside the agent context, and means updating two systems for the same steps.</p>
+<pre class="wp-block-code"><code>Jira Epic: "Ship 2FA for all users"           ──► business initiative
+├── Story: "User enables 2FA at signup"       ──► links to openspec/changes/add-2fa/
+│   Acceptance criteria (brief, user-visible) ──► (detailed scenarios live in spec.md)
+├── Story: "Admin enforces 2FA for org"       ──► links to openspec/changes/enforce-2fa-policy/
+└── Task: "Add TOTP secret storage column"    ──► links to same change, infra work
+</code></pre>
+<p><strong>When it fits:</strong>&nbsp;Most teams. Treat this as the default unless you have a specific reason for A, B, or C.</p>
+<p><strong>Why it works:</strong>&nbsp;Product can live entirely in Jira. Engineering keeps a single normative spec next to the code. The Story carries intent and delivery tracking; the delta spec carries behavior. Stakeholders usually only need status at Story granularity anyway.</p>
+<h2 id="4-how-to-break-a-spec-down">4. How to Break a Spec Down</h2>
+<p>Whichever strategy you use, decompose work the same way. OpenSpec's flow is&nbsp;<strong>propose</strong>&nbsp;→&nbsp;<strong>apply</strong>&nbsp;(work through&nbsp;<code>tasks.md</code>) →&nbsp;<strong>archive</strong>, merging the delta into living&nbsp;<code>specs/</code>. Section 6 pairs that lifecycle with Jira transitions; Section 3 only fixes&nbsp;<em>which</em>&nbsp;issue type holds the link to the change folder.</p>
+<h3 id="step-1--start-with-the-capability-domain">Step 1 — Start with the capability (domain)</h3>
+<p>A capability is a noun in your system:&nbsp;<em>Authentication, Checkout, Notifications, Reporting</em>. Each one gets a&nbsp;<code>specs/&lt;domain&gt;/spec.md</code>&nbsp;file. In Jira, this is typically a Component, Label, or (under Strategy B) an Epic.</p>
+<h3 id="step-2--scope-the-change">Step 2 — Scope the change</h3>
+<p>A change is one coherent modification to one or more capabilities. Good test:&nbsp;<em>"Can I describe the change in one sentence that starts with a verb?"</em>&nbsp;— "Add 2FA," "Deprecate remember-me cookie," "Migrate sessions to Redis." If you need "and," split it.</p>
+<p>One change = one&nbsp;<code>changes/&lt;name&gt;/</code>&nbsp;folder = (under Strategy D) one Jira Story, or (under Strategy A) one Jira Epic.</p>
+<h3 id="step-3--enumerate-requirements-in-the-delta-spec">Step 3 — Enumerate requirements in the delta spec</h3>
+<p>Each requirement is a&nbsp;<code>SHALL</code>/<code>MUST</code>&nbsp;statement: user-visible behavior lives here. Map requirements to&nbsp;<strong>Story acceptance criteria</strong>&nbsp;(bullets under one Story) unless the item needs its own planning, status, and owner — then promote it to a Story.</p>
+<p>Rule of thumb: if it could ship, test, and demo on its own, give it a Story. If not, keep it as a criterion on the parent Story.</p>
+<h3 id="step-4--generate-tasksmd">Step 4 — Generate tasks.md</h3>
+<p>Tasks are technical, granular, and ordered. They are the AI agent's to-do list. They do NOT map to Jira. They belong in the repo only.</p>
+<p>Good task:&nbsp;<code>- [ ] 1.1 Add totp_secret column to users table with migration</code>&nbsp;Bad task:&nbsp;<code>- [ ] Implement 2FA</code>&nbsp;(too vague — this is a Story, not a task) Bad task:&nbsp;<code>- [ ] Add a comma</code>&nbsp;(too granular — this is editing, not a task)</p>
+<h3 id="step-5--size-check">Step 5 — Size check</h3>
+<p>If a change has more than ~15 tasks or more than ~5 requirements, it's probably too big. Split it into multiple changes. This keeps the AI agent's context window tight and the Jira Story sprint-sized.</p>
+<h2 id="5-is-breaking-specs-into-jira-tickets-still-good-practice">5. Is Breaking Specs into Jira Tickets Still Good Practice?</h2>
+<p><strong>Yes</strong>&nbsp;— if tickets track delivery, not a second copy of the spec, and granularity stays sane.</p>
+<h3 id="arguments-for-continuing-to-use-jira-alongside-openspec">Arguments for continuing to use Jira alongside OpenSpec</h3>
+<ol><li><strong>Non-dev stakeholders.</strong>&nbsp;Product, design, QA, support, and leadership already live in Jira. Git is a barrier for many of them. The Story is the contract they read.</li>
+
+<li><strong>Portfolio visibility.</strong>&nbsp;Roadmaps, burndown, sprint planning, capacity. Jira does that; OpenSpec does not try to.</li>
+
+<li><strong>Cross-team dependencies.</strong>&nbsp;<code>Blocks</code>,&nbsp;<code>Is blocked by</code>,&nbsp;<code>Relates to</code>&nbsp;link types in Jira are how you coordinate work across teams. OpenSpec has no equivalent.</li>
+
+<li><strong>Compliance and audit.</strong>&nbsp;Regulated industries need an auditable trail of&nbsp;<em>"who approved what, when"</em>&nbsp;at the ticket level. Git history alone is often not enough for auditors who expect ticket-level approvals.</li>
+
+<li><strong>Existing org muscle memory.</strong>&nbsp;If your org measures delivery in Jira, fighting that is expensive and usually loses.</li>
+</ol>
+<h3 id="arguments-against-or-at-least-cautions">Arguments against (or at least cautions)</h3>
+<ol><li><strong>Double-bookkeeping risk.</strong>&nbsp;If you mirror every delta requirement as a Story and every task as a Sub-task, you now maintain requirements in two systems. Either one drifts from the other, or developers waste time syncing.</li>
+
+<li><strong>Jira-as-spec.</strong>&nbsp;Story descriptions are not where behavior should live long term. OpenSpec only helps if&nbsp;<code>spec.md</code>&nbsp;next to the code stays authoritative.</li>
+
+<li><strong>Granularity mismatch.</strong>&nbsp;<code>tasks.md</code>&nbsp;items are often too small for Jira Sub-tasks and too numerous for sprint boards. Forcing them in creates board noise.</li>
+
+<li><strong>Sprint ceremony overhead.</strong>&nbsp;SDD works best when the spec/apply/archive loop is tight. Heavy Jira ceremony (pointing, grooming, status meetings for every Sub-task) slows that loop down.</li>
+</ol>
+<h3 id="the-verdict">The verdict</h3>
+<p>Keep Jira as&nbsp;<strong>delivery and coordination</strong>, not as the spec. Keep normative behavior in the repo and link tickets to it — Strategy D.</p>
+<h2 id="6-recommended-workflow-strategy-d-in-practice">6. Recommended Workflow (Strategy D in practice)</h2>
+<p>This workflow assumes an AI assistant can read the repo and Jira (for example via MCP).</p>
+<h3 id="61-starting-from-a-jira-story">6.1 Starting from a Jira Story</h3>
+<ol><li><strong>PO creates Epic &amp; Stories in Jira.</strong>&nbsp;Business intent, acceptance criteria in user-visible language, priority, sprint assignment.</li>
+
+<li><strong>Developer picks up a Story.</strong>&nbsp;Moves it to&nbsp;<em>In Progress</em>&nbsp;(or a custom&nbsp;<em>"Ready for Spec"</em>&nbsp;state).</li>
+
+<li><strong>Developer runs&nbsp;<code>/opsx:propose "&lt;story summary&gt;"</code></strong>&nbsp;with the Jira ticket ID in the prompt. The AI agent reads the Jira ticket via MCP and generates:<ul><li><code>changes/&lt;change-name&gt;/proposal.md</code>&nbsp;— includes the Jira ticket ID in the header</li>
+
+<li><code>changes/&lt;change-name&gt;/specs/&lt;domain&gt;/spec.md</code>&nbsp;— delta with requirements &amp; scenarios translated from the Story's acceptance criteria</li>
+
+<li><code>changes/&lt;change-name&gt;/design.md</code>&nbsp;— technical decisions</li>
+
+<li><code>changes/&lt;change-name&gt;/tasks.md</code>&nbsp;— implementation checklist</li>
+</ul>
+</li>
+
+<li><strong>Developer reviews the proposal.</strong>&nbsp;Stop here if the spec is wrong; fixing prose after code exists is expensive.</li>
+
+<li><strong>Developer runs&nbsp;<code>/opsx:apply</code>.</strong>&nbsp;The AI works through&nbsp;<code>tasks.md</code>&nbsp;checkbox by checkbox. Optional: automation updates the Jira Story status on first task completion.</li>
+
+<li><strong>Developer runs&nbsp;<code>/opsx:archive</code>.</strong>&nbsp;The delta merges into&nbsp;<code>openspec/specs/&lt;domain&gt;/spec.md</code>. The Jira Story transitions to&nbsp;<em>Done</em>. A PR is opened linking back to both.</li>
+</ol>
+<h3 id="62-jira-field-conventions">6.2 Jira field conventions</h3>
+<p>Add two custom fields (or use existing ones consistently):</p>
+<ul><li><strong>Spec Path</strong>&nbsp;— text field containing the path to the OpenSpec change folder, e.g.&nbsp;<code>openspec/changes/add-2fa/</code>.</li>
+
+<li><strong>Spec Status</strong>&nbsp;— automation-driven field mirroring OpenSpec state (<code>proposed</code>&nbsp;/&nbsp;<code>in-progress</code>&nbsp;/&nbsp;<code>applied</code>&nbsp;/&nbsp;<code>archived</code>).</li>
+</ul>
+<p>In Story descriptions, always include:</p>
+<pre class="wp-block-code"><code>Spec: openspec/changes/add-2fa/
+Delta: openspec/changes/add-2fa/specs/auth/spec.md
+</code></pre>
+<h3 id="63-status-mapping">6.3 Status mapping</h3>
+<figure class="wp-block-table"><table><thead><tr><th>OpenSpec phase</th><th>Jira transition</th></tr></thead><tbody><tr><td>Change folder created, proposal drafted</td><td>Story →&nbsp;<em>In Progress</em>&nbsp;(or&nbsp;<em>Spec in Review</em>)</td></tr><tr><td>Proposal approved, apply started</td><td>Story →&nbsp;<em>In Progress</em>&nbsp;/&nbsp;<em>Implementation</em></td></tr><tr><td>All tasks complete, PR opened</td><td>Story →&nbsp;<em>In Review</em></td></tr><tr><td>Archived, merged into main spec</td><td>Story →&nbsp;<em>Done</em></td></tr></tbody></table></figure>
+<h3 id="64-what-does-not-go-into-jira">6.4 What does NOT go into Jira</h3>
+<ul><li>Individual&nbsp;<code>tasks.md</code>&nbsp;checkboxes</li>
+
+<li>Design decisions from&nbsp;<code>design.md</code>&nbsp;(link the file, don't paste it)</li>
+
+<li>Scenario steps (<code>GIVEN/WHEN/THEN</code>) — summarize as acceptance criteria, keep the detail in the spec</li>
+</ul>
+<h3 id="65-what-must-always-be-in-jira">6.5 What must always be in Jira</h3>
+<ul><li>The business-facing Epic</li>
+
+<li>The Story with concise acceptance criteria</li>
+
+<li>A link to the OpenSpec change folder</li>
+
+<li>Status, priority, assignee, sprint</li>
+</ul>
+<h2 id="7-anti-patterns">7. Anti-Patterns</h2>
+<ol><li><strong>One Jira Sub-task per&nbsp;<code>tasks.md</code>&nbsp;checkbox.</strong>&nbsp;Explodes board noise, double-bookkeeping, no added value.</li>
+
+<li><strong>Jira Story description as source of truth for behavior.</strong>&nbsp;Defeats SDD. The spec file must be authoritative.</li>
+
+<li><strong>An Epic for every small change.</strong>&nbsp;Breaks Epic Burndown. Use Strategy D's Story mapping instead.</li>
+
+<li><strong>No link between Jira and the change folder.</strong>&nbsp;Auditors and future developers can't reconstruct why decisions were made.</li>
+
+<li><strong>Requirements written only in Jira, never in&nbsp;<code>spec.md</code>.</strong>&nbsp;The AI agent has no durable context and will drift.</li>
+
+<li><strong>Deleting the change folder after archive.</strong>&nbsp;OpenSpec moves it to&nbsp;<code>changes/archive/</code>&nbsp;for a reason — that's your audit trail.</li>
+
+<li><strong>Over-abstracting with Initiatives.</strong>&nbsp;Only valuable if you have genuine portfolio-level investment streams. Otherwise adds ceremony.</li>
+</ol>
+<h2 id="8-tooling-for-sync--automation">8. Tooling for Sync &amp; Automation</h2>
+<p>Several tools reduce manual sync between OpenSpec and backlog tools:</p>
+<ul><li><strong>Linear MCP + OpenSpec MCP</strong>&nbsp;— Well-trodden combo: agent reads the ticket, writes the change folder, can bump status. Jira can follow the same shape through Atlassian's MCP server if your org uses that instead of Linear.</li>
+
+<li><strong>SpecFact CLI</strong>&nbsp;— Bidirectional sync between OpenSpec and GitHub Issues or Azure DevOps. Status mapping is built in. Jira support has been discussed in their roadmap.</li>
+
+<li><strong>Atlassian MCP + custom prompts</strong>&nbsp;— With Jira MCP connected, a developer can ask the agent:&nbsp;<em>"Read JIRA-1234, draft the OpenSpec change, and update the ticket status when done."</em>&nbsp;No custom tooling beyond good prompting.</li>
+
+<li><strong>Jira Automation rules</strong>&nbsp;— Rule:&nbsp;<em>When a comment on a Story matches&nbsp;<code>openspec-status: applied</code>, transition the Story to In Review.</em>&nbsp;Lets the OpenSpec workflow write back without needing code changes on the Jira side.</li>
+</ul>
+<p>Reach for the smallest integration that works. Wiring MCP plus two agreed fields often beats buying a sync product you still have to babysit.</p>
+<h2 id="9-worked-example">9. Worked Example</h2>
+<h3 id="91-the-jira-epic-po-authored">9.1 The Jira Epic (PO-authored)</h3>
+<pre class="wp-block-code"><code>Epic JIRA-500: Ship 2FA for all users
+Goal: Reduce account takeover incidents by 80%
+Target: Q2
+
+Stories:
+  JIRA-501 — User enables TOTP at signup
+  JIRA-502 — User manages 2FA in account settings
+  JIRA-503 — Admin enforces 2FA org-wide
+</code></pre>
+<h3 id="92-the-jira-story-po-authored">9.2 The Jira Story (PO-authored)</h3>
+<pre class="wp-block-code"><code>JIRA-501 — User enables TOTP at signup
+
+As a new user
+I want to set up an authenticator app during signup
+So that my account is protected from day one
+
+Acceptance criteria:
+- TOTP setup is offered during signup flow
+- User can scan QR code with standard authenticator apps
+- User can skip setup but is prompted again on next login
+- Recovery codes are generated and shown once
+
+Spec: openspec/changes/add-totp-at-signup/
+</code></pre>
+<h3 id="93-the-openspec-change-dev-authored-via-ai">9.3 The OpenSpec change (dev-authored via AI)</h3>
+<pre class="wp-block-code"><code>openspec/changes/add-totp-at-signup/
+├── proposal.md
+│   "Implements JIRA-501. Adds TOTP enrollment to the signup flow.
+│    In scope: enrollment UI, secret storage, QR generation, recovery codes.
+│    Out of scope: SMS fallback, WebAuthn."
+├── design.md
+│   "Secrets stored encrypted at rest via KMS. QR generated client-side.
+│    Recovery codes are 10 single-use codes, hashed server-side."
+├── specs/auth/spec.md  (delta)
+│   ## ADDED Requirements
+│   ### Requirement: TOTP Enrollment at Signup
+│   The system SHALL offer TOTP enrollment during signup.
+│   #### Scenario: User scans QR code
+│     - GIVEN a new user completing signup
+│     - WHEN they choose "Set up 2FA"
+│     - THEN a QR code encoding a TOTP secret is displayed
+│     - AND a six-digit code entered from an authenticator verifies the secret
+│   #### Scenario: User skips enrollment
+│     - GIVEN a new user completing signup
+│     - WHEN they choose "Skip for now"
+│     - THEN the account is created without 2FA
+│     - AND a reminder is shown on their next login
+└── tasks.md
+    - &#91; ] 1.1 Add totp_secret (encrypted) and recovery_codes columns
+    - &#91; ] 1.2 Implement TOTP secret generator using otpauth library
+    - &#91; ] 1.3 Add /signup/2fa route and QR rendering
+    - &#91; ] 1.4 Verify entered code against secret
+    - &#91; ] 1.5 Generate &amp; hash 10 recovery codes
+    - &#91; ] 1.6 Display recovery codes modal (one-time)
+    - &#91; ] 2.1 Add skip-and-remind logic to login flow
+    - &#91; ] 2.2 Telemetry: 2fa_enrollment_completed / skipped
+    - &#91; ] 3.1 Unit tests for TOTP verification
+    - &#91; ] 3.2 E2E test: full enrollment happy path
+    - &#91; ] 3.3 E2E test: skip-then-prompted-on-next-login
+</code></pre>
+<h3 id="94-what-the-po-sees">9.4 What the PO sees</h3>
+<p>Just JIRA-501, its status, the linked PR, and a one-line spec link. They never open the repo unless they want the detail.</p>
+<h3 id="95-what-the-dev-and-the-agent-see">9.5 What the dev and the agent see</h3>
+<p>The full change folder. The agent reads the repo; Jira mostly gets status updates back. Keep it that thin on purpose.</p>
+<h2 id="10-decision-matrix">10. Decision Matrix</h2>
+<figure class="wp-block-table"><table><thead><tr><th>Situation</th><th>Strategy</th></tr></thead><tbody><tr><td>Solo dev / small team, no external stakeholders</td><td>Skip Jira; OpenSpec alone is enough</td></tr><tr><td>Small-to-mid team with a PO, standard Jira Free/Standard</td><td><strong>Strategy D — what/how separation</strong></td></tr><tr><td>Team using Jira heavily for portfolio reporting</td><td>Strategy D + Components/Labels for domains</td></tr><tr><td>Enterprise on Jira Premium, SAFe adopters</td><td><strong>Strategy C</strong>&nbsp;— Initiative → Epic = one change (Advanced Roadmaps)</td></tr><tr><td>Long-running capability with many small changes</td><td>Strategy B — Domain as Epic, with caution</td></tr><tr><td>Regulated environment with audit requirements</td><td>Strategy D + SpecFact or custom sync + approval gates in both systems</td></tr></tbody></table></figure>
+<h2 id="11-summary">11. Summary</h2>
+<ul><li>OpenSpec owns specification and implementation detail. Jira owns delivery and coordination. Different jobs.</li>
+
+<li>Default to Strategy D: one Epic per initiative, one Story or Task per change folder, short acceptance criteria that point at the delta spec,&nbsp;<code>tasks.md</code>&nbsp;only in git.</li>
+
+<li>Mirroring&nbsp;<code>tasks.md</code>&nbsp;as Sub-tasks buys noise and drift; skip it.</li>
+
+<li>Link both ways: Story points at the folder; proposal header cites the ticket.</li>
+
+<li>Automate boring status moves (MCP, Jira Automation). Humans should not click through the same transition twice.</li>
+
+<li>Behavior: spec wins. "Done, who, when, which sprint": Jira wins.</li>
+</ul>
+<p>SDD and Jira are fine together if behavior stays in the repo and Jira stays thin: who, when, sprint, no pasted&nbsp;<code>tasks.md</code>.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"<em>Everything should be made as simple as possible, but not simpler.</em>"-Einstein</div>

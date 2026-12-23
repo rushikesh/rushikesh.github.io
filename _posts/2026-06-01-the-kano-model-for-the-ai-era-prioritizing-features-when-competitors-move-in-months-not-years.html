@@ -1,0 +1,220 @@
+---
+title: "The Kano Model for the AI Era: Prioritizing Features When Competitors Move in Months, Not Years"
+date: 2026-06-01 14:40:34 -0800
+categories: ["tech"]
+tags: ["agentic-coding", "Agile", "ai-agents", "ai-assisted-development", "ai-coding-tools", "backlog-management", "ci-cd", "code-generation", "context-management", "cursor", "developer-experience", "developer-tools", "engineering-management", "engineering-productivity", "feature-creep", "feature-prioritization", "foundation-models", "github-copilot", "kano-degradation", "kano-model", "large-language-models", "llm", "minimum-viable-product", "moscow-method", "multi-agent-systems", "mvp", "net-promoter-score", "nps", "performance-engineering", "prioritization-frameworks", "product-management", "product-market-fit", "product-roadmap", "product-strategy", "quality-management", "requirements-engineering", "rice-scoring", "scalability", "software-architecture", "software-engineering", "software-quality", "sprint-planning", "startup-engineering", "technical-debt", "technical-strategy", "user-experience", "user-satisfaction", "UX"]
+wp_id: 3920
+render_with_liquid: false
+---
+<blockquote class="wp-block-quote"><p><strong>TL;DR:</strong>&nbsp;The Kano Model isn't just a PM's tool — it's a critical framework for engineers to evaluate feature value, manage technical debt, and define MVPs. By categorizing requirements into&nbsp;<strong>Must-be</strong>,&nbsp;<strong>One-dimensional</strong>, and&nbsp;<strong>Attractive</strong>&nbsp;qualities, teams can align technical execution with user satisfaction dynamics. Nowhere is this more visible right now than in AI agentic coding tools, where yesterday's delighters become tomorrow's table stakes on a timeline that compresses what used to take years into months.</p>
+</blockquote>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul><li><a href="#introduction-the-feature-creep-trap">Introduction: The Feature Creep Trap</a></li>
+
+<li><a href="#the-core-categories-a-developers-taxonomy">The Core Categories: A Developer's Taxonomy</a><ul><li><a href="#1-must-be-qualities-basic-requirements">1. Must-be Qualities</a></li>
+
+<li><a href="#2-one-dimensional-qualities-performance-requirements">2. One-dimensional Qualities</a></li>
+
+<li><a href="#3-attractive-qualities-excitement-requirements">3. Attractive Qualities</a></li>
+
+<li><a href="#4-indifferent-qualities">4. Indifferent Qualities</a></li>
+
+<li><a href="#5-reverse-qualities">5. Reverse Qualities</a></li>
+</ul>
+</li>
+
+<li><a href="#kano-degradation-the-ai-coding-accelerator">Kano Degradation: The AI Coding Accelerator</a></li>
+
+<li><a href="#visualizing-the-kano-curves">Visualizing the Kano Curves</a></li>
+
+<li><a href="#practical-application-in-software-engineering">Practical Application in Software Engineering</a><ul><li><a href="#1-backlog-prioritization-and-story-refinement">1. Backlog Prioritization and Story Refinement</a></li>
+
+<li><a href="#2-defining-the-mvp">2. Defining the MVP</a></li>
+
+<li><a href="#3-technical-debt-management">3. Technical Debt Management</a></li>
+
+<li><a href="#4-case-study-ai-coding-assistant-2026">4. Case Study: AI Coding Assistant (2026)</a></li>
+</ul>
+</li>
+
+<li><a href="#integrating-kano-into-your-workflow">Integrating Kano into Your Workflow</a><ul><li><a href="#step-1-classify-existing-stories">Step 1: Classify Existing Stories</a></li>
+
+<li><a href="#step-2-combine-with-effort-and-roi">Step 2: Combine with Effort and ROI</a></li>
+
+<li><a href="#step-3-review-on-a-compressed-cadence">Step 3: Review on a Compressed Cadence</a></li>
+</ul>
+</li>
+
+<li><a href="#caveats-and-limitations">Caveats and Limitations</a></li>
+
+<li><a href="#conclusion">Conclusion</a></li>
+
+<li><a href="#further-reading">Further Reading</a></li>
+</ul>
+<h2 id="introduction-the-feature-creep-trap">Introduction: The Feature Creep Trap</h2>
+<p>Three engineers are debating whether to add multi-agent parallelism to their AI coding assistant before shipping. One argues it's a differentiator. Another says users haven't asked for it. The third points out that the core context management still breaks on large repos. They're all right — but they're reasoning about different Kano categories without a shared vocabulary for it.</p>
+<p>In software engineering, teams frequently fall into the trap of building features that add complexity without proportional user value. Backlogs grow, codebases bloat, CI/CD pipelines slow down, and UX gets diluted — not because engineers are careless, but because there's no shared framework for&nbsp;<em>how</em>&nbsp;a feature changes user satisfaction.</p>
+<p>Enter the&nbsp;<strong>Kano Model</strong>, developed by Professor Noriaki Kano in the 1980s. Originally a quality management framework, it shifts the conversation from&nbsp;<em>"What features do we build?"</em>&nbsp;to&nbsp;<em>"How does this feature change user satisfaction?"</em></p>
+<p>The framework is especially useful now. The AI agentic coding space is compressing Kano's typical multi-year degradation cycle into months — making it a live case study for any engineer trying to understand what their users actually need versus what sounds impressive in a demo.</p>
+<h2 id="the-core-categories-a-developers-taxonomy">The Core Categories: A Developer's Taxonomy</h2>
+<p>The Kano Model classifies features into five categories based on their impact on user satisfaction. For engineers, these classifications inform backlog prioritization, architectural decisions, and MVP scoping.</p>
+<h3 id="1-must-be-qualities-basic-requirements">1. Must-be Qualities (Basic Requirements)</h3>
+<ul><li><strong>Impact:</strong>&nbsp;If implemented → Neutral. If missing → Extremely Dissatisfied.</li>
+
+<li><strong>SE Context:</strong>&nbsp;Non-negotiable functional and reliability requirements. Invisible when working; catastrophic when absent.</li>
+
+<li><strong>Examples:</strong><ul><li>Authentication and authorization</li>
+
+<li>Data persistence without loss</li>
+
+<li>Core transaction processing</li>
+
+<li>Uptime/availability SLAs</li>
+
+<li><em>In agentic coding tools:</em>&nbsp;Accurate, non-destructive file writes; context management that doesn't silently drop active files mid-session; deterministic tool call behavior on write paths</li>
+</ul>
+</li>
+
+<li><strong>Technical note:</strong>&nbsp;Neglecting Must-be qualities accumulates security and trust debt simultaneously. For AI agents with write access to codebases, the stakes are compounded — a mishandled Must-be isn't just a bug; it's a deleted commit the user may not recover.</li>
+</ul>
+<h3 id="2-one-dimensional-qualities-performance-requirements">2. One-dimensional Qualities (Performance Requirements)</h3>
+<ul><li><strong>Impact:</strong>&nbsp;More/better → More Satisfied. Worse → More Dissatisfied.</li>
+
+<li><strong>SE Context:</strong>&nbsp;Linear correlation between implementation quality and user value. These drive the primary KPIs for performance tuning and scalability.</li>
+
+<li><strong>Examples:</strong><ul><li>Page load speed and API latency</li>
+
+<li>Search accuracy and recall</li>
+
+<li>Storage capacity</li>
+
+<li><em>In agentic coding tools:</em>&nbsp;Agent response latency per turn, accuracy on complex multi-file refactors, token efficiency, number of files that can be held in context simultaneously without degradation</li>
+</ul>
+</li>
+
+<li><strong>Technical note:</strong>&nbsp;Optimizing these typically requires architectural investment — caching strategies, indexing, CDN. In AI systems, this maps to retrieval-augmented generation, context compression, or faster model inference at the infra layer.</li>
+</ul>
+<h3 id="3-attractive-qualities-excitement-requirements">3. Attractive Qualities (Excitement Requirements)</h3>
+<ul><li><strong>Impact:</strong>&nbsp;If implemented → Very Satisfied. If missing → Neutral.</li>
+
+<li><strong>SE Context:</strong>&nbsp;Delighters. Unexpected features that differentiate a product. High effort, unproven value at launch, but strong retention ROI when they land.</li>
+
+<li><strong>Examples:</strong><ul><li>Predictive error messages</li>
+
+<li>Dark mode (in 2018 — see Kano Degradation below)</li>
+
+<li><em>In agentic coding tools:</em>&nbsp;Multi-agent parallelism (spawning sub-agents for independent tasks that run concurrently), proactive bug detection triggered on save, cross-repo context awareness, persistent memory across sessions that retains architectural decisions from prior conversations</li>
+</ul>
+</li>
+
+<li><strong>Technical note:</strong>&nbsp;Attractive features are good candidates for experimental tech stacks and A/B tests. The common mistake is shipping Attractive features before Must-bes are solid — users will notice agent memory across sessions, but only after they stop noticing dropped file context.</li>
+</ul>
+<h3 id="4-indifferent-qualities">4. Indifferent Qualities</h3>
+<ul><li><strong>Impact:</strong>&nbsp;No significant impact on satisfaction, regardless of implementation quality.</li>
+
+<li><strong>SE Context:</strong>&nbsp;Features users don't care about. Building them wastes engineering cycles and adds permanent maintenance surface.</li>
+
+<li><strong>Examples:</strong><ul><li>Over-engineered configuration menus</li>
+
+<li>Redundant export formats</li>
+
+<li><em>In agentic coding tools:</em>&nbsp;Verbose chain-of-thought reasoning traces displayed by default; granular per-tool permission controls that developers never configure in practice</li>
+</ul>
+</li>
+
+<li><strong>Technical note:</strong>&nbsp;Actively prune these from the roadmap. The temptation is to ship them because they're easy — resist it.</li>
+</ul>
+<h3 id="5-reverse-qualities">5. Reverse Qualities</h3>
+<ul><li><strong>Impact:</strong>&nbsp;Implementation → Dissatisfied.</li>
+
+<li><strong>SE Context:</strong>&nbsp;Features that actively hurt the experience. Often result from internal metrics diverging from user intent, or assumptions about user preferences that don't hold.</li>
+
+<li><strong>Examples:</strong><ul><li>Forced mandatory updates</li>
+
+<li>Intrusive ads in a premium tool</li>
+
+<li>Excessive upfront permission requests</li>
+
+<li><em>In agentic coding tools:</em>&nbsp;Confirmation dialogs on every file write that interrupt flow; hallucinated import paths that silently break builds; agents that modify unrelated code when scoped to a targeted fix; mandatory telemetry opt-in before first use</li>
+</ul>
+</li>
+
+<li><strong>Technical note:</strong>&nbsp;Monitor analytics and NPS to catch these early. In AI tooling, Reverse qualities can emerge from model behavior changes between versions — a model update that makes an agent more "cautious" can inadvertently turn smooth workflows into friction-heavy interruptions.</li>
+</ul>
+<h2 id="kano-degradation-the-ai-coding-accelerator">Kano Degradation: The AI Coding Accelerator</h2>
+<blockquote class="wp-block-quote"><p><strong>Key Insight:</strong>&nbsp;The Kano Model is dynamic. An Attractive feature today becomes a Must-be as competitors adopt it and user expectations shift. This is&nbsp;<strong>Kano Degradation</strong>&nbsp;— and AI agentic coding tools are running one of the fastest versions of it the software industry has seen.</p>
+</blockquote>
+<p>Consider the trajectory of AI code completion over the past five years:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Period</th><th>Feature</th><th>Kano Category</th></tr></thead><tbody><tr><td>2021</td><td>GitHub Copilot: inline single-line completions</td><td>Attractive (unexpected delight)</td></tr><tr><td>2022–23</td><td>ChatGPT-in-IDE chat, multi-line completions</td><td>Attractive → One-dimensional</td></tr><tr><td>2023–24</td><td>Multi-file editing, terminal integration, agent-mode</td><td>Attractive</td></tr><tr><td>2025</td><td>Basic AI completion in any mainstream IDE</td><td>One-dimensional (expected parity)</td></tr><tr><td>2026</td><td>No AI assistance in a developer IDE</td><td>Heading toward Must-be violation; developers switching away</td></tr></tbody></table></figure>
+<p>What took decades in traditional product categories — the shift from delight to expectation to requirement — happened here in under five years. Engineers building AI-powered tools should plan for their Attractive features becoming One-dimensional on an 18–24 month horizon, not the typical 3–5 year window.</p>
+<p>This has a concrete implication for roadmap strategy:&nbsp;<strong>ship Attractive features before competitors commoditize them</strong>, or you'll ship them as catch-up One-dimensional features with no satisfaction credit and higher user expectations than when you started.</p>
+<h2 id="visualizing-the-kano-curves">Visualizing the Kano Curves</h2>
+<figure class="wp-block-table"><table><thead><tr><th>Feature Type</th><th>Feature Present</th><th>Feature Absent</th><th>Curve Shape</th></tr></thead><tbody><tr><td><strong>Must-be</strong></td><td>Neutral</td><td>Very Negative</td><td>Asymmetric (low baseline)</td></tr><tr><td><strong>One-dimensional</strong></td><td>Positive</td><td>Negative</td><td>Linear / diagonal</td></tr><tr><td><strong>Attractive</strong></td><td>Very Positive</td><td>Neutral</td><td>Asymmetric (high upside)</td></tr><tr><td><strong>Indifferent</strong></td><td>Neutral</td><td>Neutral</td><td>Flat</td></tr></tbody></table></figure>
+<h2 id="practical-application-in-software-engineering">Practical Application in Software Engineering</h2>
+<h3 id="1-backlog-prioritization-and-story-refinement">1. Backlog Prioritization and Story Refinement</h3>
+<p>Appending Kano classifications to user story metadata gives engineers context that priority numbers alone don't carry:</p>
+<pre class="wp-block-code"><code>UserStory: "As a developer, I want the agent to remember architectural decisions from prior sessions"
+KanoClassification: Attractive
+Priority: P2
+Reasoning: Not expected yet, but differentiates against tools with only per-session context.
+TechnicalEstimate: 5 days
+DegradationEstimate: One-dimensional within 18 months as competitors ship similar.
+</code></pre>
+<p>The&nbsp;<code>DegradationEstimate</code>&nbsp;field is worth adding for any AI-powered feature — it forces the team to think about the feature's competitive shelf life, not just its current value.</p>
+<h3 id="2-defining-the-mvp">2. Defining the MVP</h3>
+<p>Engineers often mistake "Minimum Viable Product" for "minimum features." The Kano Model is more precise:</p>
+<ul><li><strong>MVP = All Must-bes + Critical One-dimensional features</strong></li>
+
+<li>Attractive qualities can be deferred, but you cannot ship without Must-bes</li>
+
+<li>For an agentic coding tool: shipping without reliable file writes (Must-be) while having multi-agent parallelism (Attractive) is not an MVP — it's a demo carrying undisclosed debt</li>
+</ul>
+<p><em>Rule of thumb:</em>&nbsp;If your MVP lacks core Must-bes, it's not an MVP. It's a prototype wearing a product's name.</p>
+<h3 id="3-technical-debt-management">3. Technical Debt Management</h3>
+<p>Kano helps categorize technical debt by urgency and user impact:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Debt Type</th><th>Description</th><th>Risk</th><th>Action</th></tr></thead><tbody><tr><td><strong>Must-be Debt</strong></td><td>Missing error handling, insecure auth, absent tests</td><td>Critical</td><td>Fix immediately</td></tr><tr><td><strong>One-dimensional Debt</strong></td><td>Slow queries, unoptimized retrieval, high p99 latency</td><td>Performance degradation</td><td>Schedule in next sprint</td></tr><tr><td><strong>Attractive Debt</strong></td><td>Outdated UI framework, lack of automation</td><td>Low immediate impact</td><td>Monitor; address before competitors close the gap</td></tr></tbody></table></figure>
+<p>For AI agentic tools specifically:&nbsp;<strong>context management debt</strong>&nbsp;commonly starts as Attractive debt (the agent handles most cases well enough) and silently becomes Must-be debt once users push it onto larger codebases. Audit it before it becomes a trust issue.</p>
+<h3 id="4-case-study-ai-coding-assistant-2026">4. Case Study: AI Coding Assistant (2026)</h3>
+<figure class="wp-block-table"><table><thead><tr><th>Feature Request</th><th>Kano Category</th><th>Engineering Decision</th></tr></thead><tbody><tr><td>Accurate file writes, no silent data loss</td><td>Must-be</td><td><strong>P0.</strong>&nbsp;Non-negotiable. Don't ship other features until this is solid.</td></tr><tr><td>Agent response latency &lt; 3s per turn</td><td>One-dimensional</td><td><strong>P1.</strong>&nbsp;Direct UX impact; requires model/infra optimization.</td></tr><tr><td>Memory persistence across sessions</td><td>Attractive</td><td><strong>P2.</strong>&nbsp;Differentiating today; expect it to become One-dimensional within 12–18 months.</td></tr><tr><td>Verbose reasoning trace displayed by default</td><td>Indifferent</td><td><strong>Make opt-in or remove.</strong>&nbsp;Most users skip it; it adds visual noise without value.</td></tr><tr><td>Confirmation dialog on every file write</td><td>Reverse</td><td><strong>Remove.</strong>&nbsp;Interrupts flow; ship rollback instead.</td></tr></tbody></table></figure>
+<h2 id="integrating-kano-into-your-workflow">Integrating Kano into Your Workflow</h2>
+<h3 id="step-1-classify-existing-stories">Step 1: Classify Existing Stories</h3>
+<p>Use a Kano survey or historical data to classify user stories. In practice, most teams use a hybrid approach:</p>
+<ul><li><strong>Must-be:</strong>&nbsp;Derived from compliance requirements, security audits, and core logic</li>
+
+<li><strong>One-dimensional:</strong>&nbsp;Derived from performance metrics, SLO targets, and user feedback</li>
+
+<li><strong>Attractive:</strong>&nbsp;Derived from design teams, market research, and competitor gap analysis</li>
+
+<li><em>For AI tools specifically:</em>&nbsp;Track model version changes — a model update can silently reclassify working features into Reverse qualities without a single line of product code changing</li>
+</ul>
+<h3 id="step-2-combine-with-effort-and-roi">Step 2: Combine with Effort and ROI</h3>
+<p>Kano tells you the&nbsp;<em>direction</em>&nbsp;of value, not the&nbsp;<em>magnitude</em>. Combine it with effort estimation:</p>
+<blockquote class="wp-block-quote"><p><strong>Weighted Value = (KanoMultiplier × ValueEstimate) / Effort</strong></p>
+
+<p>Suggested multipliers: Must-be = 10x (dealbreaker risk), One-dimensional = 1x, Attractive = 5x.</p>
+</blockquote>
+<h3 id="step-3-review-on-a-compressed-cadence">Step 3: Review on a Compressed Cadence</h3>
+<p>For most software, quarterly Kano reviews are sufficient. For AI-powered products, tighten this to monthly. The competitive landscape moves fast enough that a 90-day-old Attractive classification may already be One-dimensional — or may have been leapfrogged into Must-be by a competitor shipping at scale.</p>
+<h2 id="caveats-and-limitations">Caveats and Limitations</h2>
+<ol><li><strong>Subjectivity by segment.</strong>&nbsp;Classifications vary across user segments. Senior engineers may rate AI code suggestions as Indifferent (they prefer control); juniors may rate them as Attractive. Power users and novices often have orthogonal Kano maps. Segment your analysis before acting on aggregate data.</li>
+
+<li><strong>Cost blindness.</strong>&nbsp;A feature might be Attractive but cost 100 engineering hours. The multiplier formula helps, but gut-check it against what shipping that feature delays.</li>
+
+<li><strong>Survey bias.</strong>&nbsp;If using Kano surveys, ask both the functional question ("How would you feel if this feature existed?") and the dysfunctional question ("How would you feel if it didn't?"). Asking only one direction introduces systematic misclassification.</li>
+
+<li><strong>Innovation risk.</strong>&nbsp;Over-reliance on Kano can lead to incrementalism. True innovation sometimes builds Attractive features that users couldn't have imagined wanting. Copilot-style inline completion in 2021 would have scored "Indifferent" on a survey — users had no frame of reference for it. Kano reflects current expectations, not latent ones.</li>
+
+<li><strong>AI model volatility.</strong>&nbsp;For teams building on foundation models, Kano stability assumes the underlying behavior is consistent. A model update can reclassify features without a single line of product code changing — an agent that was smooth becomes interrupt-heavy, or vice versa. This is a risk category with no direct analogue in traditional software and needs monitoring at the model evaluation layer, not just the product layer.</li>
+</ol>
+<h2 id="conclusion">Conclusion</h2>
+<p>The Kano Model gives engineering teams a shared vocabulary for prioritization that goes beyond arbitrary priority tiers — it explains&nbsp;<em>why</em>&nbsp;a feature matters and&nbsp;<em>how</em>&nbsp;that importance changes over time.</p>
+<p>In AI agentic coding in particular, where features migrate from Attractive to Must-be faster than in any prior technology wave, Kano is less optional than usual. Teams that don't track degradation will find themselves shipping table-stakes features at delight-tier cost, and shipping delighters into markets where the window has already closed.</p>
+<p>In your next sprint planning, classify every ticket as Must-be, One-dimensional, or Attractive. For any AI-powered feature, add a degradation estimate: when do you expect it to shift category? That single question will reorganize your roadmap more than any priority framework applied in isolation.</p>
+<h2 id="further-reading">Further Reading</h2>
+<ul><li>Kano, N. et al. (1984). "Attractive Quality and Must-be Quality."&nbsp;<em>Journal of the Japanese Society for Quality Control.</em>&nbsp;— the original paper, worth reading for the underlying survey methodology.</li>
+
+<li>MoSCoW vs. Kano: the two frameworks are complementary — MoSCoW answers "must we ship this release?" while Kano answers "how much does it move satisfaction?" Using them together covers both dimensions.</li>
+
+<li><em>Tools:</em>&nbsp;Dovetail and Maze support qualitative analysis at scale; Jira and Linear both support custom metadata fields for Kano classifications without plugins.</li>
+</ul>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"The future is already here — it's just not evenly distributed."-William Gibson</div>

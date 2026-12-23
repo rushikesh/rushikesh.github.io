@@ -1,0 +1,26 @@
+---
+title: "GoAccess: open source real-time web log analyzer"
+date: 2016-12-20 18:40:23 -0800
+categories: ["tech"]
+tags: ["analyzer", "GoAccess", "log", "open source", "real-time", "web", "weblog"]
+wp_id: 2824
+render_with_liquid: false
+---
+<p><a href="https://goaccess.io/" target="_blank">GoAccess</a> is an open source real-time web log analyzer and interactive viewer that runs in a terminal in *nix systems or through your browser. It provides fast and valuable HTTP statistics for system administrators that require a visual server report on the fly.<br />
+<a href="https://goaccess.io/" target="_blank"><img loading="lazy" src="/wp-content/uploads/2016/12/goaccess2.png" alt="goaccess2" width="808" height="455" class="aligncenter size-full wp-image-2826" /></a></p>
+<p><a href="https://goaccess.io/" target="_blank"><img loading="lazy" src="/wp-content/uploads/2016/12/goaccess1.png" alt="goaccess1" width="808" height="458" class="aligncenter size-full wp-image-2827" /></a><br />
+<strong>Features</strong></p>
+<ul>
+<li>GoAccess parses the specified web log file and outputs the data to the X terminal. Features include:</li>
+<li>Completely Real Time All panels and metrics are timed to be updated every 200 ms on the terminal output and every second on the HTML output.</li>
+<li>No configuration needed You can just run it against your access log file, pick the log format and let GoAccess parse the access log and show you the stats.</li>
+<li>Track Application Response Time Track the time taken to serve the request. Extremely useful if you want to track pages that are slowing down your site.</li>
+<li>Nearly All Web Log Formats GoAccess allows any custom log format string. Predefined options include, Apache, Nginx, Amazon S3, Elastic Load Balancing, CloudFront, etc</li>
+<li>Incremental Log Processing Need data persistence? GoAccess has the ability to process logs incrementally through the on-disk B+Tree database.</li>
+<li>Only one dependency GoAccess is written in C. To run it, you only need ncurses as a dependency. That's it. It even features its own Web Socket server - http://gwsocket.io/.</li>
+<li>Visitors Determine the amount of hits, visitors, bandwidth, and metrics for slowest running requests by the hour, or date.</li>
+<li>Metrics per Virtual Host Have multiple Virtual Hosts (Server Blocks)? A panel that displays which virtual host is consuming most of the web server resources.</li>
+<li>Color Scheme Customizable Tailor GoAccess to suit your own color taste/schemes. Either through the terminal, or by simply applying the stylesheet on the HTML output.</li>
+<li>Support for large datasets GoAccess features an on-disk B+Tree storage for large datasets where it is not possible to fit everything in memory.
+</ul>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“We shape our tools and afterwards our tools shape us.”<br /> -Marshall McLuhan</div>

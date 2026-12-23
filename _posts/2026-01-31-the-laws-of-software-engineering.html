@@ -1,0 +1,1221 @@
+---
+title: "The Laws of Software Engineering"
+date: 2026-01-31 08:06:16 -0800
+categories: ["tech"]
+tags: ["80/20 Rule", "Amara's Law", "Amdahl's Law", "Architecture", "Atwood's Law", "Bikeshedding", "Boy Scout Rule", "Broken Windows", "Brooks's Law", "Bus Factor", "CAP Theorem", "Cargo Cult Programming", "Chesterton's Fence", "cognitive biases", "Composition over Inheritance", "Confirmation Bias", "Convention over Configuration", "Conway's Law", "Cunningham's Law", "Curse of Knowledge", "Dilbert Principle", "distributed systems", "Doherty Threshold", "DRY", "Dunbar's Number", "Dunning-Kruger", "Eagleson's Law", "End-to-End Principle", "Fail Fast", "Fallacies of Distributed Computing", "First Principles Thinking", "Fitts's Law", "Gall's Law", "GIGO", "Gilb's Law", "Goodhart's Law", "Greenspun's Tenth Rule", "Gustafson's Law", "Hanlon's Razor", "Hick's Law", "Hofstadter's Law", "Hype Cycle", "Hyrum's Law", "Inversion", "Jakob's Law", "Joy's Law", "Kernighan's Law", "KISS", "Law of Demeter", "laws of software engineering", "Leaky Abstractions", "Lehman's Laws", "Lindy Effect", "Linus's Law", "Map Is Not the Territory", "Metcalfe's Law", "Miller's Law", "Moore's Law", "Murphy's Law", "Naur's Theory Building", "Ninety-Ninety Rule", "Occam's Razor", "Pareto Principle", "Parkinson's Law", "Pesticide Paradox", "Peter Principle", "Planning Fallacy", "Postel's Law", "Premature Optimization", "Price's Law", "Principle of Least Astonishment", "Principle of Least Privilege", "programming", "Putt's Law", "Reed's Law", "Ringelmann Effect", "Rule of Three", "Second-System Effect", "Separation of Concerns", "software design", "software engineering", "SOLID", "Stein's Law", "Stroustrup's Law", "Sturgeon's Law", "Sunk Cost Fallacy", "Survivorship Bias", "technical debt", "Tesler's Law", "Testing Pyramid", "Unintended Consequences", "UX", "Wadler's Law", "Wheeler's Law", "Wirth's Law", "Worse Is Better", "yagni", "Zawinski's Law"]
+wp_id: 3885
+render_with_liquid: false
+---
+<p>A Friendly Field Guide to 88 Timeless Principles That Shape How We Build Software.</p>
+<p><a href="/laws-of-software-engineering/" target="_blank" rel="noopener nofollow" title="">View the interactive searchable html page</a></p>
+<h2 id="foreword">Foreword</h2>
+<p>Software engineering looks like a young craft, but the patterns that cause projects to thrive or stumble are surprisingly ancient. Over decades, engineers, managers, scientists, and even satirists have noticed the same things happening again and again — teams that mirror their org charts, deadlines that quietly slide, simple rules that quietly outperform clever ones. They condensed those observations into "laws."</p>
+<p>These laws are not laws of physics. They are&nbsp;<em>laws of human nature applied to software</em>. They describe what tends to happen when people, code, time, and complexity collide. Knowing them won't guarantee success, but it will make you smarter than you were yesterday — and far less surprised by tomorrow.</p>
+<p>This book takes 88 of the most influential laws and turns each one into a short, plain-English chapter. You will find:</p>
+<ul><li>The&nbsp;<strong>original wording</strong>&nbsp;of the law</li>
+
+<li>A&nbsp;<strong>plain-words explanation</strong>&nbsp;anyone can understand</li>
+
+<li><strong>Multiple bite-sized examples</strong>&nbsp;drawn from real software life</li>
+
+<li><strong>Tags</strong>&nbsp;so you can jump between related ideas (architecture, teams, testing, biases, etc.)</li>
+
+<li>A&nbsp;<strong>"watch out for"</strong>&nbsp;note with one practical takeaway</li>
+</ul>
+<p>You don't have to read the book in order. Skim the table of contents, find a law that's biting you this week, and read just that page.</p>
+<h2 id="how-to-use-this-book">How to Use This Book</h2>
+<ul><li><strong>New to software?</strong>&nbsp;Start with Chapter 3 (Code Quality &amp; Craft) and Chapter 8 (Cognitive Biases). They give you mental tools that pay off immediately.</li>
+
+<li><strong>Tech lead or engineering manager?</strong>&nbsp;Chapters 1, 2, and 4 will feel like a mirror.</li>
+
+<li><strong>Architect or distributed-systems engineer?</strong>&nbsp;Chapters 4 and 5 are where the deep dragons live.</li>
+
+<li><strong>Designer, frontend engineer, or product manager?</strong>&nbsp;Chapter 9 (UX &amp; Human Factors) is built for you.</li>
+
+<li><strong>Curious reader?</strong>&nbsp;Chapter 8 is half psychology, half common sense, and worth the price of admission alone.</li>
+</ul>
+<p>Each law follows the same simple template:</p>
+<blockquote class="wp-block-quote"><h3 id="law-name">Law Name</h3>
+
+<p><strong>Tags:</strong>&nbsp;<code>tag-1</code>,&nbsp;<code>tag-2</code>&nbsp;<strong>The Law:</strong>&nbsp;the original quote.&nbsp;<strong>In plain words:</strong>&nbsp;what it really means.&nbsp;<strong>Examples:</strong>&nbsp;three or four short, real-world illustrations.&nbsp;<strong>Watch out for:</strong>&nbsp;one practical takeaway.</p>
+</blockquote>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol><li><a href="#chapter-1--people-teams--organizations"><strong>People, Teams &amp; Organizations</strong></a>&nbsp;—&nbsp;<a href="#conways-law">Conway's Law</a>,&nbsp;<a href="#brookss-law">Brooks's Law</a>,&nbsp;<a href="#dunbars-number">Dunbar's Number</a>,&nbsp;<a href="#the-ringelmann-effect">Ringelmann Effect</a>,&nbsp;<a href="#prices-law">Price's Law</a>,&nbsp;<a href="#putts-law">Putt's Law</a>,&nbsp;<a href="#peter-principle">Peter Principle</a>,&nbsp;<a href="#bus-factor">Bus Factor</a>,&nbsp;<a href="#dilbert-principle">Dilbert Principle</a>,&nbsp;<a href="#joys-law">Joy's Law</a></li>
+
+<li><a href="#chapter-2--time-estimation--productivity"><strong>Time, Estimation &amp; Productivity</strong></a>&nbsp;—&nbsp;<a href="#parkinsons-law">Parkinson's Law</a>,&nbsp;<a href="#parkinsons-law-of-triviality-bikeshedding">Parkinson's Law of Triviality (Bikeshedding)</a>,&nbsp;<a href="#the-ninety-ninety-rule">Ninety-Ninety Rule</a>,&nbsp;<a href="#hofstadters-law">Hofstadter's Law</a>,&nbsp;<a href="#goodharts-law">Goodhart's Law</a>,&nbsp;<a href="#gilbs-law">Gilb's Law</a>,&nbsp;<a href="#pareto-principle-the-8020-rule">Pareto Principle (80/20)</a>,&nbsp;<a href="#eaglesons-law">Eagleson's Law</a>,&nbsp;<a href="#steins-law">Stein's Law</a></li>
+
+<li><a href="#chapter-3--code-quality--craft"><strong>Code Quality &amp; Craft</strong></a>&nbsp;—&nbsp;<a href="#the-boy-scout-rule">Boy Scout Rule</a>,&nbsp;<a href="#yagni-you-arent-gonna-need-it">YAGNI</a>,&nbsp;<a href="#broken-windows-theory">Broken Windows</a>,&nbsp;<a href="#technical-debt">Technical Debt</a>,&nbsp;<a href="#dry-dont-repeat-yourself">DRY</a>,&nbsp;<a href="#kiss-keep-it-simple-stupid">KISS</a>,&nbsp;<a href="#solid-principles">SOLID</a>,&nbsp;<a href="#law-of-demeter">Law of Demeter</a>,&nbsp;<a href="#principle-of-least-astonishment">Principle of Least Astonishment</a>,&nbsp;<a href="#chestertons-fence">Chesterton's Fence</a>,&nbsp;<a href="#rule-of-three-refactoring">Rule of Three</a>,&nbsp;<a href="#wheelers-law-fundamental-theorem-of-software-engineering">Wheeler's Law</a>,&nbsp;<a href="#greenspuns-tenth-rule">Greenspun's Tenth Rule</a>,&nbsp;<a href="#separation-of-concerns">Separation of Concerns</a>,&nbsp;<a href="#composition-over-inheritance">Composition over Inheritance</a>,&nbsp;<a href="#convention-over-configuration">Convention over Configuration</a>,&nbsp;<a href="#fail-fast">Fail Fast</a>,&nbsp;<a href="#worse-is-better-gabriel">Worse Is Better</a></li>
+
+<li><a href="#chapter-4--architecture--design"><strong>Architecture &amp; Design</strong></a>&nbsp;—&nbsp;<a href="#premature-optimization-knuths-optimization-principle">Premature Optimization</a>,&nbsp;<a href="#hyrums-law">Hyrum's Law</a>,&nbsp;<a href="#galls-law">Gall's Law</a>,&nbsp;<a href="#the-law-of-leaky-abstractions">Leaky Abstractions</a>,&nbsp;<a href="#teslers-law-conservation-of-complexity">Tesler's Law</a>,&nbsp;<a href="#second-system-effect">Second-System Effect</a>,&nbsp;<a href="#zawinskis-law">Zawinski's Law</a>,&nbsp;<a href="#postels-law">Postel's Law</a>,&nbsp;<a href="#end-to-end-principle-saltzer">End-to-End Principle</a>,&nbsp;<a href="#principle-of-least-privilege">Principle of Least Privilege</a>,&nbsp;<a href="#gigo-garbage-in-garbage-out">GIGO</a></li>
+
+<li><a href="#chapter-5--distributed-systems--performance"><strong>Distributed Systems &amp; Performance</strong></a>&nbsp;—&nbsp;<a href="#cap-theorem">CAP Theorem</a>,&nbsp;<a href="#fallacies-of-distributed-computing">Fallacies of Distributed Computing</a>,&nbsp;<a href="#amdahls-law">Amdahl's Law</a>,&nbsp;<a href="#gustafsons-law">Gustafson's Law</a>,&nbsp;<a href="#metcalfes-law">Metcalfe's Law</a>,&nbsp;<a href="#reeds-law">Reed's Law</a>,&nbsp;<a href="#moores-law">Moore's Law</a>,&nbsp;<a href="#wirths-law">Wirth's Law</a></li>
+
+<li><a href="#chapter-6--testing-debugging--bugs"><strong>Testing, Debugging &amp; Bugs</strong></a>&nbsp;—&nbsp;<a href="#murphys-law--sods-law">Murphy's Law</a>,&nbsp;<a href="#linuss-law">Linus's Law</a>,&nbsp;<a href="#kernighans-law">Kernighan's Law</a>,&nbsp;<a href="#testing-pyramid">Testing Pyramid</a>,&nbsp;<a href="#pesticide-paradox">Pesticide Paradox</a></li>
+
+<li><a href="#chapter-7--software-evolution--change"><strong>Software Evolution &amp; Change</strong></a>&nbsp;—&nbsp;<a href="#lehmans-laws-of-software-evolution">Lehman's Laws</a>,&nbsp;<a href="#sturgeons-law">Sturgeon's Law</a>,&nbsp;<a href="#law-of-unintended-consequences">Unintended Consequences</a>,&nbsp;<a href="#the-hype-cycle--amaras-law">Hype Cycle / Amara's Law</a>,&nbsp;<a href="#the-lindy-effect">Lindy Effect</a>,&nbsp;<a href="#atwoods-law">Atwood's Law</a>,&nbsp;<a href="#stroustrups-law">Stroustrup's Law</a>,&nbsp;<a href="#wadlers-law">Wadler's Law</a>,&nbsp;<a href="#naurs-programming-as-theory-building">Naur's Theory Building</a>,&nbsp;<a href="#cargo-cult-programming">Cargo Cult Programming</a></li>
+
+<li><a href="#chapter-8--cognitive-biases--mental-models"><strong>Cognitive Biases &amp; Mental Models</strong></a>&nbsp;—&nbsp;<a href="#dunning-kruger-effect">Dunning-Kruger</a>,&nbsp;<a href="#hanlons-razor">Hanlon's Razor</a>,&nbsp;<a href="#occams-razor">Occam's Razor</a>,&nbsp;<a href="#sunk-cost-fallacy">Sunk Cost Fallacy</a>,&nbsp;<a href="#the-map-is-not-the-territory">Map Is Not the Territory</a>,&nbsp;<a href="#confirmation-bias">Confirmation Bias</a>,&nbsp;<a href="#first-principles-thinking">First Principles Thinking</a>,&nbsp;<a href="#inversion">Inversion</a>,&nbsp;<a href="#cunninghams-law">Cunningham's Law</a>,&nbsp;<a href="#curse-of-knowledge">Curse of Knowledge</a>,&nbsp;<a href="#survivorship-bias">Survivorship Bias</a>,&nbsp;<a href="#planning-fallacy">Planning Fallacy</a></li>
+
+<li><a href="#chapter-9--ux--human-factors"><strong>UX &amp; Human Factors</strong></a>&nbsp;—&nbsp;<a href="#millers-law-the-magical-number-7--2">Miller's Law (7±2)</a>,&nbsp;<a href="#fittss-law">Fitts's Law</a>,&nbsp;<a href="#hicks-law">Hick's Law</a>,&nbsp;<a href="#jakobs-law">Jakob's Law</a>,&nbsp;<a href="#doherty-threshold">Doherty Threshold</a></li>
+</ol>
+<p><strong>Appendix A:</strong>&nbsp;<a href="#appendix-a--index-of-laws-by-tag">Index of laws by tag</a>&nbsp;<strong>Appendix B:</strong>&nbsp;<a href="#appendix-b--one-page-cheat-sheet">A one-page cheat sheet</a></p>
+<h1 id="chapter-1--people-teams--organizations">Chapter 1 — People, Teams &amp; Organizations</h1>
+<blockquote class="wp-block-quote"><p><em>"The hardest part of software isn't the software. It's the people who build it."</em></p>
+</blockquote>
+<p>Code doesn't write itself, and humans aren't compilers. The nine laws in this chapter describe what happens when groups of humans try to build something complex together — how communication shapes architecture, why adding people can slow you down, and why every team eventually has a "bus factor."</p>
+<h3 id="conways-law">Conway's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>teams</code>,&nbsp;<code>organization</code>,&nbsp;<code>communication</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Organizations design systems that mirror their own communication structure."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Software ends up looking like the org chart of the company that built it. If your teams don't talk, your services won't either.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Three teams, three services.</strong>&nbsp;A company with a frontend team, a backend team, and a database team almost always ships a three-tier app — even if a different shape would be simpler.</li>
+
+<li><strong>Microservices follow squads.</strong>&nbsp;When Spotify split engineering into autonomous "squads," the architecture naturally split into many small services, each owned by one squad.</li>
+
+<li><strong>The shared library nobody owns.</strong>&nbsp;If two teams must edit the same module but rarely meet, that module turns into a bug-ridden swamp. The code can only be as healthy as the conversation around it.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Don't fight Conway's Law —&nbsp;<em>use</em>&nbsp;it. If you want a clean architecture, design the team boundaries first. This is sometimes called the "inverse Conway maneuver."</p>
+<h3 id="brookss-law">Brooks's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>teams</code>,&nbsp;<code>project-management</code>,&nbsp;<code>productivity</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Adding manpower to a late software project makes it later."</em></p>
+<p><strong>In plain words:</strong>&nbsp;When a project is already behind, throwing more people at it slows things down further, because existing team members must stop working to onboard the new ones.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The doomed deadline.</strong>&nbsp;A six-person team is two weeks behind. Management adds four engineers. The veterans now spend half their time explaining the codebase, and the deadline slips another month.</li>
+
+<li><strong>Mythical man-month.</strong>&nbsp;Brooks pointed out you can't simply trade "9 women × 1 month" for "1 woman × 9 months." Some work has irreducible sequencing.</li>
+
+<li><strong>Communication overhead.</strong>&nbsp;A 4-person team has 6 communication links; a 10-person team has 45. Each new person adds&nbsp;<em>more</em>&nbsp;coordination than capacity.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;When a project is late, the answer is rarely "more people." It's usually "less scope," "fewer dependencies," or "more focus."</p>
+<h3 id="dunbars-number">Dunbar's Number</h3>
+<p><strong>Tags:</strong>&nbsp;<code>teams</code>,&nbsp;<code>organization</code>,&nbsp;<code>social</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"There is a cognitive limit of about 150 stable relationships one person can maintain."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Humans can only really&nbsp;<em>know</em>&nbsp;about 150 other humans. Beyond that, relationships get shallow and tribal.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Engineering org scaling.</strong>&nbsp;Many companies notice culture starts to fracture around 150 employees — the moment when you stop recognizing everyone in the cafeteria.</li>
+
+<li><strong>Open-source projects.</strong>&nbsp;Long-lived OSS communities tend to have a core of around 100–150 active contributors. Above that, governance has to formalize.</li>
+
+<li><strong>Smaller teams ship faster.</strong>&nbsp;Amazon's "two-pizza team" rule (small enough to feed with two pizzas) is Dunbar in disguise — keep groups small enough that everyone genuinely knows each other.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;When your team or company crosses ~150 people, invest deliberately in structure, written communication, and rituals — informal trust will no longer scale on its own.</p>
+<h3 id="the-ringelmann-effect">The Ringelmann Effect</h3>
+<p><strong>Tags:</strong>&nbsp;<code>teams</code>,&nbsp;<code>productivity</code>,&nbsp;<code>organization</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Individual productivity decreases as group size increases."</em></p>
+<p><strong>In plain words:</strong>&nbsp;The bigger the team, the less work each person does. People unconsciously slack off when responsibility is diluted — sometimes called "social loafing."</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The 12-person standup.</strong>&nbsp;With 12 people on a call, individuals contribute less, get less feedback, and quietly disengage. Split them into two teams of 6 and output goes up.</li>
+
+<li><strong>Group code reviews.</strong>&nbsp;Asking "the team" to review a PR usually means&nbsp;<em>no one</em>&nbsp;reviews it. Assigning one named reviewer fixes it instantly.</li>
+
+<li><strong>The huge hackathon team.</strong>&nbsp;A team of 8 at a hackathon often produces less than two teams of 4 — coordination cost overtakes added capacity.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Always assign work to a&nbsp;<em>person</em>, not a group. "Someone should fix this" is a nearly perfect way to ensure no one does.</p>
+<h3 id="prices-law">Price's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>teams</code>,&nbsp;<code>productivity</code>,&nbsp;<code>power-law</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The square root of the total number of participants does 50% of the work."</em></p>
+<p><strong>In plain words:</strong>&nbsp;In any creative group, a small minority delivers most of the output. In a team of 100 people, about 10 of them produce roughly half of everything.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Open-source contributions.</strong>&nbsp;Look at any popular GitHub repo: a tiny core of maintainers writes the bulk of the commits.</li>
+
+<li><strong>Stack Overflow answers.</strong>&nbsp;A small fraction of users wrote most of the high-quality answers used by millions.</li>
+
+<li><strong>Team feature delivery.</strong>&nbsp;On a 25-person engineering team, the top ~5 ICs typically ship the lion's share of the product roadmap.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Price's Law is descriptive, not prescriptive. The danger is using it to justify ignoring everyone else — because today's "average" contributor often becomes tomorrow's top performer if invested in. Protect your top contributors&nbsp;<em>and</em>&nbsp;grow the rest.</p>
+<h3 id="putts-law">Putt's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>management</code>,&nbsp;<code>organization</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Those who understand technology don't manage it, and those who manage it don't understand it."</em></p>
+<p><strong>In plain words:</strong>&nbsp;A satirical observation that technical depth and management authority rarely live in the same person.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The architect-turned-VP.</strong>&nbsp;A brilliant engineer is promoted to VP, stops writing code, and within two years is several frameworks behind the team they lead.</li>
+
+<li><strong>The MBA dictating frameworks.</strong>&nbsp;A non-technical director mandates a rewrite in a trendy language they read about, ignoring the team's protests.</li>
+
+<li><strong>The "decoupled" decision.</strong>&nbsp;A roadmap is set without input from the engineers who will actually build it, then everyone is surprised when the estimates explode.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Pair every technology decision with a hands-on engineer. Treat Putt's Law as a warning, not an excuse — the cure is curiosity on both sides.</p>
+<h3 id="peter-principle">Peter Principle</h3>
+<p><strong>Tags:</strong>&nbsp;<code>management</code>,&nbsp;<code>organization</code>,&nbsp;<code>careers</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"In a hierarchy, every employee tends to rise to their level of incompetence."</em></p>
+<p><strong>In plain words:</strong>&nbsp;People keep getting promoted as long as they're good at their current job. Eventually they're promoted into a role they're&nbsp;<em>not</em>&nbsp;good at — and there they stay.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Star coder, struggling manager.</strong>&nbsp;The 10x engineer is promoted to manage a team. Coaching and conflict resolution turn out to be a different skill set entirely.</li>
+
+<li><strong>The reluctant tech lead.</strong>&nbsp;A senior dev is promoted to tech lead, hates meetings, can't context-switch, and the team loses both their best coder and their leadership.</li>
+
+<li><strong>The senior architect who never architects.</strong>&nbsp;Someone is promoted for tenure rather than aptitude and now bottlenecks every design review.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Build&nbsp;<em>dual career ladders</em>. Engineers should be able to grow in pay and influence without being forced into management.</p>
+<h3 id="bus-factor">Bus Factor</h3>
+<p><strong>Tags:</strong>&nbsp;<code>teams</code>,&nbsp;<code>risk</code>,&nbsp;<code>knowledge-management</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The minimum number of team members whose loss would put the project in serious trouble."</em></p>
+<p><strong>In plain words:</strong>&nbsp;How many people would have to be hit by a bus before your project is in real trouble? If the answer is "1," you have a problem.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The lone deploy script.</strong>&nbsp;Only one engineer knows how production deploys actually work. They go on vacation; releases freeze for two weeks.</li>
+
+<li><strong>The undocumented payments service.</strong>&nbsp;A long-tenured engineer leaves; nobody else fully understands the billing service. Months of fear-driven, careful changes follow.</li>
+
+<li><strong>The single AWS root account.</strong>&nbsp;One person holds all the master credentials. Everything is fine — until they're not.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Pair programming, documentation, knowledge-sharing sessions, rotating on-call, and explicit "no single point of failure" reviews all raise your bus factor.</p>
+<h3 id="dilbert-principle">Dilbert Principle</h3>
+<p><strong>Tags:</strong>&nbsp;<code>management</code>,&nbsp;<code>organization</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Companies tend to promote incompetent employees to management to limit the damage they can do."</em></p>
+<p><strong>In plain words:</strong>&nbsp;A more cynical cousin of the Peter Principle. Instead of promoting people because they're good, organizations sometimes promote them&nbsp;<em>out of doing real work</em>&nbsp;because they're bad at it.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The kicked-upstairs engineer.</strong>&nbsp;A struggling coder is given a "leadership" title with no real responsibility — protecting both the codebase and HR.</li>
+
+<li><strong>The committee assignment.</strong>&nbsp;Difficult employees end up on internal committees and process-improvement task forces, far from production code.</li>
+
+<li><strong>The newly minted VP of Innovation.</strong>&nbsp;A rebrand of "we don't know what to do with this person."</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;This is a satire, not a strategy. If you find your company actually doing this, the underlying issue is usually a lack of courage to have honest performance conversations.</p>
+<h3 id="joys-law">Joy's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>teams</code>,&nbsp;<code>hiring</code>,&nbsp;<code>humility</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"No matter who you are, most of the smartest people work for someone else."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Coined by Sun co-founder Bill Joy, this is a humbling reminder that no team — however elite — has a monopoly on talent. The best ideas are constantly being thought of&nbsp;<em>outside</em>&nbsp;your walls.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Open source.</strong>&nbsp;Companies that resist using outside libraries because "we have the best engineers" end up reinventing wheels — usually worse than the open-source ones built by thousands of contributors.</li>
+
+<li><strong>Hiring blinders.</strong>&nbsp;A company that only hires from "top schools" or "top tech firms" misses 95% of the world's brilliant engineers.</li>
+
+<li><strong>External feedback.</strong>&nbsp;Soliciting design reviews, audits, or community input regularly catches mistakes your internal team's groupthink missed.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Joy's Law is not an excuse to underinvest in your own team — it's an argument for&nbsp;<em>humility and openness</em>. Read papers. Watch other people's talks. Hire people who'll teach you something.</p>
+<h1 id="chapter-2--time-estimation--productivity">Chapter 2 — Time, Estimation &amp; Productivity</h1>
+<blockquote class="wp-block-quote"><p><em>"The first 90% of the work takes 90% of the time. The last 10% takes the other 90%."</em></p>
+</blockquote>
+<p>If software engineers had a national sport, it would be missing deadlines. The six laws below explain&nbsp;<em>why</em>&nbsp;— and how to think about time, measurement, and productivity without lying to yourself.</p>
+<h3 id="parkinsons-law">Parkinson's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>productivity</code>,&nbsp;<code>project-management</code>,&nbsp;<code>time</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Work expands to fill the time available for its completion."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Give yourself two weeks for a task and it will take two weeks. Give yourself two days, and somehow the same task fits.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The two-week feature.</strong>&nbsp;A simple feature is scheduled for a sprint. It expands — gold-plating, extra refactors, "while we're here" cleanups — to fill the entire sprint.</li>
+
+<li><strong>Meetings.</strong>&nbsp;A 60-minute meeting almost always uses all 60 minutes, even when the agenda is 15 minutes long.</li>
+
+<li><strong>Hackathons.</strong>&nbsp;A team builds an entire MVP in 24 hours that they previously claimed would take six months. The constraint creates the focus.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Use deliberately tight, short iterations. "What's the smallest version we can ship by Friday?" beats "what can we deliver in Q3?" almost every time.</p>
+<h3 id="parkinsons-law-of-triviality-bikeshedding">Parkinson's Law of Triviality (Bikeshedding)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>productivity</code>,&nbsp;<code>meetings</code>,&nbsp;<code>decision-making</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The time spent on any agenda item is in inverse proportion to the sum of money or importance involved."</em></p>
+<p><strong>In plain words:</strong>&nbsp;The bigger and more complex a decision, the less people debate it — because most people don't feel qualified to weigh in. The trivial stuff, however,&nbsp;<em>everyone</em>&nbsp;has an opinion on. Hence: hours spent picking the color of the bike shed, minutes spent on the nuclear reactor.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The button color marathon.</strong>&nbsp;A team meeting allocates "30 minutes for the database choice, 30 minutes for the button color." Both meetings overrun — only the second one.</li>
+
+<li><strong>Naming things.</strong>&nbsp;A 90-minute argument over whether a class should be&nbsp;<code>UserManager</code>,&nbsp;<code>UserService</code>, or&nbsp;<code>UserHandler</code>&nbsp;— while a load-bearing architectural decision is rubber-stamped in a Slack thread.</li>
+
+<li><strong>The CI pipeline cleanup.</strong>&nbsp;Major migration discussions are deferred "to think about more"; the indentation style PR has 47 comments.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;When a debate is heating up, ask: "Are we arguing about this because it matters, or because it's the part we all understand?" Time-box trivial decisions and force a coin flip if needed.</p>
+<h3 id="the-ninety-ninety-rule">The Ninety-Ninety Rule</h3>
+<p><strong>Tags:</strong>&nbsp;<code>productivity</code>,&nbsp;<code>estimation</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The first 90% of the code accounts for the first 90% of development time; the remaining 10% accounts for the other 90%."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Software is "almost done" for far longer than it's actually done. The last details — edge cases, polish, deployment, performance — eat enormous amounts of time.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The "demo-ready" prototype.</strong>&nbsp;It looks finished, but error handling, security, and accessibility take another month.</li>
+
+<li><strong>The migration that was "almost done in March."</strong>&nbsp;It ships in October, after every weird historical record is finally accounted for.</li>
+
+<li><strong>The 99% mobile app.</strong>&nbsp;All features work — except the rare iOS version that crashes, the offline mode, and the App Store review.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;When someone says "I'm 90% done," ask what's left. The remaining 10% is almost always more dangerous than the first 90%.</p>
+<h3 id="hofstadters-law">Hofstadter's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>estimation</code>,&nbsp;<code>productivity</code>,&nbsp;<code>time</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"It always takes longer than you expect, even when you take into account Hofstadter's Law."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Even when you pad your estimates because you know you'll be late, you'll still be late. Estimation is humbling and recursive.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>"This will take a week."</strong>&nbsp;Two weeks later, it's still going. You add a buffer next time. It still takes longer.</li>
+
+<li><strong>OS rewrites.</strong>&nbsp;Every major operating system rewrite — from Windows Vista to Android updates — has overshot its plan, often by years.</li>
+
+<li><strong>Personal coding projects.</strong>&nbsp;"I'll have my side project done this weekend." Six months later, it's still sitting on a feature branch.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Use&nbsp;<em>historical data</em>, not gut feelings, to estimate. And add a buffer to your buffer.</p>
+<h3 id="goodharts-law">Goodhart's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>metrics</code>,&nbsp;<code>management</code>,&nbsp;<code>incentives</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"When a measure becomes a target, it ceases to be a good measure."</em></p>
+<p><strong>In plain words:</strong>&nbsp;The moment you start&nbsp;<em>judging</em>&nbsp;people on a metric, they game it — and the metric stops reflecting reality.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Lines of code.</strong>&nbsp;Reward LOC and developers write longer, worse code.</li>
+
+<li><strong>Bug count as KPI.</strong>&nbsp;If testers are paid per bug, they file lots of trivial ones. If devs are penalized per bug, they hide them.</li>
+
+<li><strong>Velocity / story points.</strong>&nbsp;Treat sprint velocity as a target and teams quietly inflate point estimates until the chart looks good.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Use metrics for&nbsp;<em>conversation</em>, not&nbsp;<em>control</em>. The job of a metric is to spark a useful question, not to assign blame.</p>
+<h3 id="gilbs-law">Gilb's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>metrics</code>,&nbsp;<code>measurement</code>,&nbsp;<code>improvement</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Anything you need to quantify can be measured in some way better than not measuring it."</em></p>
+<p><strong>In plain words:</strong>&nbsp;A rough, imperfect measurement beats a vague, untested feeling. Don't refuse to measure something just because the measurement isn't perfect.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>"Our system is fast."</strong>&nbsp;Compared to what? A simple p95 latency number — even if approximate — turns the conversation from feelings to facts.</li>
+
+<li><strong>Developer happiness.</strong>&nbsp;A monthly 1-question survey ("How happy are you, 1–5?") is crude but enormously more useful than guessing.</li>
+
+<li><strong>Onboarding effectiveness.</strong>&nbsp;Time-to-first-PR for new engineers is a noisy metric, but tracking it reveals trends you'd otherwise miss.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Pair every imperfect metric with humility. Measure to learn, not to decide blindly. (See Goodhart's Law for the dark side.)</p>
+<h3 id="pareto-principle-the-8020-rule">Pareto Principle (the 80/20 Rule)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>productivity</code>,&nbsp;<code>prioritization</code>,&nbsp;<code>power-law</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"80% of the problems result from 20% of the causes."</em></p>
+<p><strong>In plain words:</strong>&nbsp;A small slice of inputs creates most of the output — good or bad. Find that slice and focus there.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Bugs.</strong>&nbsp;Roughly 80% of crashes come from 20% of the code paths. Fixing those few hot spots produces an outsized improvement.</li>
+
+<li><strong>Performance.</strong>&nbsp;A few slow queries usually account for most of the database load. Optimize them first.</li>
+
+<li><strong>Customer support.</strong>&nbsp;Twenty percent of customers tend to file 80% of the tickets. Either help them succeed or build self-service for their use case.</li>
+
+<li><strong>Features.</strong>&nbsp;Most users only use a handful of features. Knowing which ones are vital prevents you from wasting time polishing the rest.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Pareto is a&nbsp;<em>prioritization tool</em>, not an excuse to ignore the long tail forever. Use it to choose what to do&nbsp;<em>first</em>, not what to do&nbsp;<em>only</em>.</p>
+<h3 id="eaglesons-law">Eagleson's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>productivity</code>,&nbsp;<code>craft</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Any code of your own that you haven't looked at for six or more months might as well have been written by someone else."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Your future self is a stranger. The clever code you wrote last spring will look just as confusing as anyone else's by autumn.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The "obvious" function.</strong>&nbsp;A clever one-liner that needed no comment when written becomes a 20-minute mystery six months later.</li>
+
+<li><strong>The undocumented script.</strong>&nbsp;"I'll remember why this lives here." You won't.</li>
+
+<li><strong>Your own bug fix from 2021.</strong>&nbsp;You stare at your old commit message — "fix edge case in parser" — and you have no idea what edge case, what parser, or why.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Write for the stranger you'll become. Comments, README updates, and tests are letters to your future self.</p>
+<h3 id="steins-law">Stein's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>mental-model</code>,&nbsp;<code>economics</code>,&nbsp;<code>technical-debt</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"If something cannot go on forever, it will stop."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Coined by economist Herb Stein, this dryly obvious sentence is a powerful tool for technical debt and unsustainable practices. If a trend mathematically can't continue — escalating outages, exploding costs, ballooning build times — it&nbsp;<em>will</em>&nbsp;stop. The only question is whether&nbsp;<em>you</em>&nbsp;stop it on your terms or it stops on its own.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Cloud bill doubling every quarter.</strong>&nbsp;It cannot keep doubling forever. Either you optimize, or finance does it for you with a hatchet.</li>
+
+<li><strong>Build times growing every sprint.</strong>&nbsp;"It's only 30 seconds longer this month." Compounded, in a year you'll have a 90-minute build that nobody trusts. The trend will stop — productively or painfully.</li>
+
+<li><strong>A flaky test you keep retrying.</strong>&nbsp;It cannot stay flaky-but-tolerated forever. Either you fix it, or it eventually masks a real bug that ships to customers.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Use Stein's Law to build the case for&nbsp;<em>now</em>. "We can't keep doing this" is the start of the conversation, not the end. Project the trend and show what "stop" actually looks like.</p>
+<h1 id="chapter-3--code-quality--craft">Chapter 3 — Code Quality &amp; Craft</h1>
+<blockquote class="wp-block-quote"><p><em>"Any fool can write code that a computer can understand. Good programmers write code that humans can understand."</em></p>
+</blockquote>
+<p>These nine laws are the daily craft of professional software development. Most of them are about restraint: not writing code, not duplicating yourself, not surprising the next developer (who is often&nbsp;<em>you</em>, six months from now).</p>
+<h3 id="the-boy-scout-rule">The Boy Scout Rule</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>maintenance</code>,&nbsp;<code>craft</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Leave the code better than you found it."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Every time you touch a file, leave it slightly cleaner than you found it. Tiny improvements compound; tiny rots compound just as fast in the other direction.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Renaming as you go.</strong>&nbsp;While fixing a bug, you spot a confusingly named variable. Rename it. The PR grows by two lines and the next reader is grateful.</li>
+
+<li><strong>Deleting dead code.</strong>&nbsp;You see an unused import or a commented-out function. Remove it. There's version control if you ever miss it.</li>
+
+<li><strong>One extra test.</strong>&nbsp;Each time you fix a bug, add the test that&nbsp;<em>would have</em>&nbsp;caught it. The codebase ratchets toward safer.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Don't let "clean it up" become "rewrite the whole module while I'm here." Keep cleanups small enough to land in the same PR.</p>
+<h3 id="yagni-you-arent-gonna-need-it">YAGNI (You Aren't Gonna Need It)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>design</code>,&nbsp;<code>simplicity</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Don't add functionality until it is necessary."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Build only what you need&nbsp;<em>right now</em>. The "we might need this someday" feature usually never gets used — but it always has to be maintained.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The configurable everything.</strong>&nbsp;A simple constant becomes a config flag, then an environment variable, then a UI toggle — for a setting nobody has ever changed.</li>
+
+<li><strong>The premature plug-in system.</strong>&nbsp;A small app gains a plugin architecture before it has any plugins. Three years later, it still has no plugins, just complexity.</li>
+
+<li><strong>The future-proof interface.</strong>&nbsp;An interface designed for "any backend" gets used with exactly one backend forever. The abstraction adds bugs without paying for itself.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Whenever you say "we might need…", write down the cost of building it now versus the cost of adding it later. Most of the time, "later" is cheaper.</p>
+<h3 id="broken-windows-theory">Broken Windows Theory</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>maintenance</code>,&nbsp;<code>culture</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Don't leave broken windows (bad designs, wrong decisions, or poor code) unrepaired."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Once a codebase has visible signs of decay — broken tests, obvious hacks, ugly code — people stop caring about quality. The damage spreads.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The flaky test.</strong>&nbsp;One flaky test gets ignored. Soon the whole suite is "mostly green," and real failures slip through.</li>
+
+<li><strong>The TODO graveyard.</strong>&nbsp;A few TODO comments become hundreds. Nobody believes any of them will ever be addressed, including the people who wrote them.</li>
+
+<li><strong>The first hack.</strong>&nbsp;"Just this once" string-concatenated SQL becomes the pattern; six months later the entire data layer is unsafe.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Fix small problems immediately. Quality culture is built by what you tolerate, not by what you talk about in retros.</p>
+<h3 id="technical-debt">Technical Debt</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>maintenance</code>,&nbsp;<code>metaphor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Technical Debt is everything that slows us down when developing software."</em></p>
+<p><strong>In plain words:</strong>&nbsp;A shortcut today is a loan from your future self. Like financial debt, a little is fine and even useful — but unpaid interest piles up until you can barely move.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The "we'll refactor it later" module.</strong>&nbsp;Two years later, every change to it takes three times as long as it should.</li>
+
+<li><strong>No tests on a critical service.</strong>&nbsp;Each release is a hand-tested, white-knuckled event. Velocity grinds to a halt.</li>
+
+<li><strong>An ancient framework version.</strong>&nbsp;Upgrading is now a multi-month project because no one paid the small upgrade cost when it was easy.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Tracked, intentional debt is a tool. Untracked, accidental debt is a slow disaster. Make a list, prioritize it, and pay it down a little every sprint.</p>
+<h3 id="dry-dont-repeat-yourself">DRY (Don't Repeat Yourself)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>design</code>,&nbsp;<code>principles</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Every piece of knowledge must have a single, unambiguous, authoritative representation."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Don't have two places where the same fact lives — they will eventually disagree. Each rule, value, or piece of logic should live in one definitive spot.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>One source of truth for tax rules.</strong>&nbsp;If tax logic lives in both the frontend and backend, one will quietly fall behind, and customers will be over- or under-charged.</li>
+
+<li><strong>Constants over magic numbers.</strong>&nbsp;<code>MAX_ATTEMPTS = 3</code>&nbsp;defined once and imported everywhere beats&nbsp;<code>if attempts &gt; 3</code>&nbsp;scattered across the codebase.</li>
+
+<li><strong>Schema generated from one place.</strong>&nbsp;Backend models, API contracts, and database tables generated from a single schema avoid the "three shapes of the same object" anti-pattern.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;<em>DRY is about knowledge, not code.</em>&nbsp;If two functions look alike but represent different concepts, leave them separate. Premature DRY creates tangled dependencies.</p>
+<h3 id="kiss-keep-it-simple-stupid">KISS (Keep It Simple, Stupid)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>design</code>,&nbsp;<code>simplicity</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Designs and systems should be as simple as possible."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Simpler is better. Smart-looking complexity is usually a sign you don't understand the problem yet.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The for-loop that beats the framework.</strong>&nbsp;A 5-line loop replaces a 60-line use of a streaming library — and is easier to debug forever.</li>
+
+<li><strong>A scheduled cron job.</strong>&nbsp;A simple cron beats spinning up a distributed scheduler for a job that runs once a night.</li>
+
+<li><strong>A single SQL query.</strong>&nbsp;A clever microservice mesh replaced by one well-indexed JOIN. Fewer moving parts; fewer 3 a.m. pages.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;"Simple" doesn't always mean "small." It means&nbsp;<em>easy to understand and change</em>. Sometimes the simpler solution is more code, written more clearly.</p>
+<h3 id="solid-principles">SOLID Principles</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>object-oriented</code>,&nbsp;<code>principles</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Five main guidelines that enhance software design, making code more maintainable and scalable."</em></p>
+<p><strong>In plain words:</strong>&nbsp;SOLID is a set of five rules from Robert C. Martin for writing object-oriented code that doesn't fall apart over time:</p>
+<ul><li><strong>S — Single Responsibility:</strong>&nbsp;A class should do one thing.</li>
+
+<li><strong>O — Open/Closed:</strong>&nbsp;Open for extension, closed for modification.</li>
+
+<li><strong>L — Liskov Substitution:</strong>&nbsp;Subclasses should work wherever their parent works.</li>
+
+<li><strong>I — Interface Segregation:</strong>&nbsp;Many small interfaces beat one fat one.</li>
+
+<li><strong>D — Dependency Inversion:</strong>&nbsp;Depend on abstractions, not concrete classes.</li>
+</ul>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Single Responsibility.</strong>&nbsp;A&nbsp;<code>User</code>&nbsp;class that handles authentication, sends emails,&nbsp;<em>and</em>&nbsp;logs activity is doing three jobs. Split it into three.</li>
+
+<li><strong>Open/Closed.</strong>&nbsp;Want to add a new payment method? You should be able to add a new class, not modify the existing payments engine.</li>
+
+<li><strong>Liskov.</strong>&nbsp;If&nbsp;<code>Square</code>&nbsp;extends&nbsp;<code>Rectangle</code>&nbsp;but breaks code that resizes rectangles, the inheritance is wrong even if the geometry feels right.</li>
+
+<li><strong>Interface Segregation.</strong>&nbsp;A&nbsp;<code>Printer</code>&nbsp;interface with&nbsp;<code>print()</code>,&nbsp;<code>scan()</code>,&nbsp;<code>fax()</code>&nbsp;forces every printer to implement methods it doesn't support. Split the interface.</li>
+
+<li><strong>Dependency Inversion.</strong>&nbsp;A reporting module depending on&nbsp;<code>IDatabase</code>&nbsp;(an interface) — not&nbsp;<code>MySQLDatabase</code>&nbsp;(a concrete class) — can be tested with a fake and swapped in production.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;SOLID is heuristics, not religion. Treat it as a way to ask better questions, not a checklist to mechanically apply.</p>
+<h3 id="law-of-demeter">Law of Demeter</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>object-oriented</code>,&nbsp;<code>coupling</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"An object should only interact with its immediate friends, not strangers."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Don't reach through chains of objects. If you find yourself writing&nbsp;<code>a.getB().getC().doSomething()</code>, you've coupled your code to the inner structure of&nbsp;<code>a</code>,&nbsp;<code>b</code>, and&nbsp;<code>c</code>. Talk to&nbsp;<code>a</code>&nbsp;only.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Train wreck code.</strong>&nbsp;<code>order.getCustomer().getAddress().getZip()</code>&nbsp;breaks every time the customer or address structure changes. Add a method on&nbsp;<code>order</code>&nbsp;instead:&nbsp;<code>order.getCustomerZip()</code>.</li>
+
+<li><strong>Service-to-service.</strong>&nbsp;A service calling deep into another service's internal classes is fragile. Hide the internals behind a clean API.</li>
+
+<li><strong>UI components.</strong>&nbsp;A child component reaching into a grandparent's state via props chains is a Demeter violation in React/Vue/Angular.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Sometimes a bit of "law breaking" is fine for clarity. The rule is a smell test, not a courtroom verdict.</p>
+<h3 id="principle-of-least-astonishment">Principle of Least Astonishment</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>ux</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Software and interfaces should behave in a way that least surprises users and other developers."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Things should do what people expect. If your function is called&nbsp;<code>getUser()</code>, it shouldn't also write to the database.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Surprising side effects.</strong>&nbsp;A "read" function that mutates state is the classic violation. Reading should be safe.</li>
+
+<li><strong>Convention over invention.</strong>&nbsp;A "Cancel" button on the right and an "OK" button on the left, when every OS does the opposite, is a small daily papercut.</li>
+
+<li><strong>Consistent error handling.</strong>&nbsp;If 90% of your API returns JSON errors but one endpoint returns plaintext, every integrator wastes an afternoon discovering that.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;When in doubt, do what your language, framework, and ecosystem do. Boring, predictable code is a feature.</p>
+<h3 id="chestertons-fence">Chesterton's Fence</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>legacy-code</code>,&nbsp;<code>mental-model</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Don't remove a fence until you know why it was put there."</em></p>
+<p><strong>In plain words:</strong>&nbsp;If you find code that looks pointless, the safe assumption is&nbsp;<em>not</em>&nbsp;that it's pointless — it's that you don't yet understand why it exists. Investigate before deleting.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The mysterious sleep(50).</strong>&nbsp;"What is this 50 ms wait for?" Removing it works perfectly in dev — and breaks a fragile race condition in production once a week.</li>
+
+<li><strong>The strange data conversion.</strong>&nbsp;A piece of code converts strings to lowercase before comparison. Looks redundant. Removing it breaks a 5-year-old integration with a vendor whose API isn't case-consistent.</li>
+
+<li><strong>The "dead" feature flag.</strong>&nbsp;Looks unused. Was actually keeping a tiny set of legacy enterprise customers from breaking. Their support tickets explain it.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Before removing anything you don't understand, run&nbsp;<code>git blame</code>, search the issue tracker, and ask the team. Add tests that capture the&nbsp;<em>current</em>&nbsp;behavior before changing it.</p>
+<h3 id="rule-of-three-refactoring">Rule of Three (Refactoring)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>refactoring</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The third time you see the same pattern, it's time to refactor."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Once is fine. Twice may be coincidence. Three times means you've found a real pattern worth abstracting. Premature abstraction (after only one or two cases) usually creates bad abstractions.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The duplicated validator.</strong>&nbsp;You write a similar validation in two places. Resist consolidating yet — they may diverge. When the third one appears,&nbsp;<em>now</em>&nbsp;you know the shared concept.</li>
+
+<li><strong>The "shared" library that wasn't.</strong>&nbsp;A team extracted shared logic from two services. It turned out the third use case had different requirements; the shared lib became a knot of conditional flags. (Repeat: see DRY.)</li>
+
+<li><strong>Helper functions.</strong>&nbsp;Two slightly different&nbsp;<code>formatCurrency</code>&nbsp;calls? Leave them. A third one? Now extract — and you'll usually see what the&nbsp;<em>real</em>&nbsp;abstraction should be.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Wrong abstractions are more expensive than duplication. When in doubt,&nbsp;<em>duplicate first</em>, abstract later.</p>
+<h3 id="wheelers-law-fundamental-theorem-of-software-engineering">Wheeler's Law (Fundamental Theorem of Software Engineering)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>architecture</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"All problems in computer science can be solved by another level of indirection — except for the problem of too many levels of indirection."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Whenever something is hard to change, hard to test, or tightly coupled, the answer is usually "add a layer." But every layer has a cost; pile too many on and you've made the system worse, not better.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Interfaces save the day.</strong>&nbsp;A class needs to be tested in isolation? Wrap the dependency in an interface — instant testability.</li>
+
+<li><strong>Adapter pattern.</strong>&nbsp;A new vendor's API looks different from the old one? Add a thin adapter; nothing else has to change.</li>
+
+<li><strong>The over-layered nightmare.</strong>&nbsp;A class instantiates a factory that builds a strategy that wraps a service that delegates to a handler that calls a repository. Adding a field requires editing six files.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Add indirection when it solves a&nbsp;<em>real</em>&nbsp;problem. Each layer should justify its existence with a concrete win — testability, configurability, swap-ability.</p>
+<h3 id="greenspuns-tenth-rule">Greenspun's Tenth Rule</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>humor</code>,&nbsp;<code>language-design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Any sufficiently complicated C or Fortran program contains an ad hoc, informally-specified, bug-ridden, slow implementation of half of Common Lisp."</em></p>
+<p><strong>In plain words:</strong>&nbsp;As programs grow, they tend to reinvent features that more powerful languages already provide — usually badly. The point isn't really about Lisp; it's that complex systems eventually grow their own malformed configuration languages, plugin systems, and macro systems.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The home-grown rules engine.</strong>&nbsp;Every large business app eventually invents one — usually with a custom DSL nobody can debug.</li>
+
+<li><strong>The YAML that became Turing-complete.</strong>&nbsp;What started as simple config now has loops, conditionals, and templates. Congratulations, you wrote a language.</li>
+
+<li><strong>The framework's "advanced configuration."</strong>&nbsp;Spring, Webpack, and similar tools accumulate so many configuration features they essentially become programming languages.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;When you find yourself building "config that's actually code," step back. Either embrace it (use a real language) or simplify the system so the elaborate config isn't needed.</p>
+<h3 id="separation-of-concerns">Separation of Concerns</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>design</code>,&nbsp;<code>principles</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Each module or layer should address one concern, and only that concern."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Coined by Edsger Dijkstra. Mixing different responsibilities — say, business logic, persistence, and UI — into one component makes the whole thing brittle and hard to change. Pull them apart so each can evolve independently.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>MVC.</strong>&nbsp;Model (data), View (display), Controller (orchestration) — each does one job, each can change without dragging the others along.</li>
+
+<li><strong>Pure functions.</strong>&nbsp;A function that just transforms input to output, separately from one that reads/writes the database, is much easier to test and reason about.</li>
+
+<li><strong>The 1,000-line "controller."</strong>&nbsp;When auth, validation, business logic, and database calls all live in one place, every change risks breaking unrelated features.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Don't confuse "many files" with "good separation." Concerns should be cleanly&nbsp;<em>separated</em>, not just chopped into smaller chunks of the same tangle.</p>
+<h3 id="composition-over-inheritance">Composition Over Inheritance</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>object-oriented</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Favor composing objects from smaller pieces over deep inheritance hierarchies."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Inheritance is one of the most-loved, most-misused features of object-oriented programming. Deep class trees are rigid: you can't change a parent without risking every descendant. Composing behavior from small, focused parts is more flexible.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The Animal class tragedy.</strong>&nbsp;<code>Animal → Mammal → Dog → ServiceDog → GuideDog</code>&nbsp;looks elegant — until you need a class that's a dog&nbsp;<em>and</em>&nbsp;a robot. Inheritance can't model that without contortions.</li>
+
+<li><strong>Plug-in behavior.</strong>&nbsp;Instead of a&nbsp;<code>LoggingUser</code>&nbsp;subclass, give the&nbsp;<code>User</code>&nbsp;class a&nbsp;<code>Logger</code>&nbsp;it composes with. Now any object can have a logger, and you can swap loggers easily.</li>
+
+<li><strong>React/Vue components.</strong>&nbsp;Modern UIs avoid inheritance trees in favor of composition: small components, combined like Lego.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Inheritance is still useful — for&nbsp;<em>true</em>&nbsp;"is-a" relationships and well-defined extension points. The rule is "favor composition," not "ban inheritance."</p>
+<h3 id="convention-over-configuration">Convention Over Configuration</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>design</code>,&nbsp;<code>frameworks</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"A framework should provide sensible defaults; configuration is only required when you deviate."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Popularized by Ruby on Rails. The philosophy: rather than asking developers to specify every detail, the system&nbsp;<em>assumes</em>&nbsp;something reasonable. You only override the assumptions you actually want to change.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Rails project layout.</strong>&nbsp;Drop a controller in&nbsp;<code>app/controllers/users_controller.rb</code>&nbsp;and it Just Works — no configuration needed.</li>
+
+<li><strong>Maven/npm defaults.</strong>&nbsp;Run a command and the tool knows where source, tests, and outputs go. You don't write hundreds of lines of XML for a "hello world."</li>
+
+<li><strong>The opposite trap.</strong>&nbsp;A poorly designed framework might require 200 lines of config before it does anything useful. Onboarding a new developer takes a week.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Conventions only help when they're well chosen and consistent. Bad conventions are worse than explicit configuration, because they fail silently when you don't follow them.</p>
+<h3 id="fail-fast">Fail Fast</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>reliability</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"When something goes wrong, fail loudly and immediately rather than silently corrupting state."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Errors that surface immediately are easier to debug than errors that quietly mutate data and explode three hours later in a totally unrelated service.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Validate inputs at the boundary.</strong>&nbsp;A function that throws on invalid input at call time is a friend. One that returns a confusing default and crashes deep in the call stack is an enemy.</li>
+
+<li><strong>Crash on unexpected nulls.</strong>&nbsp;Better to raise an explicit exception than to use&nbsp;<code>?? "default"</code>&nbsp;and quietly skip a critical record.</li>
+
+<li><strong>Startup health checks.</strong>&nbsp;A service that won't start if a critical dependency is unreachable saves you from a half-functional system that pretends to be healthy.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;"Fail fast" doesn't mean "be fragile." Resilience patterns like retries and circuit breakers still apply — but for&nbsp;<em>expected, transient</em>&nbsp;failures, not for unknown corruption.</p>
+<h3 id="worse-is-better-gabriel">Worse Is Better (Gabriel)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>code-quality</code>,&nbsp;<code>philosophy</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"A simpler design that is shipped and adopted often beats a more elegant design that isn't."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Richard Gabriel's famous essay argued that Unix and C "won" — even though they were arguably less elegant than alternatives like Lisp Machines — because their simpler, more pragmatic design was easier to build, port, and adopt. Sometimes "good enough now" beats "perfect later."</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Unix vs. Lisp Machines.</strong>&nbsp;The "right" design lost; the rough-but-shippable design conquered the world.</li>
+
+<li><strong>JavaScript.</strong>&nbsp;Rushed in 10 days, full of quirks, runs everything on the planet.</li>
+
+<li><strong>MVPs.</strong>&nbsp;A minimum viable product that real users use beats a polished prototype nobody has tried.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;"Worse Is Better" is not "ship garbage." It's "favor simplicity, portability, and momentum over theoretical elegance." The crap you ship still has to actually work for real users.</p>
+<h1 id="chapter-4--architecture--design">Chapter 4 — Architecture &amp; Design</h1>
+<blockquote class="wp-block-quote"><p><em>"You should never start with the architecture. You should start with the simplest thing that could possibly work."</em></p>
+</blockquote>
+<p>Architecture is the art of choosing what to&nbsp;<em>not</em>&nbsp;build, what to hide, and what to expose. The eight laws below cover the most common pitfalls of designing systems that have to last more than a quarter.</p>
+<h3 id="premature-optimization-knuths-optimization-principle">Premature Optimization (Knuth's Optimization Principle)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>performance</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Premature optimization is the root of all evil."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Don't make code complicated to make it fast until you have proof that it's actually slow. Optimize later, with data.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The micro-optimized loop.</strong>&nbsp;Hours spent shaving microseconds off a function that ran twice a day. The bottleneck was elsewhere.</li>
+
+<li><strong>The caching layer nobody needed.</strong>&nbsp;A new app gets Redis "for performance" before it has 100 users. Now the team has caching bugs&nbsp;<em>and</em>&nbsp;low traffic.</li>
+
+<li><strong>The unreadable bit-twiddling.</strong>&nbsp;Clever bitwise tricks save a few cycles but make the code unmaintainable, while the real bottleneck is a slow database query.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Knuth's full quote includes "yet we should not pass up our opportunities in that critical 3%." Profile first. Optimize the proven hot spots.</p>
+<h3 id="hyrums-law">Hyrum's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>apis</code>,&nbsp;<code>compatibility</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"With a sufficient number of API users, all observable behaviors of your system will be depended on by somebody."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Once enough people use your API,&nbsp;<em>every</em>&nbsp;quirk of its behavior — even bugs and undocumented details — becomes part of its contract.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Order of map keys.</strong>&nbsp;A library "happens" to return JSON keys in insertion order. Customers depend on it. The next version sorts them; everyone breaks.</li>
+
+<li><strong>Error message text.</strong>&nbsp;Tools parse your error string. You polish the wording in v2. Their parsers explode.</li>
+
+<li><strong>Default sort order.</strong>&nbsp;Your DB query returned rows in id order "by accident." A customer's report relies on it. You add an index; the order changes; revenue dashboards go sideways.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Document what you guarantee, randomize what you don't (e.g., shuffle JSON key order in test environments), and expect that your "internal" behavior is somebody's external contract.</p>
+<h3 id="galls-law">Gall's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>design</code>,&nbsp;<code>evolution</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"A complex system that works is invariably found to have evolved from a simple system that worked."</em></p>
+<p><strong>In plain words:</strong>&nbsp;You can't design a complex working system from scratch. Successful big systems always grew up from smaller systems that were already working.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The internet.</strong>&nbsp;Today's global network grew from ARPANET — a tiny, simple, working system between four universities.</li>
+
+<li><strong>Unix and Linux.</strong>&nbsp;Decades-old, originally minimal kernels evolved feature by feature into the foundation of the modern world.</li>
+
+<li><strong>Big Bang rewrites.</strong>&nbsp;Most "rebuild it from scratch" projects fail; the few that succeed look suspiciously like incremental migrations in disguise.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;When tackling a complex problem, build something embarrassingly small first. Make it work, then make it bigger. Resist the urge to design the cathedral on day one.</p>
+<h3 id="the-law-of-leaky-abstractions">The Law of Leaky Abstractions</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>design</code>,&nbsp;<code>abstraction</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"All non-trivial abstractions, to some degree, are leaky."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Every abstraction hides details — until it doesn't. Eventually you have to know what's underneath.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>TCP/IP.</strong>&nbsp;It pretends to be a reliable byte stream. But on a flaky network, latency, retransmissions, and packet loss reach up and bite you.</li>
+
+<li><strong>ORMs.</strong>&nbsp;SQLAlchemy or Hibernate hide the database — until they generate a query that takes 30 seconds and you have to read the SQL.</li>
+
+<li><strong>Cloud "magic."</strong>&nbsp;Serverless platforms promise "no infrastructure," yet you'll still hit cold-start latency, memory limits, and obscure timeouts.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Use abstractions, but learn the layer beneath them. The day the abstraction leaks is the day you'll need that knowledge most.</p>
+<h3 id="teslers-law-conservation-of-complexity">Tesler's Law (Conservation of Complexity)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>design</code>,&nbsp;<code>ux</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Every application has an inherent amount of irreducible complexity that can only be shifted, not eliminated."</em></p>
+<p><strong>In plain words:</strong>&nbsp;A problem only has so much complexity. You can move it around — onto users, onto developers, onto operators — but you can't make it disappear.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Date/time zones.</strong>&nbsp;Either your code handles every weird case, or your users are forced to. Somebody has to know about DST.</li>
+
+<li><strong>Configuration vs. defaults.</strong>&nbsp;Sensible defaults move complexity from the user to the developer. Required config moves it the other way.</li>
+
+<li><strong>Error messages.</strong>&nbsp;Either the system handles errors gracefully, or the user has to interpret a stack trace.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;A great design&nbsp;<em>moves</em>&nbsp;complexity to whoever is best able to handle it — usually the developers, not the user. Ask: "Whose life is this making harder?"</p>
+<h3 id="second-system-effect">Second-System Effect</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>design</code>,&nbsp;<code>over-engineering</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Small, successful systems tend to be followed by overengineered, bloated replacements."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Once a team finishes a successful, lean version 1, the version 2 they design is often bloated with every feature they ever wanted. It usually takes years and may never ship.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>OS/2 and the original Macintosh System 7</strong>&nbsp;— both heavier than their predecessors, both struggled.</li>
+
+<li><strong>Internal frameworks v2.</strong>&nbsp;A simple, useful internal library is replaced by a "platform" that does everything and pleases no one.</li>
+
+<li><strong>The grand replatform.</strong>&nbsp;A small, trusted product gets a Big Rewrite that adds plug-ins, multi-tenancy, theming, and AI before its users asked for any of those things.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Resist the urge to "fix everything" in v2. Ship a v2 that does&nbsp;<em>one</em>&nbsp;thing better than v1, and then iterate.</p>
+<h3 id="zawinskis-law">Zawinski's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>feature-creep</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Every program attempts to expand until it can read mail."</em></p>
+<p><strong>In plain words:</strong>&nbsp;A satirical observation that successful software accretes features over time, often growing beyond its original purpose.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Slack.</strong>&nbsp;Started as team chat. Now it does video, voice, polls, workflow automation, and yes — email-like channels.</li>
+
+<li><strong>Visual Studio Code.</strong>&nbsp;A text editor that became a full IDE, terminal, debugger, and remote-development platform.</li>
+
+<li><strong>Browsers.</strong>&nbsp;Chrome and Firefox now host word processors, video calls, IDEs, and entire operating systems.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Feature creep is gravity. Pick what your product&nbsp;<em>won't</em>&nbsp;be at least as deliberately as what it will be.</p>
+<h3 id="postels-law">Postel's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>apis</code>,&nbsp;<code>protocols</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Be conservative in what you do, be liberal in what you accept from others."</em></p>
+<p><strong>In plain words:</strong>&nbsp;When you receive data, be forgiving. When you send data, be strict. This is also called the "Robustness Principle."</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>HTML.</strong>&nbsp;Browsers accept all kinds of malformed HTML and try to render it. That tolerance helped the web grow.</li>
+
+<li><strong>REST APIs.</strong>&nbsp;Accept extra unknown fields gracefully (don't crash); only emit fields you know are correct.</li>
+
+<li><strong>Email.</strong>&nbsp;Mail servers accept a wide variety of header oddities; sending strictly conforms to RFCs.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;There's a downside — too much liberality lets bad data fester and creates Hyrum's-Law nightmares. Modern thinking favors a balance: tolerant&nbsp;<em>but</em>&nbsp;logged, and rejected at boundaries you control.</p>
+<h3 id="end-to-end-principle-saltzer">End-to-End Principle (Saltzer)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>distributed-systems</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Application-specific functions should reside at the endpoints of a system, not in the middle."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Coined by Jerry Saltzer and others in the 1980s. The middle of the network — routers, intermediaries, proxies — should stay simple. The smarts (encryption, retries, validation, application logic) belong at the endpoints, where they have full context.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>TCP error correction.</strong>&nbsp;The network doesn't guarantee perfect delivery; the endpoints do, with checksums and retransmissions. The web only works because of this division of labor.</li>
+
+<li><strong>End-to-end encryption.</strong>&nbsp;Don't trust the middle (ISPs, CDNs, mailboxes) to keep secrets. Encrypt at the sender, decrypt at the receiver.</li>
+
+<li><strong>The over-smart middlebox.</strong>&nbsp;A "helpful" proxy that rewrites headers, caches things it shouldn't, or modifies bodies is a nightmare to debug — because it's making decisions without the application's context.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Resist the urge to push features into shared infrastructure. Smart networks tend to break in surprising ways; smart endpoints with dumb pipes are more flexible and reliable.</p>
+<h3 id="principle-of-least-privilege">Principle of Least Privilege</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>security</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Every component should have only the permissions it strictly needs to do its job — and no more."</em></p>
+<p><strong>In plain words:</strong>&nbsp;A core principle of security from the 1970s (Saltzer &amp; Schroeder). If a service is compromised, its blast radius is limited to whatever access it had. Less access = less damage.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Read-only DB users.</strong>&nbsp;A reporting service connects to the database with read-only credentials. Even if it's hijacked, the attacker can't modify data.</li>
+
+<li><strong>Scoped API tokens.</strong>&nbsp;A CI deploy token that can deploy&nbsp;<em>just one service</em>, not everything. If it leaks, the damage is bounded.</li>
+
+<li><strong>The over-privileged dev account.</strong>&nbsp;An engineer's laptop is breached. They had admin everywhere "for convenience." Now the attacker has admin everywhere too.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Least privilege creates friction. Build tooling that makes it&nbsp;<em>easy</em>&nbsp;to do the right thing — auto-rotate credentials, create scoped tokens on demand — or developers will route around it.</p>
+<h3 id="gigo-garbage-in-garbage-out">GIGO (Garbage In, Garbage Out)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>architecture</code>,&nbsp;<code>data</code>,&nbsp;<code>quality</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"A computer cannot produce good output from bad input."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Old, but more relevant than ever in the age of data pipelines and AI. No matter how sophisticated your model, dashboard, or ML system is, if the input data is wrong, the output will be wrong — often in ways that look perfectly plausible.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The biased ML model.</strong>&nbsp;A hiring model trained on historical hires reproduces (and amplifies) the historical biases in those decisions.</li>
+
+<li><strong>The "perfect" dashboard.</strong>&nbsp;A beautiful executive dashboard pulls from a feed where 30% of records have null categories. Every chart is silently wrong.</li>
+
+<li><strong>The CSV import that ate Friday.</strong>&nbsp;Someone uploads a file with a misordered column. Three days later, support is full of customer complaints with mysterious symptoms.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Validate aggressively at the boundary. Treat input data as adversarial (even when it isn't), and reject what you can't make sense of rather than silently coercing it. Pair with&nbsp;<strong>Fail Fast</strong>.</p>
+<h1 id="chapter-5--distributed-systems--performance">Chapter 5 — Distributed Systems &amp; Performance</h1>
+<blockquote class="wp-block-quote"><p><em>"There are only two hard things in distributed systems: exactly-once delivery, ordered messages, and exactly-once delivery."</em></p>
+</blockquote>
+<p>The moment you cross a network, the laws of physics — and the laws of probability — start ruling your code. Five laws below describe what those rules feel like in practice.</p>
+<h3 id="cap-theorem">CAP Theorem</h3>
+<p><strong>Tags:</strong>&nbsp;<code>distributed-systems</code>,&nbsp;<code>architecture</code>,&nbsp;<code>databases</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"A distributed system can guarantee only two of: consistency, availability, and partition tolerance."</em></p>
+<p><strong>In plain words:</strong>&nbsp;When some part of your distributed system can't talk to another part, you must choose: keep returning data that&nbsp;<em>might</em>&nbsp;be stale (Available), or refuse to answer until everyone agrees (Consistent). You can't have both at the same time during a partition.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Banking systems.</strong>&nbsp;Strongly consistent: better to show "service unavailable" than two different balances.</li>
+
+<li><strong>Social media feeds.</strong>&nbsp;Highly available: better to show a slightly stale feed than no feed at all.</li>
+
+<li><strong>Shopping carts.</strong>&nbsp;Many e-commerce systems choose availability and reconcile conflicts later (e.g., "merge carts").</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;CAP is binary only during&nbsp;<em>network partitions</em>. The day-to-day reality is "PACELC" — even when networks are healthy, you trade latency for consistency. Pick the trade-off that matches your domain.</p>
+<h3 id="fallacies-of-distributed-computing">Fallacies of Distributed Computing</h3>
+<p><strong>Tags:</strong>&nbsp;<code>distributed-systems</code>,&nbsp;<code>architecture</code>,&nbsp;<code>networking</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"A set of eight false assumptions that new distributed system designers often make."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Anyone building a networked system tends to assume things that aren't true. Knowing the eight fallacies up front saves years of debugging.</p>
+<p>The eight fallacies (originally from Sun Microsystems):</p>
+<ol><li>The network is reliable.</li>
+
+<li>Latency is zero.</li>
+
+<li>Bandwidth is infinite.</li>
+
+<li>The network is secure.</li>
+
+<li>Topology doesn't change.</li>
+
+<li>There is one administrator.</li>
+
+<li>Transport cost is zero.</li>
+
+<li>The network is homogeneous.</li>
+</ol>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The reliable network.</strong>&nbsp;A simple&nbsp;<code>httpClient.get(url)</code>&nbsp;works in dev. In prod, it sometimes times out, sometimes returns half a response, sometimes loops back as duplicate calls.</li>
+
+<li><strong>Latency is zero.</strong>&nbsp;A perfectly fine in-memory loop becomes a disaster when each iteration crosses a network boundary.</li>
+
+<li><strong>Topology doesn't change.</strong>&nbsp;A microservice's IP changes during deploys; clients with cached addresses break mysteriously.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Build retries, timeouts, and circuit breakers from day one. Test under simulated network failure (chaos engineering). Assume&nbsp;<em>every</em>&nbsp;fallacy is biting you somewhere right now.</p>
+<h3 id="amdahls-law">Amdahl's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>performance</code>,&nbsp;<code>parallelism</code>,&nbsp;<code>scalability</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The speedup from parallelization is limited by the fraction of work that cannot be parallelized."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Even if part of your program runs infinitely fast on infinite cores, the&nbsp;<em>serial</em>&nbsp;part still has to run at its old speed. That serial part sets the ceiling.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The 95% parallel job.</strong>&nbsp;Even if 95% of a job parallelizes perfectly, the maximum theoretical speedup is 20× — no matter how many cores you throw at it.</li>
+
+<li><strong>The slow startup.</strong>&nbsp;A data pipeline parallelizes its work but spends 3 minutes loading config first. Adding workers doesn't change the 3-minute floor.</li>
+
+<li><strong>Build systems.</strong>&nbsp;Massively parallel builds are limited by the longest dependency chain — the "critical path."</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Profile to find the&nbsp;<em>serial bottleneck</em>&nbsp;before scaling out. Parallelism without measuring is expensive theatre.</p>
+<h3 id="gustafsons-law">Gustafson's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>performance</code>,&nbsp;<code>parallelism</code>,&nbsp;<code>scalability</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"It is possible to achieve significant speedup in parallel processing by increasing the problem size."</em></p>
+<p><strong>In plain words:</strong>&nbsp;A counterpoint to Amdahl. If you keep the&nbsp;<em>workload</em>&nbsp;fixed, parallelism hits a ceiling. But if you&nbsp;<em>grow</em>&nbsp;the workload, more cores let you do more in the same wall-clock time.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Bigger simulations, same time.</strong>&nbsp;A weather model that used to predict 1 day in 1 hour now predicts 7 days in 1 hour with more processors.</li>
+
+<li><strong>High-resolution rendering.</strong>&nbsp;Adding more GPUs doesn't make a single 1080p frame render faster, but it lets you render 4K in the same time.</li>
+
+<li><strong>Web search.</strong>&nbsp;Crawling more of the web in the same time is a Gustafson-style win.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Amdahl tells you when adding hardware&nbsp;<em>won't</em>&nbsp;help. Gustafson tells you when growing the&nbsp;<em>problem</em>&nbsp;will. Knowing both makes your scaling story honest.</p>
+<h3 id="metcalfes-law">Metcalfe's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>networks</code>,&nbsp;<code>growth</code>,&nbsp;<code>business</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The value of a network is proportional to the square of the number of users."</em></p>
+<p><strong>In plain words:</strong>&nbsp;A network with 10 users has 45 possible connections; one with 100 users has 4,950. Each new user makes the whole network more valuable for everyone already there.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Telephones.</strong>&nbsp;One phone is useless. Every new phone increases the value of every existing phone.</li>
+
+<li><strong>Social platforms.</strong>&nbsp;Why people stick with Facebook, LinkedIn, or WhatsApp long after they want to leave — their network is there.</li>
+
+<li><strong>Developer ecosystems.</strong>&nbsp;A programming language with more libraries, more job postings, and more StackOverflow answers gets disproportionately more attractive than a slightly better language with fewer users.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Metcalfe's Law is approximate, not exact. The real curve is somewhere between linear and quadratic depending on whether&nbsp;<em>all</em>&nbsp;connections are valuable. But the&nbsp;<em>direction</em>&nbsp;is always right: cross a critical mass and growth gets explosive.</p>
+<h3 id="reeds-law">Reed's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>networks</code>,&nbsp;<code>growth</code>,&nbsp;<code>business</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The utility of large networks, particularly social networks, scales exponentially with the size of the network."</em></p>
+<p><strong>In plain words:</strong>&nbsp;David Reed pointed out that Metcalfe (n²) underestimates network value when users can form&nbsp;<em>groups</em>. The number of possible subgroups grows as 2^n — explosively faster than n² — so platforms that enable group formation gain disproportionate value as they grow.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Slack channels.</strong>&nbsp;The value isn't just one-to-one messaging; it's that any subset of users can spin up a channel. Each new user multiplies group possibilities.</li>
+
+<li><strong>Facebook groups, Discord servers, Reddit subreddits.</strong>&nbsp;What people stay for isn't the platform itself but the niche communities only that platform's scale could support.</li>
+
+<li><strong>GitHub.</strong>&nbsp;Every repo is a "group." The bigger GitHub gets, the more niches it can host — and each new niche makes the whole platform stickier.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Reed's Law explains why it's so hard to dethrone group-forming networks. If you're building one, lean into group features early; the exponential value comes from people, not the platform.</p>
+<h3 id="moores-law">Moore's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>hardware</code>,&nbsp;<code>performance</code>,&nbsp;<code>forecasting</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The number of transistors on an integrated circuit doubles approximately every two years."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Gordon Moore's 1965 observation became the heartbeat of the digital era — compute roughly doubled every couple of years for half a century. It's&nbsp;<em>not really</em>&nbsp;a software law, but it shaped almost every assumption software engineers have made for decades.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The "wait two years" trick.</strong>&nbsp;Performance problems that were unaffordable in 2003 became background tasks by 2007 — without writing a single line of new code.</li>
+
+<li><strong>The smartphone era.</strong>&nbsp;What was a supercomputer in 1995 lives in your pocket today. Software stacks that assumed today's compute would have been laughable then.</li>
+
+<li><strong>The slowing of Moore's Law.</strong>&nbsp;Around the 2010s, single-core speeds plateaued. Free performance gains became less reliable, which is why parallelism, GPUs, and specialized chips matter so much now.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Don't bet on Moore's Law to bail out a slow system anymore. The free lunch is mostly over for sequential code. Pair this law with&nbsp;<strong>Wirth's Law</strong>&nbsp;(next) for a sobering reality check.</p>
+<h3 id="wirths-law">Wirth's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>performance</code>,&nbsp;<code>culture</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Software is getting slower more rapidly than hardware is becoming faster."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Niklaus Wirth's wry observation: every time hardware gets a 2× speedup, software writers find a way to consume 3× more — through bigger frameworks, more abstraction layers, more features, more memory waste. The net experience for users barely improves.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The 2-second app.</strong>&nbsp;A simple text editor in 1990 launched instantly. A modern Electron-based one with vastly more compute available takes seconds to start.</li>
+
+<li><strong>Web pages.</strong>&nbsp;A modern news article often weighs 5–10 MB and uses gigabytes of RAM, despite the actual content being a few kilobytes of text.</li>
+
+<li><strong>Mobile apps.</strong>&nbsp;Newer phones, but apps still feel sluggish — because each release piles on more analytics, more frameworks, more features.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Treat performance as a feature with a budget. "Hardware will catch up" is a comfortable lie. Real users still wait — and they'll switch to whatever feels faster.</p>
+<h1 id="chapter-6--testing-debugging--bugs">Chapter 6 — Testing, Debugging &amp; Bugs</h1>
+<blockquote class="wp-block-quote"><p><em>"If debugging is the process of removing bugs, then programming must be the process of putting them in."</em></p>
+</blockquote>
+<p>Software has bugs. The five laws below describe the inevitability of bugs, the difficulty of finding them, and the strategies that have stood the test of time.</p>
+<h3 id="murphys-law--sods-law">Murphy's Law / Sod's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>testing</code>,&nbsp;<code>reliability</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Anything that can go wrong will go wrong."</em></p>
+<p><strong>In plain words:</strong>&nbsp;If a failure is&nbsp;<em>possible</em>, given enough time and traffic, it&nbsp;<em>will</em>&nbsp;happen. Engineering is the practice of taking that seriously.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The "this will never happen" branch.</strong>&nbsp;Six months after the comment is written, that branch executes for the first time — in production, on Black Friday.</li>
+
+<li><strong>Empty arrays and null users.</strong>&nbsp;"There will always be at least one item." Until the day there isn't, and a five-line crash trends on Twitter.</li>
+
+<li><strong>Daylight saving time.</strong>&nbsp;The job that "always runs at 2 a.m." runs twice — or not at all — twice a year.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Treat Murphy's Law as a design principle, not a punchline. Defensive coding, idempotency, retries, and chaos testing are all about taking failure seriously&nbsp;<em>before</em>&nbsp;it happens.</p>
+<h3 id="linuss-law">Linus's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>testing</code>,&nbsp;<code>bugs</code>,&nbsp;<code>open-source</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Given enough eyeballs, all bugs are shallow."</em></p>
+<p><strong>In plain words:</strong>&nbsp;When many people read your code, even subtle bugs get spotted quickly. Open code is more likely to be correct over time.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Linux kernel.</strong>&nbsp;Tens of thousands of contributors review every change; bugs that survive the review process are rare and usually fixed quickly once observed.</li>
+
+<li><strong>Pull-request culture.</strong>&nbsp;Even within a private company, requiring two reviewers catches a huge fraction of bugs before they ship.</li>
+
+<li><strong>Bug bounty programs.</strong>&nbsp;External researchers paid to look for vulnerabilities consistently find ones internal teams missed.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;"Many eyes" only works if those eyes are&nbsp;<em>engaged</em>. Drive-by reviews ("LGTM 🚀") catch nothing. Reviews need attention, time, and disagreement.</p>
+<h3 id="kernighans-law">Kernighan's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>testing</code>,&nbsp;<code>debugging</code>,&nbsp;<code>craft</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Debugging is twice as hard as writing the code in the first place."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Writing clever code uses your full intelligence. Debugging it requires&nbsp;<em>more</em>&nbsp;than that — and you only have so much. So clever code you can't debug is code you can't maintain.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The one-line regex.</strong>&nbsp;A 90-character regex feels great to write. A year later, no one — including its author — can fix the bug it has.</li>
+
+<li><strong>Metaprogramming.</strong>&nbsp;Code that writes code is powerful, but a stack trace inside it can take days to untangle.</li>
+
+<li><strong>Heroic concurrency.</strong>&nbsp;A lock-free, multi-threaded data structure runs perfectly… until it doesn't, and then nobody on the team can reason about why.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Always write code at&nbsp;<em>less</em>&nbsp;than your maximum cleverness. Save your top mental capacity for debugging.</p>
+<h3 id="testing-pyramid">Testing Pyramid</h3>
+<p><strong>Tags:</strong>&nbsp;<code>testing</code>,&nbsp;<code>architecture</code>,&nbsp;<code>practices</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"A project should have many fast unit tests, fewer integration tests, and only a small number of UI tests."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Most of your tests should be small, fast, and isolated. A smaller number should test that components work together. Only a few should drive the actual UI end-to-end.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>A balanced suite.</strong>&nbsp;800 unit tests in 30 seconds, 80 integration tests in 5 minutes, 10 UI tests in 15 minutes. Failures are almost always isolated to the lowest layer.</li>
+
+<li><strong>An inverted pyramid (anti-pattern).</strong>&nbsp;A team relies on a giant suite of slow, flaky end-to-end tests. CI takes 90 minutes, fails randomly, and nobody trusts it.</li>
+
+<li><strong>Pure unit tests miss reality.</strong>&nbsp;A team with only unit tests finds out at deploy time that two components were tested perfectly in isolation — and don't talk to each other correctly.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;The exact ratios are flexible. The principle isn't:&nbsp;<em>fast, narrow tests at the bottom; slow, broad tests on top — and never let the pyramid invert.</em></p>
+<h3 id="pesticide-paradox">Pesticide Paradox</h3>
+<p><strong>Tags:</strong>&nbsp;<code>testing</code>,&nbsp;<code>quality-assurance</code>,&nbsp;<code>bugs</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Repeatedly running the same tests becomes less effective over time."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Bugs adapt. Tests that catch certain kinds of bugs become less useful once those bugs are gone — but new kinds of bugs slip through unchanged tests.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The plateau.</strong>&nbsp;A team has 100% test pass rates for months. Then a customer reports a bug — in a code path no test ever exercised.</li>
+
+<li><strong>Stagnant test data.</strong>&nbsp;Tests with the same fake user always pass; the real bug only surfaces with internationalized names, accented characters, or 50,000-row datasets.</li>
+
+<li><strong>Old security tests.</strong>&nbsp;Yesterday's penetration tests don't catch today's exploit techniques.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Refresh your tests. Add new edge cases. Use property-based testing, fuzzing, and exploratory testing to find what your suite has stopped catching.</p>
+<h1 id="chapter-7--software-evolution--change">Chapter 7 — Software Evolution &amp; Change</h1>
+<blockquote class="wp-block-quote"><p><em>"Software is never finished, only abandoned."</em></p>
+</blockquote>
+<p>The five laws below describe the long arc of software in the world: how it has to keep changing to stay useful, how change ripples in unexpected ways, and why some technologies outlive their hype while others don't.</p>
+<h3 id="lehmans-laws-of-software-evolution">Lehman's Laws of Software Evolution</h3>
+<p><strong>Tags:</strong>&nbsp;<code>evolution</code>,&nbsp;<code>maintenance</code>,&nbsp;<code>architecture</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Software that reflects the real world must evolve, and that evolution has predictable limits."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Any program that is actually used will need to keep changing — because the world it models keeps changing. And as it grows, it gets harder to change without unintended consequences.</p>
+<p>The original eight Lehman laws condensed:</p>
+<ul><li>Software in use&nbsp;<strong>must</strong>&nbsp;continue to change, or it becomes useless.</li>
+
+<li>Complexity&nbsp;<strong>increases</strong>&nbsp;unless work is done to reduce it.</li>
+
+<li>Evolution is a&nbsp;<strong>self-regulating</strong>&nbsp;process — there's a natural rhythm.</li>
+
+<li>Quality declines unless it's actively maintained.</li>
+</ul>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Tax software.</strong>&nbsp;Tax code changes every year, so every tax program ships annual updates. Stop, and the product dies.</li>
+
+<li><strong>Browsers.</strong>&nbsp;The web standards keep shifting; a browser frozen at a version from five years ago can't render half the modern web.</li>
+
+<li><strong>The "stable" internal tool.</strong>&nbsp;A tool nobody touches gradually becomes incompatible with the OS, libraries, and services it depends on. "Stable" became "abandoned."</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Plan maintenance into your roadmap. Software that isn't actively maintained is silently rotting — even if its source code never changes.</p>
+<h3 id="sturgeons-law">Sturgeon's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>quality</code>,&nbsp;<code>culture</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"90% of everything is crap."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Most of anything — books, code, movies, frameworks, conference talks — is mediocre at best. The rare 10% is what stands out and gets remembered.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Open source on GitHub.</strong>&nbsp;Tens of millions of repos exist; only a tiny fraction are well-maintained, useful, and documented.</li>
+
+<li><strong>Stack Overflow answers.</strong>&nbsp;Some are gold. Most are decent. A long tail are wrong, outdated, or copy-pasted.</li>
+
+<li><strong>Internal documentation.</strong>&nbsp;A few wiki pages save lives every week; most are stale or never read.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Don't be discouraged by mediocrity around you — it's normal.&nbsp;<em>Do</em>&nbsp;be discerning about what to depend on. And aim for the 10%, knowing it takes more work.</p>
+<h3 id="law-of-unintended-consequences">Law of Unintended Consequences</h3>
+<p><strong>Tags:</strong>&nbsp;<code>change-management</code>,&nbsp;<code>risk</code>,&nbsp;<code>architecture</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Whenever you change a complex system, expect surprise."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Big systems are tangled. A change in one place can produce strange, unrelated-seeming effects somewhere else.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The harmless config change.</strong>&nbsp;Bumping a timeout from 3 s to 5 s causes thread-pool exhaustion under peak load — a totally unexpected bottleneck.</li>
+
+<li><strong>The new feature toggle.</strong>&nbsp;Turning on a feature for "10% of users" doubles database load because the underlying query was unindexed for the new code path.</li>
+
+<li><strong>A "small" UX tweak.</strong>&nbsp;Renaming a button drops conversion 20% because users who skim were trained to look for the old word.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Monitor before, during, and after every change. Roll out gradually. Have a rollback plan. Accept that&nbsp;<em>every</em>&nbsp;change to a complex system is, partly, an experiment.</p>
+<h3 id="the-hype-cycle--amaras-law">The Hype Cycle &amp; Amara's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>technology</code>,&nbsp;<code>forecasting</code>,&nbsp;<code>culture</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"We tend to overestimate the effect of a technology in the short run and underestimate the impact in the long run."</em></p>
+<p><strong>In plain words:</strong>&nbsp;New technologies follow a roughly predictable curve:&nbsp;<em>hype peak → disillusionment → quiet maturity → real impact</em>. People pay attention only to the first two.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The internet, 1999.</strong>&nbsp;Sky-high expectations crashed in the dot-com bust — yet 25 years later, the internet has reshaped almost every industry on earth.</li>
+
+<li><strong>Cryptocurrencies.</strong>&nbsp;The peak hype gave way to a crash and crypto winter; quiet, real infrastructure work continued underneath.</li>
+
+<li><strong>AI.</strong>&nbsp;Multiple "AI winters" came and went. The current generation is reshaping software development; whether near-term hype is justified is debated, but the long-run impact is enormous.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Don't bet your company on a peak-of-hype technology, and don't dismiss something just because the hype died. Look at what's quietly being adopted year after year.</p>
+<h3 id="the-lindy-effect">The Lindy Effect</h3>
+<p><strong>Tags:</strong>&nbsp;<code>technology</code>,&nbsp;<code>forecasting</code>,&nbsp;<code>longevity</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The longer something has been in use, the more likely it is to continue being used."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Technologies that have already lasted a long time tend to last even longer. New things have&nbsp;<em>not</em>&nbsp;been tested against time yet.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Unix.</strong>&nbsp;Born in the early 1970s. Still everywhere — and likely will be in 2050.</li>
+
+<li><strong>SQL.</strong>&nbsp;Five decades old. Beats almost every "next-gen" data tech in longevity, by a lot.</li>
+
+<li><strong>Email and HTTP.</strong>&nbsp;Critics have predicted their death for 30 years. Both are still load-bearing for the entire economy.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Lindy isn't a guarantee — it's a base rate. When in doubt between a hot new framework and a 30-year-old tool, the boring choice often pays off. Use the new thing for the parts where it really wins; let Lindy hold up the rest.</p>
+<h3 id="atwoods-law">Atwood's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>culture</code>,&nbsp;<code>language-design</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Any application that can be written in JavaScript will eventually be written in JavaScript."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Coined by Jeff Atwood (co-founder of Stack Overflow) in 2007. It started as a half-joke; it's aged into a near-prophecy. JavaScript has crept from the browser into servers (Node), desktop apps (Electron), mobile (React Native), embedded devices, and even databases.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>VS Code.</strong>&nbsp;A full-featured IDE built with Electron — JavaScript and a browser engine in disguise.</li>
+
+<li><strong>Slack, Discord, Spotify desktop apps.</strong>&nbsp;All Electron. All using JavaScript runtimes that the original ECMAScript spec authors never imagined.</li>
+
+<li><strong>Server-side JavaScript.</strong>&nbsp;Node.js routinely powers high-traffic backends that two decades ago would have been Java, C++, or Python only.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Atwood's Law isn't an endorsement of JavaScript so much as a comment on ubiquity. The "lingua franca" effect is real — pick your tools partly based on the size of the available labor pool and the ecosystem.</p>
+<h3 id="stroustrups-law">Stroustrup's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>culture</code>,&nbsp;<code>language-design</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"There are only two kinds of languages: the ones people complain about and the ones nobody uses."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Bjarne Stroustrup, creator of C++, observed that any language used at scale is going to attract criticism. Popularity exposes flaws and gathers complaints; obscurity protects pristine designs but doesn't get anything done.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>JavaScript, Java, PHP, C++.</strong>&nbsp;All endlessly criticized. All run trillions of dollars of business.</li>
+
+<li><strong>Beautiful niche languages.</strong>&nbsp;Languages with elegant designs but tiny communities are less complained about — but you also can't hire for them.</li>
+
+<li><strong>Internal frameworks.</strong>&nbsp;A framework only your team uses seems amazing — until two more teams adopt it and it sprouts the same edges every public framework has.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Don't confuse "people complain about it" with "it's bad." Often the complaining is itself a sign of widespread, valuable adoption. Conversely, don't romanticize an obscure language just because it has no detractors.</p>
+<h3 id="wadlers-law">Wadler's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>culture</code>,&nbsp;<code>language-design</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"In any language design discussion, the time spent debating a feature is roughly proportional to 2^(its depth in the stack: pragmatics → semantics → syntax)."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Philip Wadler observed (with tongue in cheek) that the most superficial issues — punctuation, brace style, identifier rules — get the most heated debate, while the deep, important questions of meaning and use get comparatively little attention.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Tabs vs. spaces.</strong>&nbsp;A holy war that has consumed thousands of engineering hours, while the actual semantics of the language often pass without comment.</li>
+
+<li><strong>The naming committee.</strong>&nbsp;API naming arguments take three weeks; the actual API contract takes one afternoon.</li>
+
+<li><strong>Rust's question mark, Python's walrus operator.</strong>&nbsp;Tiny syntactic additions trigger oceans of online discussion.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;When a design discussion gets stuck on syntax, gently redirect it. Ask: "Have we settled the&nbsp;<em>semantics</em>&nbsp;yet?" If not, the syntax conversation is premature anyway.</p>
+<h3 id="naurs-programming-as-theory-building">Naur's "Programming as Theory Building"</h3>
+<p><strong>Tags:</strong>&nbsp;<code>evolution</code>,&nbsp;<code>knowledge-management</code>,&nbsp;<code>philosophy</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The real value of a program lies in the engineers' shared theory of it, not in the source code."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Peter Naur (of BNF fame) argued in 1985 that the source code is just an artifact — the&nbsp;<em>real</em>&nbsp;knowledge is the mental model the team has built about why the code works the way it does. Lose the people, and you lose the system, even if the code remains.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The doomed handover.</strong>&nbsp;A team is laid off; their replacements inherit the codebase but not the theory. Within months, every change has unexpected side effects.</li>
+
+<li><strong>The senior engineer who "just knows."</strong>&nbsp;Their tacit knowledge ("don't touch that batch job before noon, the trade engine isn't ready") is invisible in any document — and irreplaceable when they leave.</li>
+
+<li><strong>Successful refactors.</strong>&nbsp;Real understanding lets a team safely cut deep into the code. Without it, every refactor is a coin flip.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Invest in&nbsp;<em>people-level</em>&nbsp;knowledge transfer: pair programming, design docs, walk-throughs, recorded sessions. Code is necessary but never sufficient. (Pair this with&nbsp;<strong>Bus Factor</strong>.)</p>
+<h3 id="cargo-cult-programming">Cargo Cult Programming</h3>
+<p><strong>Tags:</strong>&nbsp;<code>culture</code>,&nbsp;<code>anti-pattern</code>,&nbsp;<code>mental-model</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Imitating the form of working code without understanding its substance produces non-working — but earnest — code."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Named after WWII-era Pacific island rituals where people built fake airstrips hoping cargo planes would land. In software, it's when you copy patterns, configs, or commands you saw work elsewhere — without understanding&nbsp;<em>why</em>&nbsp;they work — and are surprised when your version doesn't.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Copy-pasted Stack Overflow.</strong>&nbsp;A snippet works in production for a year. Then someone changes a line and the whole thing breaks; nobody on the team knows what the original code actually did.</li>
+
+<li><strong>Reproducing FAANG architecture at 50 users.</strong>&nbsp;Adopting Kubernetes, microservices, and event sourcing because "Netflix does it" — without the scale that justified those choices.</li>
+
+<li><strong>The "magic" deploy script.</strong>&nbsp;Each project copies the deploy script from the last one, stripping or adding lines blindly. Eventually it contains four lines nobody understands.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Whenever you adopt something — a pattern, a config, a tool — make sure at least one person on the team can explain&nbsp;<em>why</em>. If nobody can, you're flying a fake airplane.</p>
+<h1 id="chapter-8--cognitive-biases--mental-models">Chapter 8 — Cognitive Biases &amp; Mental Models</h1>
+<blockquote class="wp-block-quote"><p><em>"The chief enemy of good decisions is the lack of sufficient perspectives on a problem."</em></p>
+</blockquote>
+<p>The last chapter is the most personal. Nine laws and mental models that shape&nbsp;<em>how you think</em>&nbsp;— about problems, evidence, and your own confidence. They apply far beyond code, but they're indispensable in any technical career.</p>
+<h3 id="dunning-kruger-effect">Dunning-Kruger Effect</h3>
+<p><strong>Tags:</strong>&nbsp;<code>cognitive-bias</code>,&nbsp;<code>learning</code>,&nbsp;<code>self-awareness</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The less you know about something, the more confident you tend to be."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Beginners often dramatically overestimate their skill, because they lack the knowledge to see how much they don't know. Real experts, paradoxically, are often less confident — they can see the edges of their knowledge.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The week-one Kubernetes evangelist.</strong>&nbsp;Someone who has just discovered K8s declares it the answer to all infrastructure problems. The veterans have seen the dragons.</li>
+
+<li><strong>The first-year coder rewriting "legacy."</strong>&nbsp;Convinced they can rebuild the entire system in a weekend. Two months later, they discover why each weird detail exists.</li>
+
+<li><strong>The senior engineer asking "dumb" questions.</strong>&nbsp;They've earned the humility to ask, because they've been bitten by hidden complexity before.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;When you feel certain, ask: "What evidence would change my mind?" The harder it is to answer, the more likely you're in Dunning-Kruger territory.</p>
+<h3 id="hanlons-razor">Hanlon's Razor</h3>
+<p><strong>Tags:</strong>&nbsp;<code>cognitive-bias</code>,&nbsp;<code>mental-model</code>,&nbsp;<code>culture</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Never attribute to malice that which is adequately explained by stupidity or carelessness."</em></p>
+<p><strong>In plain words:</strong>&nbsp;When something annoying happens — a bad email, a broken deploy, a missed handoff — assume oversight, not evil intent. Most of the time, you'll be right.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The angry-sounding email.</strong>&nbsp;A short reply feels rude. Usually the sender was just tired or in a meeting, not attacking you.</li>
+
+<li><strong>The breaking change.</strong>&nbsp;A teammate didn't bump the version number. They forgot. They didn't sabotage you.</li>
+
+<li><strong>A vendor's bad API.</strong>&nbsp;It's almost certainly under-resourced or under-tested, not part of a conspiracy against your team.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Hanlon's Razor is a&nbsp;<em>first</em>&nbsp;assumption, not a final one. Patterns of "carelessness" that conveniently benefit one party can be malice in disguise. Start kind; verify.</p>
+<h3 id="occams-razor">Occam's Razor</h3>
+<p><strong>Tags:</strong>&nbsp;<code>cognitive-bias</code>,&nbsp;<code>mental-model</code>,&nbsp;<code>debugging</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The simplest explanation is often the most accurate one."</em></p>
+<p><strong>In plain words:</strong>&nbsp;When a problem has many possible causes, start with the simplest, most likely one before reaching for exotic theories.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>"It's not the network."</strong>&nbsp;It usually is the network. Or DNS. Check the simple stuff first.</li>
+
+<li><strong>"There's a cosmic-ray bit flip!"</strong>&nbsp;No, you wrote&nbsp;<code>=</code>&nbsp;instead of&nbsp;<code>==</code>. Look at your diff.</li>
+
+<li><strong>"Customer environment is corrupted."</strong>&nbsp;Usually not. Usually their input file has a Windows line ending you didn't account for.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Occam's Razor is a&nbsp;<em>guide</em>, not a guarantee. Sometimes the rare cause is the right one. The trick is checking simple causes&nbsp;<em>first</em>&nbsp;so you don't waste days on elaborate theories.</p>
+<h3 id="sunk-cost-fallacy">Sunk Cost Fallacy</h3>
+<p><strong>Tags:</strong>&nbsp;<code>cognitive-bias</code>,&nbsp;<code>decision-making</code>,&nbsp;<code>project-management</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Sticking with a choice because you've invested time or energy in it, even when walking away helps you."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Past investment shouldn't matter for future decisions. The money/time you already spent is gone whether you continue or not.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The doomed rewrite.</strong>&nbsp;Eighteen months in, the team knows the rewrite won't work. But "we've invested too much to stop now" — and they spend another year confirming it.</li>
+
+<li><strong>The bad library choice.</strong>&nbsp;A library you adopted last quarter is hurting you, but switching feels like admitting failure. The right move is to switch anyway.</li>
+
+<li><strong>The struggling employee.</strong>&nbsp;Months of coaching haven't worked. Continuing because "we've already invested in them" hurts both the team and the person.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Ask: "If I were starting fresh today, knowing what I know now, would I make this choice?" If the answer is no, the past is irrelevant.</p>
+<h3 id="the-map-is-not-the-territory">The Map Is Not the Territory</h3>
+<p><strong>Tags:</strong>&nbsp;<code>mental-model</code>,&nbsp;<code>architecture</code>,&nbsp;<code>modeling</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Our representations of reality are not the same as reality itself."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Diagrams, models, mental abstractions — these are&nbsp;<em>useful</em>, but they are not the system itself. Reality always has more detail than the map.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The architecture diagram.</strong>&nbsp;A clean, boxes-and-arrows diagram hides the messy, undocumented call paths actually running in production.</li>
+
+<li><strong>The "happy path."</strong>&nbsp;A test plan focuses on the intended user journey, but real users do unintended things — and that's where the bugs live.</li>
+
+<li><strong>The personas vs. real customers.</strong>&nbsp;Carefully crafted personas can blind a team to the actual variety of people using the product.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Update your maps regularly. When the map and the territory disagree, the territory wins.</p>
+<h3 id="confirmation-bias">Confirmation Bias</h3>
+<p><strong>Tags:</strong>&nbsp;<code>cognitive-bias</code>,&nbsp;<code>decision-making</code>,&nbsp;<code>evidence</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"A tendency to favor information that supports our existing beliefs or ideas."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Once you have a theory, you unconsciously look for evidence that supports it and dismiss evidence that doesn't.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The wrong root cause.</strong>&nbsp;You're sure it's a cache problem. You look at logs that confirm it. Hours later, you realize the cache was fine — it was a bad config.</li>
+
+<li><strong>The favorite framework.</strong>&nbsp;You believe Framework X is best. You read articles praising it; criticisms feel "biased." You don't notice you're doing the exact thing you're accusing critics of.</li>
+
+<li><strong>The post-hire honeymoon.</strong>&nbsp;You hired this person; now everything they do looks great — until reality forces you to see the gaps.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Try the opposite test: "If my theory were&nbsp;<em>wrong</em>, what would I see?" Look for that explicitly. It's uncomfortable on purpose.</p>
+<h3 id="first-principles-thinking">First Principles Thinking</h3>
+<p><strong>Tags:</strong>&nbsp;<code>mental-model</code>,&nbsp;<code>problem-solving</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Breaking a complex problem into its most basic blocks and then building up from there."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Instead of reasoning by analogy ("we did it this way last time"), break the problem down to what&nbsp;<em>must</em>&nbsp;be true, then rebuild a solution from those facts.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Rocket costs.</strong>&nbsp;SpaceX famously asked: "What is the actual material cost of a rocket?" Far less than the price tag, leading to reusable rockets.</li>
+
+<li><strong>Database choice.</strong>&nbsp;Instead of "we always use Postgres," ask: "What guarantees does this workload need? What read/write patterns does it have?" Sometimes the answer is still Postgres — but now for the right reasons.</li>
+
+<li><strong>API design.</strong>&nbsp;Rather than copying yesterday's REST conventions, ask: "Who calls this? What do they actually need? In what failure modes?"</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;First-principles thinking is expensive. Use it for the&nbsp;<em>important</em>&nbsp;decisions; for the small ones, copying a sensible pattern is usually fine.</p>
+<h3 id="inversion">Inversion</h3>
+<p><strong>Tags:</strong>&nbsp;<code>mental-model</code>,&nbsp;<code>problem-solving</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Solving a problem by considering the opposite outcome and working backward from it."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Instead of asking "How do I succeed?", ask "How would I fail?" Then avoid those things. Sometimes it's much easier than figuring out success directly.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Designing a great API.</strong>&nbsp;Ask: "What would make this API miserable to use?" Avoid those things, and you've probably built a good one.</li>
+
+<li><strong>Reliability planning.</strong>&nbsp;Ask: "What are all the ways this service could go down?" Each answer becomes an alert, a test, or a defensive control.</li>
+
+<li><strong>Hiring.</strong>&nbsp;"What would make this hire a disaster?" sometimes surfaces clearer red flags than "what would make this hire amazing?"</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Inversion isn't about pessimism. It's about completeness. Use it alongside positive vision, not as a replacement for it.</p>
+<h3 id="cunninghams-law">Cunningham's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>culture</code>,&nbsp;<code>community</code>,&nbsp;<code>humor</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The best way to get the correct answer on the Internet is not to ask a question, it's to post the wrong answer."</em></p>
+<p><strong>In plain words:</strong>&nbsp;People are far more motivated to correct a confident mistake than to answer a polite question.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Stack Overflow.</strong>&nbsp;A bold but slightly wrong answer often draws a flood of corrections, edits, and superior alternatives within hours.</li>
+
+<li><strong>Internal slack.</strong>&nbsp;Saying "I'm pretty sure the bug is in module X" often produces five teammates explaining it's actually in module Y, complete with line numbers.</li>
+
+<li><strong>Documentation review.</strong>&nbsp;Drafting wrong-on-purpose docs and asking "is this right?" gets faster, sharper feedback than asking "can someone please write this?"</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Use this power for good. Don't post genuinely misleading content into the public internet just to fish for replies — but in collaborative settings,&nbsp;<em>being willing to be wrong out loud</em>&nbsp;is one of the most powerful learning techniques there is.</p>
+<h3 id="curse-of-knowledge">Curse of Knowledge</h3>
+<p><strong>Tags:</strong>&nbsp;<code>cognitive-bias</code>,&nbsp;<code>communication</code>,&nbsp;<code>documentation</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Once you know something, it becomes nearly impossible to imagine not knowing it."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Experts forget what it was like to be a beginner. That's why most documentation, onboarding guides, and APIs are confusing — the writers can't see the gaps anymore.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The "obvious" README.</strong>&nbsp;"Just clone the repo and run&nbsp;<code>make</code>" — leaving out the fact that you need three environment variables, two services running locally, and a very specific compiler version.</li>
+
+<li><strong>The architecture diagram from hell.</strong>&nbsp;Perfectly clear to the team that drew it; opaque to anyone newer than 6 months.</li>
+
+<li><strong>The expert teacher problem.</strong>&nbsp;A senior engineer explains a concept by jumping straight into the advanced case, leaving the junior engineer convinced they'll never understand.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Write docs&nbsp;<em>with</em>&nbsp;a real beginner. Pair-onboard new hires and let them edit the guide as they go. Whatever they got stuck on is your blind spot.</p>
+<h3 id="survivorship-bias">Survivorship Bias</h3>
+<p><strong>Tags:</strong>&nbsp;<code>cognitive-bias</code>,&nbsp;<code>decision-making</code>,&nbsp;<code>evidence</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Drawing conclusions from only the cases that survived, while ignoring those that didn't."</em></p>
+<p><strong>In plain words:</strong>&nbsp;When you study only the success stories, you miss the lessons of all the projects, companies, and patterns that&nbsp;<em>failed</em>&nbsp;using the same approach. The trail of dead is invisible — and just as informative as the survivors.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>"Netflix uses microservices."</strong>&nbsp;Yes — and so did dozens of startups that died trying to. Copying the surviving giant is a classic survivorship-bias trap.</li>
+
+<li><strong>"Successful founders dropped out of college."</strong>&nbsp;A handful did. Far more dropouts vanished without a trace. Looking only at the famous handful gives you a wildly skewed picture.</li>
+
+<li><strong>"This pattern works at scale."</strong>&nbsp;Sure, in the codebase you can see. The dead codebases that crashed and burned using the same pattern aren't on the conference stage.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Always ask: "Where are the failures?" Look for post-mortems and case studies of things that&nbsp;<em>didn't</em>&nbsp;work. Their lessons are usually more useful than the highlight reel.</p>
+<h3 id="planning-fallacy">Planning Fallacy</h3>
+<p><strong>Tags:</strong>&nbsp;<code>cognitive-bias</code>,&nbsp;<code>estimation</code>,&nbsp;<code>project-management</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"People systematically underestimate the time, cost, and risk of future tasks, even when they know past tasks went over."</em></p>
+<p><strong>In plain words:</strong>&nbsp;A close cousin of Hofstadter's Law, identified by Kahneman and Tversky. We picture the&nbsp;<em>best-case</em>&nbsp;path through a project, not the average — let alone the worst — and we estimate based on that picture.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The "I'll be done by Friday" estimate.</strong>&nbsp;Even after missing every "by Friday" estimate this year, the engineer's gut still says "by Friday."</li>
+
+<li><strong>Mega-projects.</strong>&nbsp;Famously, large infrastructure projects (subways, airports, ERP rollouts) overrun budgets by an average of about 30–80%. Software is no exception.</li>
+
+<li><strong>Side projects.</strong>&nbsp;Almost every developer has a half-finished side project that was supposed to be "a weekend's work."</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Use&nbsp;<em>reference-class forecasting</em>: instead of estimating from a clean mental picture, look at how long similar projects&nbsp;<em>actually</em>&nbsp;took, and use that as your baseline. Add Hofstadter's buffer for good measure.</p>
+<h1 id="chapter-9--ux--human-factors">Chapter 9 — UX &amp; Human Factors</h1>
+<blockquote class="wp-block-quote"><p><em>"The user is not a logical being. The user is a tired human who would rather be doing almost anything else."</em></p>
+</blockquote>
+<p>Software ultimately exists to be used by humans. The five laws below come mostly from psychology and HCI research, but every backend engineer benefits from knowing them too — your APIs, error messages, logs, and developer tools all have humans on the other end.</p>
+<h3 id="millers-law-the-magical-number-7--2">Miller's Law (The Magical Number 7 ± 2)</h3>
+<p><strong>Tags:</strong>&nbsp;<code>ux</code>,&nbsp;<code>cognitive-load</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The number of objects an average person can hold in working memory is about seven, plus or minus two."</em></p>
+<p><strong>In plain words:</strong>&nbsp;George Miller's 1956 paper observed that working memory is sharply limited. Cram more than ~7 items into a menu, a navigation bar, or a single screen, and people start to make mistakes — or just give up.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Phone numbers.</strong>&nbsp;7 digits (in many countries) by no accident — it's right at the edge of what people can hold.</li>
+
+<li><strong>Navigation menus.</strong>&nbsp;Sites with 4–7 top-level menu items feel clean. Sites with 15 feel like an explosion.</li>
+
+<li><strong>API parameters.</strong>&nbsp;A function with 12 positional arguments is a usability disaster. Group related arguments into objects, or you'll permanently overload the caller.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Miller's number is an approximation, not a hard rule — and modern research suggests the limit is actually closer to 4&nbsp;<em>chunks</em>&nbsp;for active manipulation. Either way, the moral holds: keep choices, options, and screens&nbsp;<em>fewer</em>&nbsp;than your gut wants.</p>
+<h3 id="fittss-law">Fitts's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>ux</code>,&nbsp;<code>design</code>,&nbsp;<code>interaction</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The time to acquire a target is a function of the distance to and size of the target."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Big things that are close are easy to click. Small things that are far away are hard. This sounds obvious — and yet UIs ignore it constantly.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Mac menu bar.</strong>&nbsp;It sits at the very top edge of the screen, which is effectively&nbsp;<em>infinite-sized</em>&nbsp;(you can't overshoot it). Macs feel snappier partly because of this.</li>
+
+<li><strong>The tiny "X" in the corner.</strong>&nbsp;Closing a dialog with an 8×8 px button in a corner is genuinely harder than closing it with a big "Done" in the middle.</li>
+
+<li><strong>Mobile thumb zones.</strong>&nbsp;Buttons in the bottom third of a phone screen are easier to hit one-handed than buttons in the top corners.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Make the target proportional to its importance and frequency. Critical actions deserve big, central, easy-to-hit areas; destructive actions ("Delete forever") deserve to be slightly&nbsp;<em>harder</em>&nbsp;to hit.</p>
+<h3 id="hicks-law">Hick's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>ux</code>,&nbsp;<code>cognitive-load</code>,&nbsp;<code>design</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"The time it takes to make a decision increases logarithmically with the number of options."</em></p>
+<p><strong>In plain words:</strong>&nbsp;More choices = slower decisions. Twelve menu items is more than twice as slow as six. Beyond a point, users freeze entirely.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>The infinite settings panel.</strong>&nbsp;A "preferences" screen with 80 toggles helps no one. Most users never visit it; the few who do can't find what they want.</li>
+
+<li><strong>Streaming services.</strong>&nbsp;"Browse paralysis" — the more titles on the home page, the&nbsp;<em>less</em>&nbsp;likely you are to watch one. Smart platforms use curation and recommendations to fight Hick's Law.</li>
+
+<li><strong>Form design.</strong>&nbsp;A 25-field form has lower completion rates than the same data spread across a multi-step wizard, because each step looks like a manageable decision.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Reduce, group, default. The best products either ask fewer questions, group related questions sensibly, or pick smart defaults so you don't have to decide at all.</p>
+<h3 id="jakobs-law">Jakob's Law</h3>
+<p><strong>Tags:</strong>&nbsp;<code>ux</code>,&nbsp;<code>design</code>,&nbsp;<code>convention</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Users spend most of their time on other sites, and they prefer your site to work the same way."</em></p>
+<p><strong>In plain words:</strong>&nbsp;Coined by usability researcher Jakob Nielsen. People form mental models from the&nbsp;<em>aggregate</em>&nbsp;of all the apps and websites they use. Your product is competing with that learned vocabulary, not standing alone.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Hamburger menus, search icons, cart icons.</strong>&nbsp;Users have learned what these mean. Replacing them with novel icons creates friction without reward.</li>
+
+<li><strong>Login flows.</strong>&nbsp;"Email + password," "Sign in with Google," "Forgot password?" — wherever you stray from this pattern, you're paying a usability tax.</li>
+
+<li><strong>Keyboard shortcuts.</strong>&nbsp;Cmd/Ctrl + C/V/Z. Don't reinvent them; users will hit them whether your app accepts them or not.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Innovate where it differentiates you. Conform where users have already learned a pattern. Save your "different" budget for parts of the product that genuinely benefit from being unique.</p>
+<h3 id="doherty-threshold">Doherty Threshold</h3>
+<p><strong>Tags:</strong>&nbsp;<code>ux</code>,&nbsp;<code>performance</code>,&nbsp;<code>productivity</code></p>
+<p><strong>The Law:</strong>&nbsp;<em>"Productivity soars when a computer and its users interact at a pace that ensures neither has to wait — typically a response time below ~400 ms."</em></p>
+<p><strong>In plain words:</strong>&nbsp;When response time drops below roughly 400 ms, something magical happens: users stop "waiting" for the computer and just keep going. They get into flow. Cross the threshold and per-task time can roughly halve.</p>
+<p><strong>Examples:</strong></p>
+<ol><li><strong>Snappy autocomplete.</strong>&nbsp;Type-ahead that responds in 50 ms feels invisible. Type-ahead at 800 ms feels broken.</li>
+
+<li><strong>Hot reload.</strong>&nbsp;Save a file, see the change in your app instantly. Compare to the bad old days of restarting the server every time — productivity isn't 2× higher, it's transformed.</li>
+
+<li><strong>Loading spinners.</strong>&nbsp;A spinner for 1.5 seconds reminds users they're waiting. The same operation, finished in 300 ms with no spinner at all, feels effortless.</li>
+</ol>
+<p><strong>Watch out for:</strong>&nbsp;Performance is a UX feature, not a backend tweak. Below 400 ms is the goal for any interactive operation. Above that, consider optimistic UI updates — show the result immediately, then reconcile with the server in the background.</p>
+<h1 id="appendix-a--index-of-laws-by-tag">Appendix A — Index of Laws by Tag</h1>
+<p>A quick way to find related ideas. Many laws appear under more than one tag.</p>
+<p><strong>architecture</strong>&nbsp;— Conway's Law, Premature Optimization, Hyrum's Law, Gall's Law, Leaky Abstractions, Tesler's Law, Second-System Effect, Zawinski's Law, Postel's Law, End-to-End Principle, Principle of Least Privilege, GIGO, CAP Theorem, Fallacies of Distributed Computing, Lehman's Laws, Unintended Consequences, Map Is Not the Territory, Wheeler's Law</p>
+<p><strong>teams / organization</strong>&nbsp;— Conway's Law, Brooks's Law, Dunbar's Number, Ringelmann Effect, Price's Law, Putt's Law, Peter Principle, Bus Factor, Dilbert Principle, Joy's Law</p>
+<p><strong>code-quality / craft</strong>&nbsp;— Boy Scout Rule, YAGNI, Broken Windows, Technical Debt, DRY, KISS, SOLID, Law of Demeter, Principle of Least Astonishment, Chesterton's Fence, Rule of Three, Wheeler's Law, Greenspun's Tenth Rule, Separation of Concerns, Composition over Inheritance, Convention over Configuration, Fail Fast, Worse Is Better, Kernighan's Law, Eagleson's Law</p>
+<p><strong>design / simplicity</strong>&nbsp;— YAGNI, KISS, SOLID, Law of Demeter, Principle of Least Astonishment, Premature Optimization, Gall's Law, Leaky Abstractions, Tesler's Law, First Principles Thinking, Inversion, Worse Is Better, Convention over Configuration, Composition over Inheritance, Separation of Concerns</p>
+<p><strong>testing / debugging / bugs</strong>&nbsp;— Murphy's Law, Linus's Law, Kernighan's Law, Testing Pyramid, Pesticide Paradox, Occam's Razor, Fail Fast, GIGO</p>
+<p><strong>distributed-systems / performance</strong>&nbsp;— CAP Theorem, Fallacies of Distributed Computing, Amdahl's Law, Gustafson's Law, Metcalfe's Law, Reed's Law, Moore's Law, Wirth's Law, End-to-End Principle, Doherty Threshold</p>
+<p><strong>productivity / project-management</strong>&nbsp;— Brooks's Law, Parkinson's Law, Parkinson's Law of Triviality, Ninety-Ninety Rule, Hofstadter's Law, Pareto Principle, Sunk Cost Fallacy, Eagleson's Law, Stein's Law, Planning Fallacy</p>
+<p><strong>metrics / measurement</strong>&nbsp;— Goodhart's Law, Gilb's Law, Pareto Principle</p>
+<p><strong>evolution / maintenance</strong>&nbsp;— Boy Scout Rule, Broken Windows, Technical Debt, Lehman's Laws, Sturgeon's Law, Lindy Effect, Hype Cycle / Amara's Law, Unintended Consequences, Stein's Law, Naur's Theory Building, Atwood's Law</p>
+<p><strong>cognitive-bias / mental-model</strong>&nbsp;— Dunning-Kruger, Hanlon's Razor, Occam's Razor, Sunk Cost Fallacy, Map Is Not the Territory, Confirmation Bias, First Principles Thinking, Inversion, Curse of Knowledge, Survivorship Bias, Planning Fallacy, Cargo Cult Programming, Stein's Law, Chesterton's Fence</p>
+<p><strong>apis / compatibility</strong>&nbsp;— Hyrum's Law, Postel's Law, Principle of Least Astonishment, End-to-End Principle</p>
+<p><strong>networks / scaling</strong>&nbsp;— Metcalfe's Law, Reed's Law, Dunbar's Number, Lindy Effect, Hype Cycle, Moore's Law</p>
+<p><strong>security</strong>&nbsp;— Principle of Least Privilege, GIGO, Fail Fast</p>
+<p><strong>ux / human-factors</strong>&nbsp;— Miller's Law, Fitts's Law, Hick's Law, Jakob's Law, Doherty Threshold, Curse of Knowledge, Tesler's Law, Principle of Least Astonishment</p>
+<p><strong>language-design</strong>&nbsp;— Greenspun's Tenth Rule, Atwood's Law, Stroustrup's Law, Wadler's Law</p>
+<p><strong>culture / humor</strong>&nbsp;— Putt's Law, Dilbert Principle, Sturgeon's Law, Cunningham's Law, Zawinski's Law, Murphy's Law, Hanlon's Razor, Atwood's Law, Stroustrup's Law, Wadler's Law, Greenspun's Tenth Rule, Cargo Cult Programming, Eagleson's Law, Worse Is Better</p>
+<h1 id="appendix-b--one-page-cheat-sheet">Appendix B — One-Page Cheat Sheet</h1>
+<p>A condensed list you can keep on a sticky note next to your monitor.</p>
+<figure class="wp-block-table"><table><thead><tr><th>#</th><th>Law</th><th>One-line takeaway</th></tr></thead><tbody><tr><td>1</td><td>Conway's Law</td><td>Your software will look like your org chart.</td></tr><tr><td>2</td><td>Brooks's Law</td><td>Adding people to a late project makes it later.</td></tr><tr><td>3</td><td>Dunbar's Number</td><td>Beyond ~150 people, structure beats trust.</td></tr><tr><td>4</td><td>Ringelmann Effect</td><td>Bigger teams loaf. Assign work to a person.</td></tr><tr><td>5</td><td>Price's Law</td><td>A few people do most of the work.</td></tr><tr><td>6</td><td>Putt's Law</td><td>Tech know-how and management rarely live together.</td></tr><tr><td>7</td><td>Peter Principle</td><td>People rise to their level of incompetence.</td></tr><tr><td>8</td><td>Bus Factor</td><td>If one person leaving kills the project, fix that.</td></tr><tr><td>9</td><td>Dilbert Principle</td><td>Sometimes "promotion" means "out of the way."</td></tr><tr><td>10</td><td>Joy's Law</td><td>The smartest people work for someone else — stay humble.</td></tr><tr><td>11</td><td>Parkinson's Law</td><td>Work expands to the time you give it.</td></tr><tr><td>12</td><td>Bikeshedding</td><td>Trivial decisions soak up the most debate.</td></tr><tr><td>13</td><td>90-90 Rule</td><td>The last 10% takes another 90% of the time.</td></tr><tr><td>14</td><td>Hofstadter's Law</td><td>Always longer than you think — even with buffers.</td></tr><tr><td>15</td><td>Goodhart's Law</td><td>A metric used as a target stops being useful.</td></tr><tr><td>16</td><td>Gilb's Law</td><td>Some measurement beats no measurement.</td></tr><tr><td>17</td><td>Pareto / 80-20</td><td>A small slice causes most of the effect.</td></tr><tr><td>18</td><td>Eagleson's Law</td><td>Your six-month-old code was written by a stranger.</td></tr><tr><td>19</td><td>Stein's Law</td><td>If it can't continue, it won't.</td></tr><tr><td>20</td><td>Boy Scout Rule</td><td>Leave code cleaner than you found it.</td></tr><tr><td>21</td><td>YAGNI</td><td>Don't build what you don't need now.</td></tr><tr><td>22</td><td>Broken Windows</td><td>Don't tolerate visible decay.</td></tr><tr><td>23</td><td>Technical Debt</td><td>Track shortcuts, repay them on purpose.</td></tr><tr><td>24</td><td>DRY</td><td>Each fact should live in one place.</td></tr><tr><td>25</td><td>KISS</td><td>Simple beats clever.</td></tr><tr><td>26</td><td>SOLID</td><td>Five rules for object-oriented sanity.</td></tr><tr><td>27</td><td>Law of Demeter</td><td>Talk to friends, not strangers.</td></tr><tr><td>28</td><td>Least Astonishment</td><td>Don't surprise the next reader.</td></tr><tr><td>29</td><td>Chesterton's Fence</td><td>Understand a thing before you remove it.</td></tr><tr><td>30</td><td>Rule of Three</td><td>Refactor on the third repetition, not the first.</td></tr><tr><td>31</td><td>Wheeler's Law</td><td>Indirection solves everything except too much indirection.</td></tr><tr><td>32</td><td>Greenspun's Tenth</td><td>Big systems re-invent Lisp, badly.</td></tr><tr><td>33</td><td>Separation of Concerns</td><td>One module, one responsibility.</td></tr><tr><td>34</td><td>Composition over Inheritance</td><td>Build with parts, not deep family trees.</td></tr><tr><td>35</td><td>Convention over Configuration</td><td>Smart defaults, opt-in overrides.</td></tr><tr><td>36</td><td>Fail Fast</td><td>Crash loudly instead of corrupting silently.</td></tr><tr><td>37</td><td>Worse Is Better</td><td>Shippable beats elegant.</td></tr><tr><td>38</td><td>Premature Optimization</td><td>Profile first. Optimize the hot 3%.</td></tr><tr><td>39</td><td>Hyrum's Law</td><td>Every observable behavior gets depended on.</td></tr><tr><td>40</td><td>Gall's Law</td><td>Big working systems grew from small ones.</td></tr><tr><td>41</td><td>Leaky Abstractions</td><td>Abstractions break — learn the layer below.</td></tr><tr><td>42</td><td>Tesler's Law</td><td>Complexity moves; it doesn't disappear.</td></tr><tr><td>43</td><td>Second-System Effect</td><td>v2 over-engineers. Resist the temptation.</td></tr><tr><td>44</td><td>Zawinski's Law</td><td>Every program drifts toward "and email."</td></tr><tr><td>45</td><td>Postel's Law</td><td>Strict in output, lenient in input.</td></tr><tr><td>46</td><td>End-to-End Principle</td><td>Smarts at the endpoints, not in the middle.</td></tr><tr><td>47</td><td>Least Privilege</td><td>Give just enough access — and no more.</td></tr><tr><td>48</td><td>GIGO</td><td>Garbage in, garbage out.</td></tr><tr><td>49</td><td>CAP Theorem</td><td>Pick consistency or availability under partition.</td></tr><tr><td>50</td><td>Fallacies of Distributed Computing</td><td>The network is not your friend.</td></tr><tr><td>51</td><td>Amdahl's Law</td><td>Serial work caps your parallel speedup.</td></tr><tr><td>52</td><td>Gustafson's Law</td><td>Bigger problems benefit from more cores.</td></tr><tr><td>53</td><td>Metcalfe's Law</td><td>Network value grows ~ n².</td></tr><tr><td>54</td><td>Reed's Law</td><td>Group-forming networks grow ~ 2ⁿ.</td></tr><tr><td>55</td><td>Moore's Law</td><td>Compute roughly doubles every two years (slowing).</td></tr><tr><td>56</td><td>Wirth's Law</td><td>Software gets slower faster than hardware speeds up.</td></tr><tr><td>57</td><td>Murphy's Law</td><td>If it can break, plan for the day it does.</td></tr><tr><td>58</td><td>Linus's Law</td><td>Many serious eyes find bugs fast.</td></tr><tr><td>59</td><td>Kernighan's Law</td><td>Don't write code so clever you can't debug it.</td></tr><tr><td>60</td><td>Testing Pyramid</td><td>Many fast tests, few slow ones.</td></tr><tr><td>61</td><td>Pesticide Paradox</td><td>Refresh your tests; bugs adapt.</td></tr><tr><td>62</td><td>Lehman's Laws</td><td>Used software must change, or die.</td></tr><tr><td>63</td><td>Sturgeon's Law</td><td>90% of everything is mediocre.</td></tr><tr><td>64</td><td>Unintended Consequences</td><td>Every change to a complex system is an experiment.</td></tr><tr><td>65</td><td>Hype / Amara's Law</td><td>Overestimated short-term, underestimated long-term.</td></tr><tr><td>66</td><td>Lindy Effect</td><td>The old has earned the right to last.</td></tr><tr><td>67</td><td>Atwood's Law</td><td>Whatever can be JavaScript, eventually is.</td></tr><tr><td>68</td><td>Stroustrup's Law</td><td>Popular = complained about.</td></tr><tr><td>69</td><td>Wadler's Law</td><td>Syntax debates dominate semantics debates.</td></tr><tr><td>70</td><td>Naur's Theory Building</td><td>Real value lives in shared understanding, not code.</td></tr><tr><td>71</td><td>Cargo Cult Programming</td><td>Don't copy patterns you can't explain.</td></tr><tr><td>72</td><td>Dunning-Kruger</td><td>Beginners feel sure; experts feel humble.</td></tr><tr><td>73</td><td>Hanlon's Razor</td><td>Assume oversight, not malice.</td></tr><tr><td>74</td><td>Occam's Razor</td><td>Check the simple cause first.</td></tr><tr><td>75</td><td>Sunk Cost Fallacy</td><td>What you spent doesn't decide what to do next.</td></tr><tr><td>76</td><td>Map ≠ Territory</td><td>The model is not the system.</td></tr><tr><td>77</td><td>Confirmation Bias</td><td>Look for evidence that you're wrong.</td></tr><tr><td>78</td><td>First Principles</td><td>Reason from facts, not analogies.</td></tr><tr><td>79</td><td>Inversion</td><td>Plan how to fail; then avoid it.</td></tr><tr><td>80</td><td>Cunningham's Law</td><td>A wrong answer summons the right one.</td></tr><tr><td>81</td><td>Curse of Knowledge</td><td>Experts forget what beginners don't know.</td></tr><tr><td>82</td><td>Survivorship Bias</td><td>The dead don't appear in the data.</td></tr><tr><td>83</td><td>Planning Fallacy</td><td>We chronically underestimate. Use real history.</td></tr><tr><td>84</td><td>Miller's Law (7±2)</td><td>Working memory is small. So is your menu.</td></tr><tr><td>85</td><td>Fitts's Law</td><td>Big, close targets are easy; small, far ones aren't.</td></tr><tr><td>86</td><td>Hick's Law</td><td>More choices = slower decisions.</td></tr><tr><td>87</td><td>Jakob's Law</td><td>Conform to the patterns users already know.</td></tr><tr><td>88</td><td>Doherty Threshold</td><td>Under 400 ms, productivity transforms.</td></tr></tbody></table></figure>
+<h2 id="closing-thought">Closing Thought</h2>
+<p>These laws aren't a checklist; they're a vocabulary. The next time a project feels stuck, scan the chapters and ask:&nbsp;<em>which law am I living through right now?</em>&nbsp;Naming it is half the cure.</p>
+<blockquote class="wp-block-quote"><p><em>"In theory, theory and practice are the same. In practice, they are not."</em></p>
+</blockquote>
+<p>Build well, ship often, and stay curious.</p>

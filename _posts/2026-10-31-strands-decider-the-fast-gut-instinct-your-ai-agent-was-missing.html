@@ -1,0 +1,178 @@
+---
+title: "Strands Decider: The Fast \"Gut Instinct\" Your AI Agent Was Missing"
+date: 2026-10-31 12:24:59 -0800
+categories: ["tech"]
+tags: ["agentic AI", "AI agents", "AI Guardrails", "Classification", "Gemma", "Hugging Face", "llm", "machine learning", "Model Routing", "open source", "qwen", "Strands Agents SDK", "Strands Decider", "Tool Selection"]
+wp_id: 4101
+render_with_liquid: false
+---
+<p>AI agents make a lot of decisions. Most of them are boring.</p>
+<p><em>Which team should get this ticket? Is this request urgent? Should I call the weather tool or not? Is this answer actually grounded in the source?</em></p>
+<p>Today, many agents send every one of these little questions to a full large language model (LLM). That works, but it's like hiring a senior lawyer to sort your mail. It's slow, it costs too much, and you never quite know how sure the answer is.</p>
+<p><strong><a href="https://github.com/strands-labs/strands-decider" target="_blank" rel="noopener nofollow" title="">Strands Decider</a></strong> is an open-source project from Strands Labs that tackles exactly this. It describes itself as a small, fast decision model for agentic AI. Here's what it is, why it matters, and how to use it.</p>
+<p><strong>Table Of Contents</strong></p>
+<ul><li><a href="#the-what-a-model-that-decides-but-never-talks">The What: A Model That Decides but Never Talks</a></li>
+
+<li><a href="#the-why-filling-the-gap-between-classifiers-and-llms">The Why: Filling the Gap Between Classifiers and LLMs</a></li>
+
+<li><a href="#the-how-under-the-hood-without-the-jargon">The How: Under the Hood (Without the Jargon)</a></li>
+
+<li><a href="#try-it-in-two-minutes">Try It in Two Minutes</a></li>
+
+<li><a href="#where-it-shines">Where It Shines</a></li>
+
+<li><a href="#pick-your-size">Pick Your Size</a></li>
+
+<li><a href="#refreshingly-honest-caveats">Refreshingly Honest Caveats</a></li>
+
+<li><a href="#the-bottom-line">The Bottom Line</a></li>
+</ul>
+<h2 id="the-what-a-model-that-decides-but-never-talks">The What: A Model That Decides but Never Talks</h2>
+<p>Strands Decider is a "system one" model. The name borrows from psychology: <em>system one</em> is your fast, automatic thinking (spotting a red light), while <em>system two</em> is slow, deliberate reasoning (doing your taxes).</p>
+<p>Strands Decider is a "system one" model. The name borrows from psychology: <em>system one</em> is your fast, automatic thinking (spotting a red light), while <em>system two</em> is slow, deliberate reasoning (doing your taxes).</p>
+<p>In an agent, the big LLM is system two. Strands Decider is system one. It handles the routine calls so the LLM can focus on the hard ones.</p>
+<p>The key idea: <strong>it can't write text at all.</strong> It can only do three things:</p>
+<figure class="wp-block-table"><table><tbody><tr><th>Question type</th><th>What it does</th><th>Example</th></tr><tr><td><code>noul</code></td><td>Answers yes/no, returning a value near 1 for "yes"</td><td>"Does this message sound urgent?"</td></tr><tr><td><code>choice</code></td><td>Picks one option from a list you provide</td><td>"Which team: billing, sales, or retail?"</td></tr><tr><td><code>score</code></td><td>Places the input on an ordered scale</td><td>"How frustrated is the writer: calm, frustrated, or depressed?"</td></tr></tbody></table></figure>
+<p>Every answer comes with a <strong>confidence score</strong> — something most LLM APIs don't give you.</p>
+<p>It's built to work with the Strands Agents SDK and is released under the Apache 2.0 license.</p>
+<h2 id="the-why-filling-the-gap-between-classifiers-and-llms">The Why: Filling the Gap Between Classifiers and LLMs</h2>
+<p>Before tools like this, you had two options for agent decisions:</p>
+<ol><li><strong>A traditional classifier.</strong> Fast and cheap, but you need training data, ML expertise, and a new model every time your labels change.</li>
+
+<li><strong>A full LLM.</strong> Flexible and needs no training, but slow, expensive, and it generates text when you just wanted one word.</li>
+</ol>
+<p>Strands Decider sits in the middle:</p>
+<ul><li><strong>No training required.</strong> You write the question and the options in plain language at request time.</li>
+
+<li><strong>Labels aren't baked in.</strong> Want to route to "billing, sales, retail" today and "refunds, shipping, returns" tomorrow? Just change the request.</li>
+
+<li><strong>Fast.</strong> The project reports a median latency of roughly 115 ms on an RTX 3090 and about 153 ms on an Apple M3 Pro for the 2B model.</li>
+
+<li><strong>Honest about uncertainty.</strong> On short classification tasks the model hadn't seen, answers with confidence of 0.9 or higher were right about 95% of the time. Below that, the project recommends double-checking or asking a human.</li>
+</ul>
+<p>That last point is the quiet superpower. A confidence score lets you build <strong>hybrid agents</strong>: let the decider handle the easy calls, and escalate to the LLM (or a person) only when it's unsure.</p>
+<h2 id="the-how-under-the-hood-without-the-jargon">The How: Under the Hood (Without the Jargon)</h2>
+<p>Here's the trick, step by step:</p>
+<ol><li><strong>Start with a real LLM.</strong> The reference model is built on Qwen3.5-2B-Base, a small pretrained language model that already "understands" text.</li>
+
+<li><strong>Remove its mouth.</strong> The part that generates words (the language-modelling head) is cut off. The model can still read and understand, but it can't ramble.</li>
+
+<li><strong>Add a tiny pointer.</strong> A small "pointer head" of about one million parameters is attached. It compares the model's understanding of your input against each option you provide and scores them.</li>
+
+<li><strong>One pass, done.</strong> There's no word-by-word generation loop. The model reads everything once and outputs the scores. That's where the speed comes from.</li>
+</ol>
+<p>A bonus: if you ask several questions about the same input, the input is only read once. Each extra question just adds its own few tokens, so asking five questions costs far less than five separate LLM calls.</p>
+<h2 id="try-it-in-two-minutes">Try It in Two Minutes</h2>
+<p><strong>Install it:</strong></p>
+<pre class="wp-block-code"><code>pip install strands-decider</code></pre>
+<p>Hardware extras exist for <code>cuda</code>, <code>mps</code>, and <code>cpu</code>. Image support (Qwen3.5 model only) needs <code>pip install "strands-decider[vision]"</code>.</p>
+<p><strong>Ask three questions in one command:</strong></p>
+<pre class="wp-block-code"><code>strands-decider ask StrandsAgents/strands-decider-2B-qwen3.5-v1-2610 \
+  --state "Help! My payouts have been failing for 3 days! " \
+  --choice "Which team should handle this?=billing,sales,retail" \
+  --noul "Does this convey urgency?" \
+  --score "How frustrated is the writer?=calm,frustrated,depressed"</code></pre>
+<p>In the project's example, it routes the message to <strong>billing</strong>, flags it as <strong>urgent</strong> (0.858), and rates the writer as <strong>frustrated</strong>.</p>
+<p><strong>Run it as a server:</strong></p>
+<pre class="wp-block-code"><code>strands-decider serve StrandsAgents/strands-decider-2B-qwen3.5-v1-2610 --port 8000</code></pre>
+<p>Then send JSON with a <code>state</code> and your <code>questions</code> to the <code>/v1/systemone</code> endpoint. You get back the answers, token usage, and latency.</p>
+<p>The same three questions, over HTTP:</p>
+<pre class="wp-block-code"><code>curl -s localhost:8000/v1/systemone \
+  -H 'content-type: application/json' \
+  -d '{
+    "state": "Help! My payouts have been failing for 3 days!",
+    "questions": {
+      "team": {
+        "type": "choice",
+        "instructions": "Which team should handle this?",
+        "criteria": {
+          "billing": null,
+          "sales": null,
+          "retail": null
+        }
+      },
+      "is_urgent": {
+        "type": "noul",
+        "instructions": "Does this convey urgency?"
+      },
+      "frustration": {
+        "type": "score",
+        "instructions": "How frustrated is the writer?",
+        "criteria": &#91;"calm", "frustrated", "depressed"]
+      }
+    }
+  }'</code></pre>
+<p>Each answer is keyed by the name you sent. <code>noul</code> is the probability of yes, with no separate confidence. <code>choice</code> and <code>score</code> include the pick, the full distribution, and a confidence. The scores below are the project's published example for this prompt. <code>usage</code> and <code>latency_ms</code> are on every response; both move with the checkpoint and the machine.</p>
+<pre class="wp-block-code"><code>{
+  "model": "strands-decider-2B-qwen3.5-v1-2610",
+  "answers": {
+    "team": {
+      "type": "choice",
+      "choice": "billing",
+      "confidence": 0.659,
+      "probabilities": {
+        "billing": 0.773,
+        "sales": 0.121,
+        "retail": 0.106
+      }
+    },
+    "is_urgent": {
+      "type": "noul",
+      "noul": 0.858
+    },
+    "frustration": {
+      "type": "score",
+      "score": 1.03,
+      "confidence": 0.509,
+      "legend": {
+        "0": "calm",
+        "1": "frustrated",
+        "2": "depressed"
+      },
+      "probabilities": {
+        "0": 0.196,
+        "1": 0.574,
+        "2": 0.230
+      }
+    }
+  },
+  "usage": {
+    "input_tokens": 86,
+    "output_tokens": 3
+  },
+  "latency_ms": 489
+}</code></pre>
+<h2 id="where-it-shines">Where It Shines</h2>
+<p>The project lists these use cases:</p>
+<ul><li><strong>Model routing</strong> — send easy prompts to a cheap model, hard ones to a big one</li>
+
+<li><strong>Tool selection</strong> — decide which tool an agent should call</li>
+
+<li><strong>Argument checking</strong> — sanity-check inputs before a tool runs</li>
+
+<li><strong>Triage</strong> — route tickets to the right team or queue</li>
+
+<li><strong>Guardrails</strong> — grounding, safety, and policy checks</li>
+
+<li><strong>Cheap evaluation</strong> — grade model outputs without an expensive judge</li>
+
+<li><strong>Hybrid agents</strong> — decider for routine calls, LLM for the tough ones</li>
+</ul>
+<p>The repo even includes a worked example that gates a weather-tool call using yes/no decisions.</p>
+<h2 id="pick-your-size">Pick Your Size</h2>
+<p>Models are hosted on Hugging Face, mainly under the <code>StrandsAgents</code> organization. Besides the 2B Qwen reference model, there's a Gemma 4 family (E2B, E4B, 12B, and 26B-A4B). Bigger models are more accurate and better calibrated but need more memory. E4B suits a shared GPU, and E2B suits tight memory or CPU. The Gemma models read text only.</p>
+<p>Need something tailored? The repo ships a <code>customize-decider</code> skill that walks an AI agent through defining a task, building an evaluation set, deciding whether to train, and comparing the result against the released model. Full training recipes are included too, if you have NVIDIA GPUs.</p>
+<h2 id="refreshingly-honest-caveats">Refreshingly Honest Caveats</h2>
+<p>What stands out about this project is how upfront it is about limits:</p>
+<ul><li>Its benchmark (JevBench) has only 231 tasks, so small score differences aren't meaningful.</li>
+
+<li>The calibration claim holds for <strong>short classification tasks</strong>. Below 0.9 confidence, confirm the answer.</li>
+
+<li>Experiments are preregistered, and the project openly notes that most research runs missed their targets.</li>
+</ul>
+<p>That kind of transparency makes it easier to trust where it <em>does</em> work.</p>
+<h2 id="the-bottom-line">The Bottom Line</h2>
+<p>Not every decision needs a genius. Strands Decider gives your agent a fast, cheap gut instinct for the small calls, plus a confidence score so it knows when to stop and think harder. If you're building agents and paying LLM prices for yes/no questions, it's worth a look.</p>
+<p><strong>Repo:</strong> <a href="https://github.com/strands-labs/strands-decider" target="_blank" rel="noopener nofollow" title="">github.com/strands-labs/strands-decider</a></p>
+<p><!-- /wp:paragraph --></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“A good tool improves the way you work. A great tool improves the way you think.” -Jeff Duntemann</div>

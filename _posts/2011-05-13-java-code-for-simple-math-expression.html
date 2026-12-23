@@ -1,0 +1,278 @@
+---
+title: "Java code for simple Math Expression"
+date: 2011-05-13 07:41:00 -0800
+categories: ["tech"]
+tags: ["java", "java code", "junit", "math", "mathematics", "simple expression", "simple math expression"]
+wp_id: 1001
+render_with_liquid: false
+---
+<p>Here is the java code and JUnit test cases for simple math expression. The math expression can have numbers and basic operators like plus, minus, division, multiplication. Well that's very simple to compute. However add in the parentheses into the scheme of things and it gets a little more interesting. The operator precedence and parentheses order are all taken into account. I am pretty positive that I have tested the code with some pretty weird math expressions and it came through just fine. The files in here are provided as is and anyone is free to copy it and use it to their liking.<br />
+Example Expressions:<br />
+1+1<br />
+(3.1+2.1)<br />
+(1.2+4.5)/(6*3.2+(3.4-2.1*5/2))<br />
+((((((1+1))))))<br />
+(8.1)/(9)</p>
+<p>Java Code:</p>
+<div style="position: relative; width: 100%; height: 10%">
+<pre><code class="language-java">/* The purpose of this program is to take a String expression with
+ *  basic math operators +*-/ and parenthesis as input
+ * return the final result. 
+ * EX: 1+(2*3)
+ * result: 7
+ */
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Scanner;
+import java.util.Stack;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class EvalMathString {
+
+	public enum Operation {
+		Add, Subtract, Multiply, Divide
+	}
+
+	public BigDecimal doBasicMath(BigDecimal num1, BigDecimal num2,
+			Operation operation) {
+		BigDecimal returnval = BigDecimal.ZERO;
+		switch (operation) {
+		case Add:
+			returnval = num1.add(num2);
+			break;
+		case Subtract:
+			returnval = num1.subtract(num2);
+			break;
+		case Multiply:
+			returnval = num1.multiply(num2);
+			break;
+		case Divide:
+			returnval = num1.divide(num2, 4, RoundingMode.HALF_UP);
+			break;
+		}
+		return returnval;
+	}
+
+	public BigDecimal doMath(List&lt;String&gt; list) {
+		int i = 0;
+		BigDecimal result = BigDecimal.ZERO;
+		Object[] strArr = list.toArray();
+		String temp = "";
+		int length = strArr.length;
+		for (i = 0; i &lt; length; i++) {
+			temp = strArr[i].toString();
+			if (temp.equals("*") || temp.equals("/")) {
+				BigDecimal num1 = new BigDecimal(strArr[i - 1].toString());
+				BigDecimal num2 = new BigDecimal(strArr[i + 1].toString());
+				result = doBasicMath(num1, num2,temp.equals("*") ? Operation.Multiply: Operation.Divide);
+				strArr[i + 1] = result.toString();
+				strArr[i - 1] = "0";
+				strArr[i] = "0";
+			}
+		}
+		result = BigDecimal.ZERO;
+		for (i = 0; i &lt; length; i++) {
+			String n = strArr[i].toString();
+			if (!n.equals("+")) {
+				result = result.add(new BigDecimal(n));
+			}
+		}
+		return result;
+	}
+
+	public BigDecimal simpleExpression(String input) {
+		Pattern p = Pattern.compile("(\\.\\d+)|(\\d+\\.?\\d*)");
+		List&lt;String&gt; list = new LinkedList&lt;String&gt;();
+		// input = "-1.1+2";
+		// input = "1.2+3.5+578.4783*23.89345*1/2-.1223";
+		Matcher m = p.matcher(input);
+		int length = input.length();
+		int startIndex = 0;
+		int endIndex = 0;
+		char c = 'a';
+		String negative = "";
+		while (m.find()) {
+			startIndex = m.start();
+			endIndex = m.end();
+			if (startIndex == 1) {
+				negative = "-";
+			}
+			if (endIndex &lt; length) {
+				c = input.charAt(endIndex);
+				list.add(negative + (m.group().toString()));
+				negative = c == '-' ? "-" : "";
+				if (c == '-') {
+					list.add("+");
+				} else {
+					list.add("" + c);
+				}
+			} else {
+				list.add(negative + (m.group().toString()));
+			}
+
+		}
+		/*
+		 * for(String s:list){ System.out.println(s); }
+		 */
+		return doMath(list);
+	}
+
+	
+	public String performStringExpr(String input) {
+		Stack&lt;String&gt; stack = new Stack&lt;String&gt;();
+		StringBuilder temp = new StringBuilder();
+		String ans = "";
+		int i = 0;
+		int length = input.length();
+		char c = '0';
+		while(i&lt;length){
+			c = input.charAt(i);
+			if(c=='('){
+				stack.push(temp.toString());
+				temp = new StringBuilder();
+			}else if(c==')'){
+					String inpForsimpleExpr = temp.length()==0?stack.pop():temp.toString();
+					if(startsWithOperator(inpForsimpleExpr)){
+						ans = inpForsimpleExpr;
+					}else{
+						ans = performStringExpr(inpForsimpleExpr);
+					}
+					String t = stack.pop()+ans;
+					stack.push(t);
+					temp = new StringBuilder();
+			}else{
+				temp.append(c);
+			}
+			i++;
+		}
+		String ele = "";
+		
+		if(temp.toString().equals("")){
+			ele = stack.isEmpty()?"":stack.pop();
+			if(startsWithOperator(ele)){
+				String t1 = stack.pop();
+				stack.push(t1+ele);
+			}else{
+				stack.push(ele);
+			}
+		}
+		String inputforSE = stack.isEmpty()?temp.toString():stack.pop();
+		//Just in case the internal expressions evaluate to a -ve value and
+		//the immediate preceding operator is + then change to - or if
+               //the immediate preceding operator is - then change to +
+		inputforSE = inputforSE.replaceAll("\\+-", "-");
+		inputforSE = inputforSE.replaceAll("--", "-");
+		return ""+simpleExpression(inputforSE);
+	}
+
+	private boolean startsWithOperator(String temp1) {
+		return temp1.startsWith("*") || temp1.startsWith("+")
+				|| temp1.startsWith("/") || temp1.startsWith("-")
+				|| temp1.endsWith("*") || temp1.endsWith("/")
+				|| temp1.endsWith("+") || temp1.endsWith("-");
+	}
+
+	public boolean validate(String input) {
+		boolean isvalid = true;
+		int parenCount = 0;
+		String temp = input;
+		temp = temp.replaceAll("[\\d\\*\\+\\(\\)-\\./]", "");
+		if (temp.length() &gt; 0) {
+			isvalid = false;
+		} else {
+			temp = input.replaceAll("[\\d\\*\\+-\\./]", "");
+			for (int i = 0; i &lt; temp.length(); i++) {
+				if (temp.charAt(i) == '(') {
+					parenCount++;
+				} else if (temp.charAt(i) == ')') {
+					parenCount--;
+				}
+			}
+			if (parenCount != 0) {
+				isvalid = false;
+			}
+		}
+		return isvalid;
+	}
+
+	public static void main(String[] args) {
+		EvalMathString m = new EvalMathString();
+		System.out.println("Enter the simple Math Expression :");
+		Scanner n = new Scanner(System.in);
+		String input = (n.nextLine()).replaceAll("\\s*", "");
+		if (m.validate(input)) {
+			System.out.println("Expression :" + input);
+			System.out.println("Result :" + m.performStringExpr(input));
+		} else {
+			System.out.println("Invalid Input");
+		}
+	}
+}</code></pre>
+</div>
+<p>JUnit Test Cases:</p>
+<pre><code class="language-java">import static org.junit.Assert.fail;
+
+import java.math.BigDecimal;
+import java.math.MathContext;
+
+import junit.framework.Assert;
+
+import org.junit.Ignore;
+import org.junit.Test;
+
+import com.rushi.EvalMathString;
+import com.rushi.EvalMathString.Operation;
+
+public class EvalMathStringTest {
+	EvalMathString ems = new EvalMathString();
+
+	@Test
+	public void testDoBasicMath() {
+		Assert.assertEquals(new BigDecimal(3), ems.doBasicMath(new BigDecimal(1), new BigDecimal(2), Operation.Add));
+	}
+
+	@Ignore
+	public void testDoMath() {
+		fail("Not yet implemented"); // TODO
+	}
+
+	@Test
+	public void testSimpleExpression() {
+		Assert.assertEquals("6.0000", ""+ems.simpleExpression("1+2*4-6/2"));
+	}
+
+	@Test
+	public void testPerformStringExpr() {
+		Assert.assertEquals("6.9000", ems.performStringExpr("(1+2)/2*5-(1*3/5)"));
+	}
+	
+	@Test
+	public void testPerformStringExpr1() {
+		Assert.assertEquals("2", ems.performStringExpr("1+1"));
+	}
+	
+	@Test
+	public void testPerformStringExpr2() {
+		Assert.assertEquals("5.2", ems.performStringExpr("(3.1+2.1)"));
+	}
+	
+	@Test
+	public void testPerformStringExpr3() {
+		Assert.assertEquals("0.3285", ems.performStringExpr("((1.2+4.5)/(6*3.2+(3.4-2.1*5/2)))"));
+	}
+
+	@Test
+	public void testPerformStringExpr4() {
+		Assert.assertEquals("2", ems.performStringExpr("((((((1+1))))))"));
+	}
+	
+	@Test
+	public void testPerformStringExpr5() {
+		Assert.assertEquals("0.9000", ems.performStringExpr("(8.1)/(9)"));
+	}	
+
+}</code></pre>

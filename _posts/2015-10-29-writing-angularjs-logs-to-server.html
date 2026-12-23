@@ -1,0 +1,199 @@
+---
+title: "Writing AngularJS logs to Server"
+date: 2015-10-29 21:59:05 -0800
+categories: ["tech"]
+tags: ["$exceptionHandler", "$logProvider", "angularjs", "debug", "error", "exception handling", "exceptions", "info", "log", "log4j", "logback", "logging", "server", "warn"]
+wp_id: 2580
+render_with_liquid: false
+---
+<p>Many a time there is a need to write front-end error to the back-end. Especially with frameworks like angularJS where the thick-client paradigm is in practice, logging to the server has its benefits. Here to accomplish this task, we use the built in $log service provided by angular to get the job done. Here we use the decorator design pattern to leverage the existing functionality.</p>
+<p>Advantages of this approach is we leverage the already existing features:</p>
+<ul>
+<li>With the $logProvider we can enable/disable debug level messages (just like in our logback or log4j)<br />
+<a href="https://docs.angularjs.org/api/ng/provider/$logProvider" target="_blank">https://docs.angularjs.org/api/ng/provider/$logProvider</a></li>
+<li>Any uncaught exception in angular expressions is delegated to $exceptionHandler service. The default implementation simply delegates to $log.error which logs it into the browser console.<br />
+<a href="https://docs.angularjs.org/api/ng/service/$exceptionHandler" target="_blank">https://docs.angularjs.org/api/ng/service/$exceptionHandler</a></li>
+</ul>
+<p>Also there is a configuration option to:</p>
+<ol>
+<li>set the default log level.</li>
+<li>hide the console logs.</li>
+</ol>
+<style>
+        #cstmTable table,
+        #cstmTable tr,
+        #cstmTable td {
+            border: 1px solid red;
+            text-align: center;
+        }
+</style>
+<div align="center">
+<table id="cstmTable" style="border-collapse: collapse;">
+<tr>
+<td>Log<br />Level</td>
+<td>log</td>
+<td>debug</td>
+<td>info</td>
+<td>warn</td>
+<td>error</td>
+</tr>
+<tr>
+<td>log</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+</tr>
+<tr>
+<td>debug</td>
+<td>N</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+</tr>
+<tr>
+<td>info</td>
+<td>N</td>
+<td>N</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+</tr>
+<tr>
+<td>warn</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>Y</td>
+<td>Y</td>
+</tr>
+<tr>
+<td>error</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>Y</td>
+</tr>
+</table>
+</div>
+<p><a href="http://plnkr.co/edit/sxIaMTaeIRAvq1dFoGIO?p=preview" target="_blank"><strong>View it in Plunker</strong></a></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en" ng-app="myApp"&gt;
+
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;AngularJS log handling, sending to server Example&lt;/title&gt;
+    &lt;script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/angularjs/1.3.15/angular.min.js"&gt;&lt;/script&gt;
+    &lt;script type="text/javascript"&gt;
+        var app = angular.module('myApp', []);
+        app.config(function ($provide,serverLogServiceProvider) {
+            //setting the loglevel to error, hence only error logs are written to server
+            serverLogServiceProvider.setLogLevel('error');
+            //optionally we can hide the logs on the console
+            serverLogServiceProvider.hideConsoleLogs(true);
+            $provide.decorator('$log', ['$delegate', 'serverLogService','$window', function ($delegate, serverLogService,$window) {
+
+                //having a method on window so that we can force show console
+                //logs even after the initial setting was to not show the console logs
+		$window.forceShowConsoleLogs = function(){
+			serverLogService.forceShowConsoleLogs();
+		}                 
+                //saving the original methods into variables
+                var log = $delegate.log;
+                var info = $delegate.info;
+                var warn = $delegate.warn;
+                var error = $delegate.error;
+                var debug = $delegate.debug;
+
+                function customLog(level, message,callback) {
+                    serverLogService.log(level, message.stack ? message.stack : message,callback);
+                }
+
+                //decorating the original method with our new functionality
+                $delegate.log = function (message) {
+                    customLog('log', message,log);
+                };
+
+                //decorating the original method with our new functionality
+                $delegate.warn = function (message) {
+                    customLog('warn', message,warn);
+                };
+
+                //decorating the original method with our new functionality
+                $delegate.error = function (message) {
+                    customLog('error', message,error);
+                };
+
+                //decorating the original method with our new functionality
+                $delegate.debug = function (message) {
+                    customLog('debug', message,debug);
+                };
+
+                //decorating the original method with our new functionality
+                $delegate.info= function (message) {
+                    customLog('info', message,info);
+                };
+
+                return $delegate;
+            }]);
+        });
+
+        app.provider('serverLogService', function () {
+            this.loglevel = 'log';
+            this.hideLogs = false;
+            this.$get = function () {
+                var configLevel = this.loglevel;
+                var hideLogs = this.hideLogs;
+                return {
+                    log: function (logLevel, message,callback) {
+                        var logLevelArr = ['log', 'debug', 'info', 'warn', 'error'];
+                        if (logLevelArr.indexOf(configLevel) &lt;= logLevelArr.indexOf(logLevel)) {
+                            //this is where a RESTful server log endpoint should go
+                            alert(logLevel + ':' + message);
+                            if(!hideLogs){
+                                callback(message);
+                            }
+                        }
+                    },
+                    forceShowConsoleLogs:function(){
+                    	hideLogs=false;
+                    }
+                }
+            };
+            this.setLogLevel = function (value) {
+                this.loglevel = value;
+            }
+            this.hideConsoleLogs = function (value) {
+                this.hideLogs = value;
+            };
+        });
+
+        app.controller('myCtrl', function ($log) {
+            var vm = this;
+            vm.name='rushi';
+            vm.greet = function () {
+                vm.msg = 'rushi';
+                $log.log('log message');
+                $log.debug('debug message');
+                $log.info('info message');
+                $log.warn('warn message');
+                $log.error('error message');
+                throw Error('gone wrong in greet');
+            }
+        });
+    &lt;/script&gt;
+&lt;/head&gt;
+
+&lt;body ng-controller="myCtrl as ctrl"&gt;
+    &lt;input type="text" ng-model="ctrl.name" /&gt;
+    &lt;input type="button" value="Greet" ng-click="ctrl.greet()" /&gt;
+    &lt;br/&gt;Click the Greet button to trigger all logs:{{ctrl.msg}}
+&lt;/body&gt;
+
+&lt;/html&gt;</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Keep learning.”<br />
+-Rushi
+</div>

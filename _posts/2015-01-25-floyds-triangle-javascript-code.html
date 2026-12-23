@@ -1,0 +1,43 @@
+---
+title: "Floyd's Triangle: Javascript Code"
+date: 2015-01-25 05:43:28 -0800
+categories: ["tech"]
+tags: ["code", "floyds triangle", "javascript"]
+wp_id: 2138
+render_with_liquid: false
+---
+<p>Floyd's triangle is a right-angled triangular array of natural numbers.It is defined by filling the rows of the triangle with consecutive numbers, starting with a 1 in the top left corner. The numbers along the left edge of the triangle are the lazy caterer's sequence and the numbers along the right edge are the triangular numbers. The nth row sums to n(n2 + 1)/2, the constant of an n × n magic square.<br />
+Example: Floyd's Triangle with a depth of 5.<br />
+<strong><br />
+1<br />
+2	3<br />
+4	5	6<br />
+7	8	9	10<br />
+11	12	13	14	15<br />
+</strong></p>
+<pre><code class="language-javascript">var tempStr = "",prevNumber=1,i,depth=10;
+for(i=0;i&lt;depth;i++){
+  tempStr = "";j=0;
+  while(j&lt;= i){
+        tempStr = tempStr + "    " + prevNumber;
+        j++;
+        prevNumber++;
+}
+console.log(tempStr);
+}</code></pre>
+<p>Output:<br />
+<strong><br />
+    1<br />
+    2    3<br />
+    4    5    6<br />
+    7    8    9    10<br />
+    11    12    13    14    15<br />
+    16    17    18    19    20    21<br />
+    22    23    24    25    26    27    28<br />
+    29    30    31    32    33    34    35    36<br />
+    37    38    39    40    41    42    43    44    45<br />
+    46    47    48    49    50    51    52    53    54    55<br />
+</strong></p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“No matter how small the problem appears, a good developer will always code the solution.”<br />
+-Rushi
+</div>

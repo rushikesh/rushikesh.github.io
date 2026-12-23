@@ -1,0 +1,125 @@
+---
+title: "Javascript code to generate Pascal Triangle"
+date: 2016-06-30 04:46:42 -0800
+categories: ["javascript"]
+tags: ["code", "javascript", "pascal triangle"]
+wp_id: 2758
+render_with_liquid: false
+---
+<p>To build a pascal triangle, start with "1" at the top, then continue placing numbers below it in a triangular pattern.<br />
+Each number is the sum of numbers directly above it.<br />
+Example:<br />
+<img loading="lazy" src="/wp-content/uploads/2016/06/pascalTriangle.png" alt="pascalTriangle" width="546" height="198" class="aligncenter size-full wp-image-2759" /></p>
+<pre><code class="language-javascript">        /*
+         Function that takes number of rows as input. 
+         Output is a 2D array with the values.
+        */
+        function generatePascal(n){
+            //2D array
+            var arr = [];
+            var tmp;
+            for(var i=0;i&lt;n;i++){
+                //Each element in array is in turn an array
+                // The index is the row number and the array values are the row values
+                arr[i]=[];
+                for(var j=0; j&lt;=i; j++){
+                    //If index is last element the value is always 1
+                    if(j==i){
+                        arr[i].push(1);
+                    }else{
+                        //The following line adds up the two numbers directly above this element.
+                        tmp = (!!arr[i-1][j-1]?arr[i-1][j-1]:0)+(!!arr[i-1][j]?arr[i-1][j]:0);
+                        arr[i].push(tmp);
+                    }
+                }
+            }
+            return arr;
+        }</code></pre>
+<p><a class="jsbin-embed" href="http://jsbin.com/fabaliteyu/1/embed?js,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.36.10"></script></p>
+<p><strong>Complete code with html,styles and JS</strong></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Document&lt;/title&gt;
+    &lt;style&gt;
+        .container {
+            margin: 0 auto;
+        }
+        
+        .block {
+            display: inline-block;
+            position: relative;
+            border: 1px solid grey;
+            text-align: center;
+            font-size: .8em;
+            width: 2em;
+        }
+        
+        .divblock {
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        #pascal {
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .block:nth-child(odd) {
+            background: cyan;
+        }
+        
+        .block:nth-child(even) {
+            background: grey;
+        }
+    &lt;/style&gt;
+    &lt;script&gt;
+        function printPascalTriangle(){
+            document.getElementById("pascal").innerHTML = "";
+            var rows = document.getElementById("numRows").value;
+            var arr = generatePascal(+rows);
+            for(var i=0;i&lt;arr.length;i++){
+                var div = document.createElement('div');
+                div.className ="divblock"
+                for(var j=0;j&lt;arr[i].length;j++){
+                    var span = document.createElement('span');
+                    span.innerHTML=arr[i][j];
+                    span.className ="block";
+                    div.appendChild(span);
+                }
+                document.getElementById("pascal").appendChild(div);
+            }
+        }
+        function generatePascal(n){
+            var arr = [];
+            var tmp;
+            for(var i=0;i&lt;n;i++){
+                arr[i]=[];
+                for(var j=0; j&lt;=i; j++){
+                    if(j==i){
+                        arr[i].push(1);
+                    }else{
+                        tmp = (!!arr[i-1][j-1]?arr[i-1][j-1]:0)+(!!arr[i-1][j]?arr[i-1][j]:0);
+                        arr[i].push(tmp);
+                    }
+                }
+            }
+            return arr;
+        }
+    &lt;/script&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+    &lt;div class="container"&gt;
+        &lt;input type="text" placeholder="Enter number of rows for pascal Triangle" style="width:80%" id="numRows"&gt;
+        &lt;input type="button" " value="Go " name="Go " onClick="printPascalTriangle() "&gt;
+        &lt;div id="pascal"&gt;&lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p><strong>Final Output for 15 rows:</strong></p>
+<p><img loading="lazy" src="/wp-content/uploads/2016/06/pascalsTriangle15.png" alt="pascalsTriangle15" width="419" height="288" class="aligncenter size-full wp-image-2765" /></p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“There is always something more to learn and understand.”<br />
+-Rushi</div>

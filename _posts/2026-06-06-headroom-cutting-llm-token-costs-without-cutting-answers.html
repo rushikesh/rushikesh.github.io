@@ -1,0 +1,245 @@
+---
+title: "Headroom: Cutting LLM Token Costs Without Cutting Answers"
+date: 2026-06-06 14:21:35 -0800
+categories: ["tech"]
+tags: ["agent architecture", "agentic AI", "Agno", "AI costs", "AI infrastructure", "anthropic", "BM25", "CacheAligner", "CCR", "Claude Code", "code compression", "CodeAwareCompressor", "compression", "ContentRouter", "context management", "context optimization", "Cost Optimization", "cursor", "deep dive", "developer tools", "Google", "Headroom", "headroom-ai", "inference cost", "IntelligentContext", "JSON compression", "KV Cache", "LangChain", "llm", "log compression", "LogCompressor", "LRU cache", "MCP", "openai", "Production AI", "prompt caching", "prompt engineering", "proxy", "Python", "RAG", "SDK", "SmartCrusher", "Strands", "token compression", "token reduction", "tool calls", "typescript", "Vercel AI SDK"]
+wp_id: 3931
+render_with_liquid: false
+---
+<p>Your agentic app just ran a search. The tool returned 500 results as JSON. Your agent appended all of it and fired off an API call — 45,000 tokens to answer a question that needed maybe 4,500.</p>
+<p>Tejas Manohar, a senior engineer at Netflix, hit this problem every day. He was running out of tokens in Claude Code sessions and couldn't figure out where they were going. When he finally dug in, he found tool calls were pulling entire log files into the context window, and 90% of it was noise. A CPU spike crashed his laptop once; Claude had read the full log verbatim to help investigate it.</p>
+<p>That frustration became <a href="https://github.com/chopratejas/headroom" target="_blank" rel="noopener nofollow" title="">Headroom</a>, an open source project now at 18.7k GitHub stars with 30+ contributors, four months after going public. The project reports 200 billion tokens saved across its user base (opt-in telemetry, so the real number is higher), which translates to roughly $700,000 in avoided API costs.</p>
+<p>Headroom sits between your app and the LLM and compresses what the agent reads — tool outputs, logs, RAG results, API responses — before those tokens reach the model. Typical savings in real coding sessions: 20–30%. For high-redundancy content like large JSON arrays or build logs, the compressors reach 83–95%. There's a CCR layer to make compression recoverable when the model needs something that was compressed away.</p>
+<p>Three stages in the architecture. Provider cache mechanics that are trickier than the docs let on. Failure modes worth knowing before you deploy.</p>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#the-problem">The problem</a></li>
+
+<li><a href="#the-existing-landscape">The existing landscape</a></li>
+
+<li><a href="#architecture-three-stage-pipeline">Architecture: three-stage pipeline</a><ul><li><a href="#stage-1-cachealigner">Stage 1: CacheAligner</a></li>
+
+<li><a href="#stage-2-contentrouter">Stage 2: ContentRouter</a></li>
+
+<li><a href="#stage-3-intelligentcontext">Stage 3: IntelligentContext</a></li>
+</ul>
+</li>
+
+<li><a href="#ccr-reversible-compression">CCR: reversible compression</a><ul><li><a href="#how-it-works">How it works</a></li>
+
+<li><a href="#bm25-search-within-compressed-data">BM25 search within compressed data</a></li>
+
+<li><a href="#message-level-ccr">Message-level CCR</a></li>
+</ul>
+</li>
+
+<li><a href="#cache-savings-how-they-compound">Cache savings: how they compound</a></li>
+
+<li><a href="#memory-cross-agent-persistence">Memory: cross-agent persistence</a></li>
+
+<li><a href="#use-cases-beyond-coding-agents">Use cases beyond coding agents</a></li>
+
+<li><a href="#integration">Integration</a><ul><li><a href="#proxy-mode">Proxy mode</a></li>
+
+<li><a href="#sdk">SDK</a></li>
+
+<li><a href="#framework-wrappers">Framework wrappers</a></li>
+
+<li><a href="#mcp">MCP</a></li>
+</ul>
+</li>
+
+<li><a href="#benchmarks">Benchmarks</a></li>
+
+<li><a href="#trade-offs">Trade-offs</a></li>
+
+<li><a href="#whats-next-headlight">What's next: Headlight</a></li>
+
+<li><a href="#conclusion">Conclusion</a></li>
+</ul>
+<h2 id="the-problem">The problem</h2>
+<p>Context in agentic apps is structurally different from single-turn chat. In a chatbot, context is bounded and predictable. In an agent loop:</p>
+<ul><li>Tool calls return arbitrarily large payloads</li>
+
+<li>Conversations accumulate over many turns</li>
+
+<li>RAG pipelines inject retrieved chunks, many irrelevant to the current query</li>
+</ul>
+<p>Truncation is the naive fix, but it discards the tail, not the least important content. A fatal error at position 67 in a 100-line log gets cut before you see it.</p>
+<p>The subtler fix — prompt engineering, chunking, summarization — requires manual work per use case and still forces a choice between completeness and cost.</p>
+<p>Most token compression research has focused on user prompt compression: condensing verbose natural language inputs into semantically equivalent shorter ones. But in a coding workflow, the user prompt is rarely the bottleneck. File reads, web pages, archive papers, database payloads, CLI outputs — these are the actual source of bloat. And they don't compress the same way.</p>
+<p>Headroom's bet: content has structure, and most of what consumes tokens isn't the structure — it's the noise. Compress the noise by type, preserve the structure, let the model retrieve full data when it needs it.</p>
+<h2 id="the-existing-landscape">The existing landscape</h2>
+<p>Several tools address parts of this problem, and Headroom was designed with awareness of them.</p>
+<p><strong>Provider-native compaction.</strong>&nbsp;Claude and OpenAI summarize context when you approach window limits. It's extremely lossy: the entire accumulated context becomes a flat markdown file, and you lose the structure between messages, tool calls, and results.</p>
+<p><strong>KV cache.</strong>&nbsp;Every message you send to an LLM isn't just your new message; it's the entire conversation history appended. Providers cache the attention states for prefixes they've seen before. If your prefix hasn't changed, you pay 10–50% of normal input cost. If anything in that prefix changed (even a session UUID in your system prompt), it's a full-price miss. Providers expose this but don't always make the conditions transparent.</p>
+<p><strong>RTK (Token Killer).</strong>&nbsp;Wraps CLI tool calls that coding agents make (e.g.,&nbsp;<code>gh</code>&nbsp;commands for GitHub) and automatically adds compression flags like&nbsp;<code>--compact</code>&nbsp;to reduce verbose output before it reaches the context window. Targeted and effective for CLI-heavy workflows.</p>
+<p><strong>LeanCTX.</strong>&nbsp;A similar approach to per-call output compression. Another CLI-level interceptor.</p>
+<p><strong>Commercial options.</strong>&nbsp;Companies like Compressor and TokenCompany (both YC-backed) expose cloud compression APIs. Send a payload, get a compressed payload back. The problem: each provider exposes different APIs, different cache semantics, and different edge cases. Building reliable integrations across all of them is genuinely hard to get right.</p>
+<p><strong>LLM Lingua.</strong>&nbsp;Microsoft's open source project for text compression via token importance scoring. Trained on meeting summaries. The model works, but meeting summaries are a poor proxy for coding agent traces, and the domain mismatch hurts accuracy.</p>
+<p>Headroom's position: local proxy,&nbsp;<code>pip install</code>, no per-provider integration work, different compressors for different content types, and compression that's recoverable when the model needs what was compressed away.</p>
+<h2 id="architecture-three-stage-pipeline">Architecture: three-stage pipeline</h2>
+<p>Every request flows through three stages:</p>
+<pre class="wp-block-code"><code>CacheAligner → ContentRouter → IntelligentContext
+</code></pre>
+<p>Headroom integrates via 11 hooks that Claude Code and OpenAI expose — pre-session, pre-tool-call, post-tool-call, and others. These hooks are where Headroom intercepts, compresses, and injects retrieval tooling.</p>
+<h3 id="stage-1-cachealigner">Stage 1: CacheAligner</h3>
+<p>CacheAligner stabilizes the message prefix to get provider-level KV cache hits.</p>
+<p>LLM providers cache computed attention states for prompt prefixes they've seen before. A cache hit cuts input token costs 50–90%. Dynamic content in system prompts causes cache misses on every request:</p>
+<pre class="wp-block-code"><code>Before:
+"You are helpful. Current Date: 2025-04-06"  ← changes daily, no cache hit
+
+After:
+"You are helpful."                            ← stable prefix, cache hit
+"&#91;Context: Current Date: 2025-04-06]"         ← dynamic part moved to tail
+</code></pre>
+<p>CacheAligner extracts date strings, session IDs, and other dynamic content from system prompts and appends them instead of injecting them at the start.</p>
+<p><strong>What Claude's docs don't tell you.</strong>&nbsp;Anthropic's default prefix cache TTL is 5 minutes. Continuous interaction within that window gets the 90% read discount. At minute six, you pay for the whole array again. The catch: if Claude forks a sub-agent to handle part of your task, the sub-agent has its own 5-minute prefix cache. By the time it returns, your TTL has elapsed. There's also a 1-hour TTL option, which costs 2× for writes but gives 90% savings on reads, better for users who come back to resume long sessions. For rapid back-and-forth, the 5-minute default wins. Headroom has a feature in progress that reads your historical session patterns and picks between the two automatically.</p>
+<h3 id="stage-2-contentrouter">Stage 2: ContentRouter</h3>
+<p>ContentRouter auto-detects content type and routes each message to the right compressor.</p>
+<figure class="wp-block-table"><table><thead><tr><th>Content type</th><th>Detection signal</th><th>Compressor</th><th>Typical savings</th></tr></thead><tbody><tr><td>JSON arrays</td><td>Valid JSON with array elements</td><td>SmartCrusher</td><td>83–95%</td></tr><tr><td>Source code</td><td>Syntax patterns, indentation, keywords</td><td>CodeCompressor</td><td>40–70%</td></tr><tr><td>Build/test logs</td><td>Timestamps, log levels, pytest/npm markers</td><td>LogCompressor</td><td>85–95%</td></tr><tr><td>Search results</td><td><code>file:line:content</code>&nbsp;format</td><td>SearchCompressor</td><td>60–80%</td></tr><tr><td>Diffs</td><td>Unified diff format</td><td>DiffCompressor</td><td>40–60%</td></tr><tr><td>HTML/DOM</td><td>Tag structure</td><td>DOMCompressor</td><td>50–70%</td></tr><tr><td>Plain text</td><td>Fallback</td><td>CompressBase</td><td>30–50%</td></tr></tbody></table></figure>
+<p>Detection uses ML classification combined with pattern matching. What each compressor preserves:</p>
+<ul><li><strong>SmartCrusher</strong>&nbsp;(JSON): keys, brackets, booleans, nulls, short values, UUIDs. Squashes long strings and whitespace. Uses the user's query to determine which fields matter, then calculates mean and standard deviation across field values to identify and drop outliers. When the LLM retrieves data because it needed something that was compressed, the system records that and compresses less aggressively next time.</li>
+
+<li><strong>CodeCompressor</strong>: imports, function signatures, class definitions, types. Compresses function bodies and comments. Uses AST parsing rather than line-based heuristics, so it understands the structure of the code rather than treating it as text.</li>
+
+<li><strong>LogCompressor</strong>: timestamps, log levels, error messages, stack traces. Drops repeated patterns.</li>
+</ul>
+<p>These compressors are structure-preserving, not truncating. A log compressor that knows what matters in a log file beats one that keeps the first N lines.</p>
+<p><strong>CompressBase: the fallback text compressor.</strong>&nbsp;For content that doesn't fit a structured compressor, Headroom uses CompressBase, an encoder-only model trained on agentic traces. It looks at a token and asks whether its presence or absence changes the output. It doesn't generate or summarize — it filters. Encoder-only means it's fast enough to run locally without a GPU.</p>
+<p>This was built because LLM Lingua, the available prior art, was trained on meeting transcripts. Meeting transcripts and agentic tool call traces have very different characteristics, and a model trained on one doesn't transfer well to the other. CompressBase is open source. By the team's own account, it's first-generation: better training data from more diverse agent traces is the obvious next step.</p>
+<h3 id="stage-3-intelligentcontext">Stage 3: IntelligentContext</h3>
+<p>After per-message compression, IntelligentContext scores the full conversation and drops the lowest-value messages to fit the token budget.</p>
+<p>Six weighted factors:</p>
+<ul><li><strong>Recency (0.20):</strong>&nbsp;exponential decay from the end of conversation</li>
+
+<li><strong>Semantic similarity (0.20):</strong>&nbsp;cosine similarity to recent context</li>
+
+<li><strong>TOIN importance (0.25):</strong>&nbsp;learned retrieval rate — messages users frequently retrieve via CCR score higher going forward</li>
+
+<li><strong>Error indicator (0.15):</strong>&nbsp;ML-based error detection via field semantics, not keyword matching</li>
+
+<li><strong>Forward reference (0.15):</strong>&nbsp;messages that later messages depend on are preserved</li>
+
+<li><strong>Token density (0.05):</strong>&nbsp;dense messages score higher than repetitive ones</li>
+</ul>
+<p>The system prompt is never dropped. The last N turns are always preserved. Dropped messages go into the CCR store.</p>
+<h2 id="ccr-reversible-compression">CCR: reversible compression</h2>
+<p>Aggressive compression has an obvious problem: you might throw away something the model needs.</p>
+<p>CCR (Compress-Cache-Retrieve) handles this. The project calls it "reversible compression," which is a loose use of the term, but the idea is sound. Compress aggressively, cache originals locally, give the LLM a retrieval tool to fetch full data on demand. If the compressed summary isn't enough, the model can ask for more.</p>
+<p>CCR is backed by local Redis and SQLite with a 5-minute TTL by default. Data older than that requires explicit TTL configuration. Storage is the constraint: keeping originals around indefinitely isn't practical on a local machine.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>When SmartCrusher compresses a 1,000-item JSON array down to representative items, it:</p>
+<ol><li>Stores the original in the CCR store keyed by a hash</li>
+
+<li>Adds a marker:&nbsp;<code>[1000 items compressed. Retrieve more: hash=abc123]</code></li>
+
+<li>Injects a&nbsp;<code>headroom_retrieve</code>&nbsp;tool into the LLM's available tools</li>
+</ol>
+<p>If the compressed data is enough to answer, the model answers. If not, it calls&nbsp;<code>headroom_retrieve(hash="abc123")</code>. The response handler fetches from local storage and injects it into the conversation. The client app never sees this.</p>
+<p>In practice: in testing against GPT-4o Mini, retrieval calls work reliably. In real sessions, users see the LLM call&nbsp;<code>headroom_retrieve</code>&nbsp;less than 1% of the time; it finds answers from the compressed summaries. When it does call, it's working as intended.</p>
+<p>The MCP tool declaration tells the model when to call it: "If you're unable to find information or something appears compressed, call this tool with the provided hash." The LLM is smart enough to recognize the marker and make the call.</p>
+<h3 id="bm25-search-within-compressed-data">BM25 search within compressed data</h3>
+<p>The LLM can search within cached data rather than retrieving everything:</p>
+<pre class="wp-block-code"><code>{
+  "name": "headroom_retrieve",
+  "parameters": {
+    "hash": "abc123",
+    "query": "authentication errors"
+  }
+}
+</code></pre>
+<p>This runs BM25 over cached items and returns only the relevant subset.</p>
+<h3 id="message-level-ccr">Message-level CCR</h3>
+<p>When IntelligentContext drops messages to fit the budget, those go into CCR too:</p>
+<pre class="wp-block-code"><code>&#91;Earlier context compressed: 60 message(s) dropped by importance scoring.
+Full content available via ccr_retrieve tool with reference 'def456'.]
+</code></pre>
+<p>The model can recover earlier turns if the current query depends on them.</p>
+<p>There's a feedback loop here: when the model retrieves dropped messages via CCR, the system records the pattern and scores similar messages higher in future sessions. Drop accuracy improves over time.</p>
+<h2 id="cache-savings-how-they-compound">Cache savings: how they compound</h2>
+<p>CacheAligner and provider KV caching work independently, but they stack. A 100K token input through the full Anthropic pipeline:</p>
+<ol><li>SmartCrusher compresses to 20K tokens (80% reduction)</li>
+
+<li>CacheAligner stabilizes the prefix; 18K of those 20K hit the cache</li>
+
+<li>Anthropic's cache read discount is 90% off input price</li>
+</ol>
+<p>Effective cost: 2K full-price tokens + 18K at 10% = 3.8K token-equivalents. That's 96.2% reduction from the 100K baseline.</p>
+<figure class="wp-block-table"><table><thead><tr><th>Provider</th><th>Cache read discount</th><th>Mechanism</th></tr></thead><tbody><tr><td>Anthropic</td><td>90%</td><td>Explicit&nbsp;<code>cache_control</code>&nbsp;blocks</td></tr><tr><td>OpenAI</td><td>50%</td><td>Automatic prefix matching</td></tr><tr><td>Google</td><td>75%</td><td>Explicit&nbsp;<code>CachedContent</code>&nbsp;API</td></tr></tbody></table></figure>
+<p>Headroom handles the&nbsp;<code>cache_control</code>&nbsp;tagging automatically for Anthropic. Google's implementation is described by the project as unreliable in practice. OpenAI's is automatic but less aggressive on savings.</p>
+<p>These discounts only activate when prefixes are stable, which is what CacheAligner is designed to ensure.</p>
+<h2 id="memory-cross-agent-persistence">Memory: cross-agent persistence</h2>
+<p>Headroom includes a memory feature that uses a local SQLite-backed knowledge graph to persist information across agent sessions and across different agents.</p>
+<p>One agent records facts ("I prefer dark mode," "we're using Go 1.22 for this project"), another agent reads them. The storage is local. The sync is bidirectional between Claude Code and Codex sessions, so context from one coding environment carries forward to another.</p>
+<p>This is less novel since Claude Code introduced&nbsp;<code>MEMORY.md</code>&nbsp;natively. The cross-agent part is still useful, though: a managed variant could aggregate learnings across multiple users, seeding one developer's agent with institutional knowledge from another's sessions. The local version is a good building block if you're running several agents in sequence on related tasks.</p>
+<h2 id="use-cases-beyond-coding-agents">Use cases beyond coding agents</h2>
+<p>The project was built for coding agents, but several production uses have emerged in other domains.</p>
+<p><strong>Voice agents.</strong>&nbsp;Human-perceptible latency is roughly 200 milliseconds. Most voice agent pipelines run: speech-to-text → LLM call → text-to-speech. The LLM call, when it involves tool use and retrieval, often pushes total latency above 300ms. One team is using Headroom specifically to compress the data flowing into that LLM call, cutting latency under the perceptible threshold. When the bottleneck is latency rather than cost, the token reduction directly translates to response time.</p>
+<p><strong>Image and video.</strong>&nbsp;A company working in industrial settings sends video recordings of machine operators to Claude for analysis; the output is step-by-step operating instructions. Cost before Headroom: $3 per video upload. Cost after: $0.20. The approach chops video into frames, compresses token usage across the image data, and sends only what's necessary. A 15× cost reduction on a repeated workflow.</p>
+<p>The compressors work beyond coding workflows. Domain-specific variants for financial and medical data are on the roadmap. Those documents don't compress like code or logs — numbers and legal clauses need different handling than variable names and stack traces — and the project is aware of that.</p>
+<h2 id="integration">Integration</h2>
+<p>Headroom supports four deployment models.</p>
+<h3 id="proxy-mode">Proxy mode</h3>
+<p>Run the proxy, point your existing client at it. The dashboard at&nbsp;<code>localhost:8787</code>&nbsp;shows real-time savings, cache prefix hits, and compressor usage.</p>
+<pre class="wp-block-code"><code>pip install "headroom-ai&#91;proxy]"
+headroom wrap claude    <em># or: headroom wrap codex</em>
+
+<em># Or manually:</em>
+headroom proxy --port 8787
+ANTHROPIC_BASE_URL=http://localhost:8787 claude
+</code></pre>
+<p>Works for any client that supports a base URL override.</p>
+<h3 id="sdk">SDK</h3>
+<pre class="wp-block-code"><code>from headroom.compression import compress
+
+result = compress(messages, model="gpt-4o")
+response = openai_client.chat.completions.create(
+    model="gpt-4o",
+    messages=result.messages
+)
+print(f"Saved {result.tokens_saved} tokens ({result.compression_ratio:.0%})")
+</code></pre>
+<p>The TypeScript SDK requires the proxy running separately (compression is Python-only).</p>
+<h3 id="framework-wrappers">Framework wrappers</h3>
+<p>Drop-in wrappers for LangChain, Agno, and the Vercel AI SDK:</p>
+<pre class="wp-block-code"><code><em># LangChain</em>
+from headroom.integrations.langchain import HeadroomChatModel
+llm = HeadroomChatModel(ChatOpenAI())
+
+<em># Vercel AI SDK</em>
+import { withHeadroom } from 'headroom-ai/vercel-ai'
+const model = withHeadroom(openai('gpt-4o'))
+</code></pre>
+<h3 id="mcp">MCP</h3>
+<p>Three tools for Claude Code or Cursor:&nbsp;<code>headroom_compress</code>,&nbsp;<code>headroom_retrieve</code>,&nbsp;<code>headroom_stats</code>.</p>
+<pre class="wp-block-code"><code>headroom mcp install &amp;&amp; claude
+</code></pre>
+<h2 id="benchmarks">Benchmarks</h2>
+<p>From the documentation and community-reported data (not independently verified):</p>
+<figure class="wp-block-table"><table><thead><tr><th>Scenario</th><th>Before</th><th>After</th><th>Savings</th></tr></thead><tbody><tr><td>Code search (100 results)</td><td>17,765 tokens</td><td>1,408 tokens</td><td>92%</td></tr><tr><td>SRE incident debugging</td><td>65,694 tokens</td><td>5,118 tokens</td><td>92%</td></tr><tr><td>Codebase exploration</td><td>78,502 tokens</td><td>41,254 tokens</td><td>47%</td></tr><tr><td>GitHub issue triage</td><td>54,174 tokens</td><td>14,761 tokens</td><td>73%</td></tr><tr><td>Production logs (100 entries)</td><td>10,144 tokens</td><td>1,260 tokens</td><td>88%</td></tr><tr><td>Financial document (190 pages)</td><td>~full</td><td>34% reduction</td><td>34%</td></tr></tbody></table></figure>
+<p>These are best-case scenarios, weighted toward high-redundancy inputs (large JSON arrays, bulk logs). For typical mixed coding sessions, the project reports 20–30% savings, a function of how much of the token budget comes from tool call outputs versus user prompts or system context.</p>
+<p>The 200 billion token figure comes from opt-in telemetry that reports only the number of tokens saved, no content. Compressor usage statistics are stored locally and queryable via the dashboard. Independent benchmarks on your specific tool outputs will be more predictive than these numbers.</p>
+<p>Accuracy benchmarks are ongoing. The evals compare task completion — whether the agent arrived at the same answer before and after compression — across standardized coding benchmarks. CCR's reversibility means accuracy should match the uncompressed baseline, and in testing so far it does. The project runs weekly drift detection jobs and plans per-version evaluations as models update.</p>
+<h2 id="trade-offs">Trade-offs</h2>
+<p>Compression works well on high-volume, homogeneous data: search results, log arrays, database rows, JSON API responses. These have structural redundancy the compressors can exploit.</p>
+<p>It can hurt on tasks requiring exact fidelity — legal document review, code audits where subtle bugs matter, anything where "similar" and "identical" aren't interchangeable. CCR shifts this from a hard limit to a soft one, but retrieval depends on the model recognizing that it needs more, which requires the compressed summary to give enough signal.</p>
+<p><strong>PII, PHI, and identity data.</strong>&nbsp;Headroom has an in-progress PR to strip PII, PHI, and identity fields before compression begins. CompressBase is trained to avoid compressing UUIDs, links, and identifiers. If something does get compressed that shouldn't have been, the CCR layer can retrieve it. For high-compliance environments, verify what the current handling actually does before relying on it.</p>
+<p><strong>Token source assumption.</strong>&nbsp;Headroom assumes tool outputs are the primary source of token bloat. If your tokens are dominated by a long system prompt or long user query, you'll see smaller gains.</p>
+<p><strong>Proxy dependency.</strong>&nbsp;The TypeScript SDK requires a locally running Python proxy. You need to manage its lifecycle, monitor it, and handle its failures — a failure mode that doesn't exist in a direct LLM call.</p>
+<p><strong>CCR TTL.</strong>&nbsp;Originals are cached for 5 minutes by default.&nbsp;<code>headroom_retrieve</code>&nbsp;calls for older data will fail silently: the model won't get what it asked for, and it won't know why. Longer sessions need explicit TTL configuration.</p>
+<p><strong>Multi-process deployments.</strong>&nbsp;CCR uses local Redis and SQLite. Multiple proxy instances mean cache misses on&nbsp;<code>headroom_retrieve</code>&nbsp;calls. The architecture supports pluggable storage backends, so replacing local SQLite with RDS on AWS is possible, but you handle that configuration yourself. The docs don't cover it.</p>
+<p><strong>Enterprise proxy integration.</strong>&nbsp;Many enterprise teams already route Claude through an internal LLM proxy (LiteLLM is common). Adding Headroom creates a proxy-behind-proxy setup. Integration work to make it cooperate with LiteLLM is in progress; for now, enterprise deployments may need custom plumbing.</p>
+<p><strong>Latency.</strong>&nbsp;Headroom adds ~1–10ms per content type before the LLM call. Not zero. Worth measuring in latency-sensitive pipelines.</p>
+<p><strong>Version drift.</strong>&nbsp;CompressBase is in active development, TOIN-based scoring learns from usage, and provider API behavior changes. Retest accuracy when upgrading.</p>
+<h2 id="whats-next-headlight">What's next: Headlight</h2>
+<p>Headroom sees every token flowing between agents and models. The project is using that position for something beyond compression: context provenance.</p>
+<p>Provenance means being able to confirm what went into a context window and where it came from. Foundation models don't track this. They don't know or care where your data originated, and the information doesn't survive across providers. Organizations running multi-agent pipelines that span multiple model providers have no provider-agnostic way to track source metadata.</p>
+<p>They're building a project called Headlight to address this. Most observability tooling today — OpenTelemetry, OpenLLMetry — produces dashboards designed for humans to read. But agents are increasingly the ones consuming telemetry data, debugging their own runs and auditing their own tool use. Telemetry output needs to be token-efficient for an agent to process, not just human-legible. That's what Headlight is built around.</p>
+<p>It should open source soon. The team is already using it internally to track every token flowing through Headroom.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>The three-stage pipeline holds together as an architecture. CacheAligner handles provider-level prefix caching mechanics that are easy to accidentally break. ContentRouter routes by content type rather than applying one strategy to everything. CCR handles the lossy-compression problem without requiring the application to change how it works.</p>
+<p>The numbers in real sessions: 20–30% typical savings, 83–95% on high-redundancy data, same answers. Compounding with provider KV caching can reach 96% effective cost reduction with Anthropic at scale. Voice agent and industrial video use cases show the compressors work outside coding workflows.</p>
+<p>The honest caveats: CompressBase is a first-generation model with room to grow. Enterprise proxy integration is unfinished. CCR's 5-minute default TTL will catch you in long sessions. The accuracy evals are ongoing, not complete.</p>
+<p>Test on your actual tool outputs before committing. Run the compression, check&nbsp;<code>result.tokensAfter</code>&nbsp;and&nbsp;<code>result.transformsApplied</code>. Lean outputs will see less benefit. 500-row JSON arrays or 1,000-line build logs are where it earns the integration cost.</p>
+<p>Start with proxy mode:&nbsp;<code>headroom wrap claude</code>, check&nbsp;<code>localhost:8787</code>, and let the numbers decide.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"There is no silver bullet."-Fred Brooks</div>

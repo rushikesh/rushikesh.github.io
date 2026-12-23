@@ -1,0 +1,11 @@
+[
+ {
+  "id": 2527,
+  "parent": 0,
+  "type": "comment",
+  "author": "anuragupadhyay",
+  "url": "",
+  "date": "2021-06-21 23:02:00 -0800",
+  "html": "<p>Hi Rushi,<br />\nwhen i try to call server from line where mention \"//this is where a RESTful server log endpoint should go\" $http is not define</p>\n<p>what are the ways to inject $http, please provide complete example :)</p>"
+ }
+]

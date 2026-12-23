@@ -1,0 +1,136 @@
+---
+title: "Pi: The Coding Agent Built Around What It Won't Do"
+date: 2026-05-30 07:49:54 -0800
+categories: ["tech"]
+tags: ["cli-tools", "coding-assistants", "context-engineering", "developer-tools", "extensibility", "llama.cpp", "llm", "MCP", "ollama", "open-source", "pi", "productivity", "terminal", "typescript"]
+wp_id: 3911
+render_with_liquid: false
+---
+<p>If you've been using AI coding tools long enough, you've probably noticed that they all start to feel the same. Cursor, Claude Code, Codex, Amp — they're converging on a set of common features: plan modes, permission popups, sub-agents, MCP integration, to-do tracking. More surface area, more abstraction, more decisions made for you.</p>
+<p><a href="https://pi.dev/" target="_blank" rel="noopener nofollow" title="">Pi</a>&nbsp;bets against this trajectory.</p>
+<p>Originally created by&nbsp;<a href="https://mariozechner.at/" target="_blank" rel="noopener nofollow" title="">Mario Zechner</a>&nbsp;and now developed at Earendil Inc. (Zechner joined as a major stakeholder in April 2026, bringing Pi with him), Pi describes itself as "a minimal terminal coding harness." That's a design commitment, not marketing copy. Pi deliberately omits features that other tools consider table stakes, and replaces them with primitives you can build on. Whether that trade-off works for you depends heavily on what you actually need.</p>
+<p>This post covers what Pi is, how it works, where it shines, and where its minimalism creates real friction. It is aimed at engineers who are already using coding agents and are evaluating whether Pi is worth switching to or adopting alongside existing tools.</p>
+<h2>Table Of Contents</h2>
+<ul><li><a href="#what-pi-is-and-isnt">What Pi Is (and Isn't)</a></li>
+
+<li><a href="#the-core-philosophy-primitives-over-features">The Core Philosophy: Primitives Over Features</a></li>
+
+<li><a href="#what-pi-actually-does-well">What Pi Actually Does Well</a><ul><li><a href="#context-engineering">Context Engineering</a></li>
+
+<li><a href="#session-management">Session Management</a></li>
+
+<li><a href="#multi-provider-mid-session-switching">Multi-Provider Mid-Session Switching</a></li>
+
+<li><a href="#extensibility-via-typescript">Extensibility via TypeScript</a></li>
+
+<li><a href="#benchmark-performance">Benchmark Performance</a></li>
+</ul>
+</li>
+
+<li><a href="#where-pi-creates-friction">Where Pi Creates Friction</a><ul><li><a href="#yolo-by-default">YOLO by Default</a></li>
+
+<li><a href="#no-feature-parity-without-extension-work">No Feature Parity Without Extension Work</a></li>
+
+<li><a href="#terminal-only-no-ide-integration">Terminal-Only, No IDE Integration</a></li>
+
+<li><a href="#documentation-and-community-size">Documentation and Community Size</a></li>
+</ul>
+</li>
+
+<li><a href="#who-should-try-pi">Who Should Try Pi</a></li>
+
+<li><a href="#trade-offs-summary">Trade-offs Summary</a></li>
+
+<li><a href="#getting-started">Getting Started</a></li>
+</ul>
+<h2 id="what-pi-is-and-isnt">What Pi Is (and Isn't)</h2>
+<p>Pi is a terminal-based agent harness available as an npm package (<code>@earendil-works/pi-coding-agent</code>). It supports 15+ LLM providers — Anthropic, OpenAI, Google, Azure Bedrock, Groq, Cerebras, Ollama, OpenRouter, and more — and lets you switch models mid-session with&nbsp;<code>/model</code>&nbsp;or&nbsp;<code>Ctrl+L</code>.</p>
+<p>Install it with:</p>
+<pre class="wp-block-code"><code>curl -fsSL https://pi.dev/install.sh | sh
+<em># or</em>
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+</code></pre>
+<p>Then run&nbsp;<code>pi</code>&nbsp;in any project directory. Authenticate with&nbsp;<code>/login</code>&nbsp;for subscription-based providers, or set an environment variable like&nbsp;<code>ANTHROPIC_API_KEY</code>.</p>
+<p>Pi is&nbsp;<strong>not</strong>&nbsp;an IDE extension, a GUI product, or a managed cloud service. It's a CLI tool that writes to your terminal's scrollback buffer. That framing matters because everything else about Pi follows from it.</p>
+<h2 id="the-core-philosophy-primitives-over-features">The Core Philosophy: Primitives Over Features</h2>
+<p>Pi's most striking characteristic is what it refuses to build. The "What we didn't build" section on its homepage reads like a checklist of features every other coding agent advertises:</p>
+<ul><li>No MCP support</li>
+
+<li>No sub-agents</li>
+
+<li>No permission popups</li>
+
+<li>No plan mode</li>
+
+<li>No built-in to-dos</li>
+
+<li>No background bash</li>
+</ul>
+<p>In each case, Pi's position is the same: these are problems you can solve with simpler primitives — files, bash, tmux, extensions — without baking them into the core.</p>
+<p>This isn't laziness. It's a specific engineering stance. Pi's creator has written extensively about why MCP (Model Context Protocol) servers, for example, are often worse than alternatives: popular MCP servers like Playwright MCP dump 13,700+ tokens of tool descriptions into your context window at session start, whether you need those tools or not. Pi's preferred alternative is CLI tools with README files the agent reads on demand; you pay the token cost only when the tool is actually needed.</p>
+<p>Whether you agree with these trade-offs depends on what you value. If you want batteries included, Pi will frustrate you. If you want full control over what enters your model's context, Pi might be the most interesting tool in this space.</p>
+<h2 id="what-pi-actually-does-well">What Pi Actually Does Well</h2>
+<h3 id="context-engineering">Context Engineering</h3>
+<p>The biggest practical differentiator is context control. Pi ships with a system prompt that comes in under 1,000 tokens total — system prompt and tool definitions combined. For comparison, Claude Code's system prompt runs into the tens of thousands of tokens.</p>
+<p>Pi uses&nbsp;<code>AGENTS.md</code>&nbsp;files (loaded hierarchically from&nbsp;<code>~/.pi/agent/</code>, parent directories, and the current directory) for project-specific instructions. You can also replace the system prompt entirely with a&nbsp;<code>SYSTEM.md</code>&nbsp;file per-project. Nothing gets injected behind your back. Version 0.77 also added&nbsp;<code>--exclude-tools</code>&nbsp;(<code>-xt</code>) to disable specific built-in or extension tools per session, making it possible to trim the default toolset down even further.</p>
+<p>Skills — Pi's term for on-demand capability packages — are loaded only when invoked, not pre-loaded into every session. This means you can have a rich library of capabilities without paying context overhead on sessions that don't need them.</p>
+<p>For engineers who've spent time tuning prompts and wondering what exactly their coding agent is doing with the first 20,000 tokens of context window, Pi's approach is a relief. The&nbsp;<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/system-prompt.ts" target="_blank" rel="noopener nofollow" title="">minimal system prompt source</a>&nbsp;is visible and readable.</p>
+<h3 id="session-management">Session Management</h3>
+<p>Pi stores sessions as trees, not linear logs. Use&nbsp;<code>/tree</code>&nbsp;to navigate to any prior message, branch from there, and continue. All branches live in a single file. You can export sessions to HTML with&nbsp;<code>/export</code>, or upload to GitHub Gist and get a shareable URL with&nbsp;<code>/share</code>. An&nbsp;<a href="https://pi.dev/session/#0ea51497613daf7e1de28ee99950b074" target="_blank" rel="noopener nofollow" title="">example shared session</a>&nbsp;shows what this looks like in practice. Sessions can be named at startup with&nbsp;<code>--name</code>&nbsp;for easier identification in session history.</p>
+<p>That's a meaningful improvement over flat session logs, especially when you're debugging and want to explore multiple approaches from the same point.</p>
+<h3 id="multi-provider-mid-session-switching">Multi-Provider Mid-Session Switching</h3>
+<p>Pi's&nbsp;<code>pi-ai</code>&nbsp;library handles cross-provider context serialization, including converting Anthropic thinking traces to&nbsp;<code>&lt;thinking&gt;</code>&nbsp;blocks when switching to OpenAI, and vice versa. You can switch between Claude, GPT, Gemini, and self-hosted Ollama models within a single session. Token costs and context are tracked across the switch.</p>
+<p>This isn't flawless. Signed provider-specific blobs in message streams make cross-provider handoffs inherently lossy. But Pi handles it better than most tools that treat switching as a session-ending event.</p>
+<h3 id="extensibility-via-typescript">Extensibility via TypeScript</h3>
+<p>Pi's extension system is the most underrated part of the project. Extensions are TypeScript modules with access to tools, commands, keyboard shortcuts, events, and Pi's custom TUI components. Built-in behaviors you might expect as defaults — sub-agents, plan mode, permission gates, sandboxing, MCP integration, custom editors — are all achievable as extensions and available as examples in the repository.</p>
+<p>The&nbsp;<a href="https://github.com/earendil-works/pi/tree/main/packages/coding-agent/examples/extensions/" target="_blank" rel="noopener nofollow" title="">50+ extension examples</a>&nbsp;include implementations of sub-agent spawning, path protection, SSH remote execution, and custom context compaction strategies. Extensions bundle into Pi packages installable from npm or git:</p>
+<pre class="wp-block-code"><code>pi install npm:@foo/pi-tools
+pi install git:github.com/badlogic/pi-doom
+</code></pre>
+<h3 id="benchmark-performance">Benchmark Performance</h3>
+<p>Pi ran on&nbsp;<a href="https://github.com/laude-institute/terminal-bench" target="_blank" rel="noopener nofollow" title="">Terminal-Bench 2.0</a>&nbsp;with Claude Opus 4.5 across five trials per task. Results placed it competitively against agents with significantly more complex tooling and system prompts, including Codex, Cursor, and Windsurf. These benchmarks are narrow and don't represent real-world workloads, but they do suggest that a minimal system prompt and toolset doesn't meaningfully impair the model's ability to complete tasks.</p>
+<p>The Terminal-Bench team's own minimal agent, Terminus 2 (a raw tmux session with no specialized tools), also ranks competitively. Both data points support Pi's thesis that frontier models don't need elaborate scaffolding to perform well on coding tasks.</p>
+<h2 id="where-pi-creates-friction">Where Pi Creates Friction</h2>
+<h3 id="yolo-by-default">YOLO by Default</h3>
+<p>Pi runs with full filesystem access and can execute any command without permission checks. No confirmation prompts. No Haiku pre-screening of bash commands. No sandboxing. The author's position is that permission systems in coding agents are "mostly security theater," and there's a reasonable argument for that, but the default is full trust, full access.</p>
+<p>For personal workstations working on your own codebases, this is probably fine. For shared environments, CI pipelines, or situations where you're working with sensitive data, you'll need to build your own permission extension or run Pi in a container.</p>
+<p>If you need safety rails out of the box, Pi is not the right tool today.</p>
+<h3 id="no-feature-parity-without-extension-work">No Feature Parity Without Extension Work</h3>
+<p>The features Pi omits (MCP, plan mode, sub-agents, background process management) are useful in many workflows. Pi's answer is "build it yourself via extensions," which is a valid engineering answer but requires real investment. If you need Playwright automation or a 26-tool browser DevTools integration on day one, you're either adapting Pi's CLI-wrapper approach or giving up the feature.</p>
+<p>The extensions ecosystem is growing, but it's nowhere near the size of Claude Code's built-in toolset. For teams adopting a tool without time to customize it, this is a real constraint.</p>
+<h3 id="terminal-only-no-ide-integration">Terminal-Only, No IDE Integration</h3>
+<p>Pi has no VS Code extension, no JetBrains plugin, no sidebar integration. It lives entirely in the terminal. For developers who work primarily in a terminal this is no loss, but for teams where the editor is the primary workflow surface, Pi doesn't slot in naturally.</p>
+<h3 id="documentation-and-community-size">Documentation and Community Size</h3>
+<p>Pi is an MIT-licensed project from a single company (Earendil Inc.) with a Discord community and GitHub issue tracker. It's newer and smaller than Claude Code or Cursor. Documentation is solid for core features but thinner for edge cases. If you hit an unusual problem, you're more likely to need to read source code than find a StackOverflow answer.</p>
+<h2 id="who-should-try-pi">Who Should Try Pi</h2>
+<p>Pi rewards engineers who:</p>
+<ul><li><strong>Value context control</strong>&nbsp;— you've already thought about what enters your model's context window and want to manage it deliberately</li>
+
+<li><strong>Work primarily in the terminal</strong>&nbsp;— the TUI is capable, but there's no GUI escape hatch</li>
+
+<li><strong>Are willing to build extensions</strong>&nbsp;— Pi's power scales with your willingness to customize it</li>
+
+<li><strong>Use multiple LLM providers</strong>&nbsp;— the multi-provider support is genuinely strong and mid-session switching is smooth</li>
+
+<li><strong>Want to understand their agent</strong>&nbsp;— Pi's small, readable codebase and minimal system prompt make it the most inspectable option in the space</li>
+</ul>
+<p>Pi is probably not the right fit if you need a managed, low-configuration experience, work in an IDE-first workflow, or rely on MCP servers without wanting to invest in adapting them to Pi's CLI-tool model.</p>
+<h2 id="trade-offs-summary">Trade-offs Summary</h2>
+<figure class="wp-block-table"><table><thead><tr><th>Area</th><th>Pi's Approach</th><th>Trade-off</th></tr></thead><tbody><tr><td>System prompt</td><td>~1,000 tokens, fully visible</td><td>Less model guidance; you control the rest</td></tr><tr><td>Toolset</td><td>4 core tools (read, write, edit, bash)</td><td>Minimal overhead; capabilities via bash and extensions</td></tr><tr><td>MCP</td><td>Not built-in</td><td>CLI-tool alternative saves tokens; requires upfront work</td></tr><tr><td>Sub-agents</td><td>Not built-in</td><td>Spawn via bash; full output visibility</td></tr><tr><td>Plan mode</td><td>Not built-in</td><td>Write PLAN.md; persistent and inspectable</td></tr><tr><td>Permissions</td><td>None by default</td><td>Full control; no safety rails</td></tr><tr><td>Sessions</td><td>Tree-structured, shareable</td><td>Richer history; steeper mental model</td></tr><tr><td>Multi-provider</td><td>15+ providers, mid-session switching</td><td>Best-in-class; cross-provider handoff is lossy by necessity</td></tr><tr><td>Extensibility</td><td>TypeScript modules</td><td>Very powerful; requires investment to unlock</td></tr></tbody></table></figure>
+<h2 id="getting-started">Getting Started</h2>
+<pre class="wp-block-code"><code><em># Install</em>
+curl -fsSL https://pi.dev/install.sh | sh
+
+<em># Run in your project</em>
+cd your-project
+pi
+
+<em># Set your API key first (or use /login for subscription providers)</em>
+export ANTHROPIC_API_KEY=sk-...
+</code></pre>
+<p>The&nbsp;<a href="https://pi.dev/docs/latest/quickstart" target="_blank" rel="noopener nofollow" title="">quickstart docs</a>&nbsp;cover first-run setup, provider authentication, and basic usage. Mario Zechner's&nbsp;<a href="https://mariozechner.at/posts/2025-11-30-pi-coding-agent/" target="_blank" rel="noopener nofollow" title="">original blog post</a>&nbsp;goes deep on the architectural decisions behind pi-ai, pi-tui, and the core agent, and is worth reading if you want to understand the project's design from first principles.</p>
+<h2 id="final-thought">Final Thought</h2>
+<p>Pi is a deliberate counterargument to the direction most coding agents are heading. It trades features for control, and complexity for inspectability. That's a reasonable bet if your pain with existing agents is that they make too many decisions for you — hiding context, injecting unknown tokens, running sub-agents you can't observe.</p>
+<p>If your pain is that you want a capable, well-maintained, fully-featured product that just works, Pi will require more from you than you might want to give.</p>
+<p>The honest answer is that neither approach is universally correct. Your context determines which one fits.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"What is malleable is always superior to that which is immovable."-Lao Tzu</div>

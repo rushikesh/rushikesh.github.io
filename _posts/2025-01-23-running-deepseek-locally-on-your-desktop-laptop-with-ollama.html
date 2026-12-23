@@ -1,0 +1,64 @@
+---
+title: "Running DeepSeek Locally on your desktop/laptop with Ollama"
+date: 2025-01-23 05:13:00 -0800
+categories: ["tech"]
+tags: ["ai", "API", "apple silicon", "artificial intelligence", "command line", "deep learning", "deepseek", "development", "Docker", "guide", "Homebrew", "installation", "integration", "large language model", "llm", "local", "m1", "m2", "mac", "machine learning", "macOS", "Model", "natural language processing", "nlp", "offline", "ollama", "ollama-webui-lite", "open source", "open webui", "programming", "Python", "quantization", "rest api", "self-hosted", "software", "terminal", "troubleshooting", "tutorial", "web ui"]
+wp_id: 3509
+render_with_liquid: false
+---
+<p>DeepSeek, a powerful open-source LLM, can be easily run locally on your desktop/laptop using Ollama. I'm using an M1 MacBook Pro with 32GB. Ollama simplifies the process of running large language models, handling dependencies and providing a consistent interface. This guide will walk you through installing DeepSeek via Ollama, making it accessible with just a few commands.</p>
+<h2>Prerequisites For Mac</h2>
+<ul><li><strong>Homebrew (Recommended):</strong> While not strictly required for Ollama itself, Homebrew is highly recommended for managing other dependencies you might need down the line. If you don’t have it, install it from the command line:
+<pre><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code></pre>
+</li>
+</ul>
+<h2>1. Installing Ollama</h2>
+<p>The easiest way to install Ollama is by going to the <a href="https://ollama.com/">Ollama website</a> and picking the binary for your OS. For macOS, I prefer installing things with Homebrew:</p>
+<pre class="wp-block-code"><code><code>brew install ollama</code></code></pre>
+<figure class="wp-block-image aligncenter is-resized"><a href="https://ollama.com/download" target="_blank" rel="noreferrer noopener"><img loading="lazy" src="/wp-content/uploads/2025/01/DownloadOllama-fs8-1024x997.png" alt="Download Ollama" class="wp-image-3515" width="445" height="432"/></a></figure>
+<h2>2. Run Ollama</h2>
+<p>After the installation is complete, open a new terminal window and type the command:</p>
+<pre class="wp-block-code"><code>ollama serve</code></pre>
+<p>Now the Ollama server is up and listening on http://127.0.0.1:11434</p>
+<h2>3. Downloading the DeepSeek Model</h2>
+<p>Ollama manages the downloading of models for you. You don’t need to manually download the DeepSeek model files. Ollama supports a variety of models and quantization levels. Head over to <a href="https://ollama.com/search" target="_blank" rel="noopener nofollow" title="">https://ollama.com/search</a> and look for deepseek-r1.</p>
+<figure class="wp-block-image aligncenter"><img loading="lazy" src="/wp-content/uploads/2025/01/deepseek-r1-894x1024.png" alt="deepseek-r1" class="wp-image-3516"/></figure>
+<p>On the deepseek-r1 Ollama library page, you can pick the model you want. The higher the number, the more computing power is needed to get the responses in a reasonable timeframe. I am picking the 8b model that is about 5GB in size.</p>
+<pre class="wp-block-code"><code>ollama run deepseek-r1:8b</code></pre>
+<p>Once the installation is done, the deepseek-r1 prompt is ready to serve you.</p>
+<figure class="wp-block-image aligncenter"><img loading="lazy" src="/wp-content/uploads/2025/01/ollama-Run-deepseek-1024x251.png" alt="ollama Run deepseek" class="wp-image-3517"/></figure>
+<h2>4. Install Docker</h2>
+<p>Install Docker Desktop on your machine by downloading the binaries from the <a href="https://www.docker.com/" target="_blank" rel="nofollow noopener">official website.</a></p>
+<h2>5. Installing Open WebUI</h2>
+<p><a href="https://docs.openwebui.com/" target="_blank" rel="nofollow noopener">Open WebUI</a> is an extensible, self-hosted AI interface that adapts to your workflow, all while operating entirely offline.</p>
+<p>Open a new terminal and run the following:</p>
+<pre class="wp-block-code"><code>docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main</code></pre>
+<figure class="wp-block-image aligncenter"><img loading="lazy" src="/wp-content/uploads/2025/01/docker-open-web-ui-1024x369.png" alt="docker open web ui" class="wp-image-3518"/></figure>
+<h2>6. Running Open Web UI from Docker</h2>
+<p>From your Docker Desktop, click on the Open-webui container and run it. Now the Open-WebUI is ready to serve you with the deepseek-r1 model at <a href="http://localhost:3000/">http://localhost:3000/</a></p>
+<figure class="wp-block-image aligncenter"><img loading="lazy" src="/wp-content/uploads/2025/01/docker-desktop-1024x616.png" alt="docker desktop" class="wp-image-3519"/></figure>
+<h2>7. Open Web UI on Local machine</h2>
+<p>From the docker desktop you would know which port the Open Web UI is serving on, here is the screen you would see the very first time. It asks you to enter name, email and password. The login is strictly local, no emails or other information are being harvested. The login is required to protect your Ollama and external APIs from unauthorized access. If you want to run a version without authentication, there is ollama-webui-lite that's designed to work without a backend (direct browser client -&gt; Ollama API).</p>
+<figure class="wp-block-image aligncenter"><img loading="lazy" src="/wp-content/uploads/2025/01/open-web-ui-first-run-screen-1024x822.png" alt="open web ui first run screen" class="wp-image-3520"/></figure>
+<p>Once the admin account creation is done, a release notes screen is displayed, get past that and you are ready to chat with deepseek.</p>
+<figure class="wp-block-image aligncenter"><img loading="lazy" src="/wp-content/uploads/2025/01/Open-web-ui-interface-1024x953.png" alt="Open web ui interface" class="wp-image-3521"/></figure>
+<h2>8. Using DeepSeek in your Applications</h2>
+<p>Ollama also provides a REST API for interacting with models programmatically. This allows you to easily integrate DeepSeek into your applications.</p>
+<ol><li><strong>Start Ollama:</strong> Make sure Ollama is running (you might have it running already from the previous step, or start it with <code>ollama serve</code>).</li>
+
+<li><strong>Send a request:</strong> You can use <code>curl</code> or any other HTTP client to send requests to the Ollama API. Here’s an example using <code>curl</code>:
+<pre><code>curl http://localhost:11434/api/generate -d '{ "model": "deepseek-r1:8b", "prompt": "What is AI" }'</code></pre>
+<p>This will send a request to Ollama to generate text based on the specified model and prompt. The response will be in JSON format.</p>
+<figure><img loading="lazy" class="aligncenter size-large wp-image-3523" src="/wp-content/uploads/2025/01/Curl-Ollama-fs8-1024x442.png" alt="Curl Ollama" width="750" height="324"></figure><p></p>
+</li>
+</ol>
+<h2>Troubleshooting</h2>
+<ul><li><strong>Model Not Found:</strong> Double-check the model name you are using with <code>ollama pull</code> and <code>ollama run</code>. Refer to the Ollama website for the correct model names.</li>
+
+<li><strong>Port Conflicts:</strong> If port 11434 is already in use, you can configure Ollama to use a different port. Check the Ollama documentation for details.</li>
+
+<li><strong>Resource Issues:</strong> Running large language models can be resource-intensive. If you encounter performance issues or out-of-memory errors, consider using a smaller quantized model.</li>
+</ul>
+<h2>Conclusion</h2>
+<p>Ollama significantly simplifies the process of running DeepSeek and other LLMs locally. With just a few commands, you can have DeepSeek up and running on your MacBook Pro, ready for interactive use or integration into your applications. Ollama’s API makes incorporating LLMs into your projects seamless and efficient. This approach is much simpler than manually managing models and dependencies, making DeepSeek accessible to a wider audience. Remember to consult the <a href="https://ollama.com/">Ollama documentation</a> for the most up-to-date information and advanced configuration options.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“The future is here, only if you can see it.”-Rushi</div>

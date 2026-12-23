@@ -1,0 +1,73 @@
+---
+title: "CBOR: Concise Binary Object Representation"
+date: 2020-01-02 06:15:52 -0800
+categories: ["java", "javascript", "tech"]
+tags: ["binary format", "cbor", "code", "Concise Binary Object Representation", "cwt", "decoding", "encoding", "json", "RFC 7049", "RFC 8152", "RFC 8392"]
+wp_id: 3354
+render_with_liquid: false
+---
+<p>The <a href="https://cbor.io/" rel="noopener" target="_blank">Concise Binary Object Representation (CBOR)</a> is a data format whose design goals include the possibility of extremely small code size, fairly small message size, and extensibility without the need for version negotiation.<br />
+CBOR is defined in an Internet Standards Document, <a href="https://cbor.io/spec.html" rel="noopener" target="_blank">RFC 7049</a>. The format has been designed to be stable for decades.</p>
+<p><strong>The objectives of CBOR, roughly in decreasing order of importance,are:</strong></p>
+<ol>
+<li>The representation must be able to unambiguously encode most common data formats used in Internet standards.</li>
+<li>The code for an encoder or decoder must be able to be compact in order to support systems with very limited memory, processor power, and instruction sets.</li>
+<li>Data must be able to be decoded without a schema description.</li>
+<li>The serialization must be reasonably compact, but data compactness is secondary to code compactness for the encoder and decoder.</li>
+<li>The format must be applicable to both constrained nodes and high-volume applications.</li>
+<li>The format must support all JSON data types for conversion to and from JSON.</li>
+<li>The format must be extensible, and the extended data must be decodable by earlier decoders.</li>
+</ol>
+<p><strong>In the context of JSON data format:</strong></p>
+<ul>
+<li>JSON falls short when we have to send binary data.</li>
+<li>We typically have to base64 encode the binary data to be sent in the JSON payload, this typically adds extra size to the data (about 1/3).</li>
+<li>The receiver needs to have a prior knowledge of incoming data so that they can base64 decode the string in the payload.</li>
+</ul>
+<p><strong>CBOR is compact(less bytes for same representation) and faster(encoding and decoding time) than JSON.</strong><br />
+Example:<br />
+The following JSON data takes 55 bytes.</p>
+<pre><code class="language-json">{"name":"rushi","email":"admin@rushis.com","zip":75001}</code></pre>
+<p>When encoded using CBOR, it takes 44 bytes.<br />
+Here is the <a href="http://cbor.me/" rel="noopener" target="_blank">CBOR playground</a> to explore more.</p>
+<pre><code class="language-plaintext">A3646E616D6565727573686965656D61696C7061646D696E407275736869732E636F6D637A69701A000124F9</code></pre>
+<p>Breaking the above representation down:</p>
+<pre><code class="language-plaintext">A3                                     # map(3)
+   64                                  # text(4)
+      6E616D65                         # "name"
+   65                                  # text(5)
+      7275736869                       # "rushi"
+   65                                  # text(5)
+      656D61696C                       # "email"
+   70                                  # text(16)
+      61646D696E407275736869732E636F6D # "admin@rushis.com"
+   63                                  # text(3)
+      7A6970                           # "zip"
+   1A 000124F9                         # unsigned(75001)</code></pre>
+<p><strong>Pefer CBOR over JSON When you have the following:</strong></p>
+<ul>
+<li>Payload is more than 2KB</li>
+<li>Payload has binary data.</li>
+<li>When data-payload readability over the network is not a constraint.</li>
+</ul>
+<p>There are <a href="http://cbor.io/impls.html" rel="noopener" target="_blank">libraries available for most languages</a> and incorporating CBOR in-place for JSON data-interchange should not take more than few minutes to modify your existing code. Simply put, CBOR can be used as a binary drop-in replacement for JSON.</p>
+<p><strong>For example, folks already using Jackson library for Java can do the following:<br />
+</strong><br />
+Jackson (Java) data format module that supports reading and writing CBOR ("Concise Binary Object Representation") encoded data. Module extends standard Jackson streaming API (JsonFactory, JsonParser, JsonGenerator), and as such works seamlessly with all the higher level data abstractions (data binding, tree model, and pluggable extensions).</p>
+<pre><code class="language-java">CBORFactory f = new CBORFactory();
+ObjectMapper mapper = new ObjectMapper(f);
+// and then read/write data as usual
+SomeType value = ...;
+byte[] cborData = mapper.writeValueAsBytes(value);
+SomeType otherValue = mapper.readValue(cborData, SomeType.class);</code></pre>
+<p><strong>Typical Javascript Front-end code:</strong></p>
+<pre><code class="language-javascript">// https://github.com/paroga/cbor-js
+// Include cbor.js in your or HTML page:
+// &lt;script src="path/to/cbor.js" type="text/javascript"&gt;&lt;/script&gt;
+
+// Then you can use it via the CBOR-object in your code:
+
+var initial = { Hello: "World" };
+var encoded = CBOR.encode(initial);
+var decoded = CBOR.decode(encoded);</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“If you do not know how to ask the right question, you discover nothing.”<br /> -W. Edward Deming</div>

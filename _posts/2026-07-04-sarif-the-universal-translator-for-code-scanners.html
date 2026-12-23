@@ -1,0 +1,192 @@
+---
+title: "SARIF: The Universal Translator for Code Scanners"
+date: 2026-07-04 06:09:35 -0800
+categories: ["tech"]
+tags: ["application security", "Azure DevOps", "ci/cd", "code scanning", "CodeQL", "DevSecOps", "ESLint", "GitHub Actions", "GitHub Code Scanning", "json", "OASIS", "SARIF", "SAST", "security tooling", "Semgrep", "static analysis", "Trivy", "VS Code"]
+wp_id: 4008
+render_with_liquid: false
+---
+<p><em>Your security tools all speak different languages. SARIF makes them speak one.</em></p>
+<h2>Table of Contents</h2>
+<ul><li><a href="#the-problem">The Problem</a></li>
+
+<li><a href="#what-is-sarif">What Is SARIF?</a></li>
+
+<li><a href="#why-should-you-care">Why Should You Care?</a><ul><li><a href="#1-one-format-many-tools">1. One format, many tools</a></li>
+
+<li><a href="#2-swap-tools-without-breaking-your-pipeline">2. Swap tools without breaking your pipeline</a></li>
+
+<li><a href="#3-findings-show-up-where-developers-already-work">3. Findings show up where developers already work</a></li>
+
+<li><a href="#4-rich-precise-information">4. Rich, precise information</a></li>
+
+<li><a href="#5-better-auditing-and-compliance">5. Better auditing and compliance</a></li>
+</ul>
+</li>
+
+<li><a href="#how-does-it-work">How Does It Work?</a><ul><li><a href="#the-anatomy-of-a-sarif-file">The anatomy of a SARIF file</a></li>
+
+<li><a href="#a-real-tiny-example">A real (tiny) example</a></li>
+
+<li><a href="#step-1-produce-sarif">Step 1: Produce SARIF</a></li>
+
+<li><a href="#step-2-consume-sarif">Step 2: Consume SARIF</a></li>
+
+<li><a href="#the-big-picture">The big picture</a></li>
+</ul>
+</li>
+
+<li><a href="#pro-tips">Pro Tips</a></li>
+
+<li><a href="#wrapping-up">Wrapping Up</a></li>
+</ul>
+<h2 id="the-problem">The Problem</h2>
+<p>Picture a typical engineering team. They run a linter for code style, a SAST tool for security bugs, a secrets scanner, a container scanner, and maybe an infrastructure-as-code checker.</p>
+<p>Five tools. Five output formats. One tool spits out XML, another prints colorful terminal text, a third invents its own JSON structure. Every time you want to see "all the problems in this repo" in one place, someone has to write glue code to parse each format.</p>
+<p>Then you swap one tool for a better one, and the glue breaks.</p>
+<p>This is the mess <strong>SARIF</strong> was built to clean up.</p>
+<h2 id="what-is-sarif">What Is SARIF?</h2>
+<p><strong>SARIF</strong> stands for <strong>Static Analysis Results Interchange Format</strong>. It's an open standard, based on JSON, that defines one common way for analysis tools to report what they found.</p>
+<p>Think of it like a <strong>shipping container</strong> for code findings. It doesn't matter what's inside or which factory packed it. Every container has the same shape, so every crane, truck, and ship in the world can handle it.</p>
+<p>A few quick facts:</p>
+<ul><li>It's an official <strong>OASIS standard</strong>. Version <strong>2.1.0</strong> became a standard in March 2020 and is the version you'll see almost everywhere today.</li>
+
+<li>It was driven largely by Microsoft, with contributions from GitHub (via Semmle), and many other tool vendors.</li>
+
+<li>Files usually end in <code>.sarif</code> (or <code>.sarif.json</code>).</li>
+
+<li>Work continues on the next revisions (2.2, with a broader 3.0 on the horizon), but 2.1.0 is what tools support right now.</li>
+</ul>
+<p>In one sentence: <strong>SARIF is the agreed-upon answer to "How should a tool tell me what's wrong with my code?"</strong></p>
+<h2 id="why-should-you-care">Why Should You Care?</h2>
+<h3 id="1-one-format-many-tools">1. One format, many tools</h3>
+<p>Your linter, your security scanner, and your dependency checker can all produce SARIF. Anything that reads SARIF can now read all of them. No more custom parsers.</p>
+<h3 id="2-swap-tools-without-breaking-your-pipeline">2. Swap tools without breaking your pipeline</h3>
+<p>Want to replace Scanner A with Scanner B? If both emit SARIF, your dashboards, CI checks, and reports keep working. The format is the contract, not the tool.</p>
+<h3 id="3-findings-show-up-where-developers-already-work">3. Findings show up where developers already work</h3>
+<p>This is the real magic. Platforms like <strong>GitHub Code Scanning</strong> and <strong>Azure DevOps</strong>, and editors like <strong>VS Code</strong> (via the SARIF Viewer extension), understand SARIF natively. Upload a file and the findings appear as annotations right on the lines of code, inside pull requests.</p>
+<p>Developers fix what they can see. SARIF puts problems in front of their eyes.</p>
+<h3 id="4-rich-precise-information">4. Rich, precise information</h3>
+<p>SARIF isn't just "error on line 42." It can carry:</p>
+<ul><li>The exact file, line, and column range</li>
+
+<li>The rule that was violated, with a description and a help link</li>
+
+<li>Severity levels</li>
+
+<li>Code flows (the step-by-step path a tainted input travels through your code)</li>
+
+<li>Suggested fixes</li>
+
+<li>Fingerprints to track the same issue across runs, so you know what's new versus what's old</li>
+</ul>
+<h3 id="5-better-auditing-and-compliance">5. Better auditing and compliance</h3>
+<p>A standardized, machine-readable record of every scan is exactly what auditors and security teams love. Archive the files, compare them over time, and prove what was checked.</p>
+<h2 id="how-does-it-work">How Does It Work?</h2>
+<h3 id="the-anatomy-of-a-sarif-file">The anatomy of a SARIF file</h3>
+<p>At its core, a SARIF file is a nested JSON structure. Here's the mental model:</p>
+<pre class="wp-block-code"><code>SARIF log
+└── runs&#91;]              → one entry per tool execution
+    ├── tool            → who ran the scan (name, version, rules)
+    └── results&#91;]       → what it found
+        ├── ruleId      → which rule was broken
+        ├── level       → error / warning / note
+        ├── message     → human-readable explanation
+        └── locations&#91;] → where in the code</code></pre>
+<p>That's it. A log contains runs. Each run has a tool and its results.</p>
+<h3 id="a-real-tiny-example">A real (tiny) example</h3>
+<p>Here's a complete, valid SARIF file reporting one hardcoded password:</p>
+<pre class="wp-block-code"><code>{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": &#91;
+    {
+      "tool": {
+        "driver": {
+          "name": "SuperScanner",
+          "version": "1.0.0",
+          "rules": &#91;
+            {
+              "id": "SEC001",
+              "shortDescription": { "text": "Hardcoded password" },
+              "helpUri": "https://example.com/rules/SEC001"
+            }
+          ]
+        }
+      },
+      "results": &#91;
+        {
+          "ruleId": "SEC001",
+          "level": "error",
+          "message": { "text": "Password is hardcoded in source code." },
+          "locations": &#91;
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "src/config.py" },
+                "region": { "startLine": 12, "startColumn": 5 }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre>
+<p>Read it top to bottom and it tells a clear story: <em>SuperScanner v1.0.0 ran, it checks for hardcoded passwords, and it found one in </em><code>src/config.py</code><em> at line 12.</em></p>
+<p>Notice how the rule is defined once in <code>tool.driver.rules</code> and then referenced by <code>ruleId</code> in each result. If a scan finds the same issue 500 times, the rule description isn't repeated 500 times. Neat and compact.</p>
+<h3 id="step-1-produce-sarif">Step 1: Produce SARIF</h3>
+<p>Most modern tools already support SARIF output, usually with a single flag:</p>
+<pre class="wp-block-code"><code># Semgrep
+semgrep scan --config auto --sarif --output results.sarif
+
+# Trivy (containers, dependencies, IaC)
+trivy fs --format sarif --output results.sarif .
+
+# ESLint (with Microsoft's SARIF formatter)
+npx eslint . --format @microsoft/eslint-formatter-sarif --output-file results.sarif</code></pre>
+<p>CodeQL, Checkov, Snyk, and many others offer similar options. Check your tool's docs for "SARIF" and you'll likely find it.</p>
+<h3 id="step-2-consume-sarif">Step 2: Consume SARIF</h3>
+<p>Once you have the file, send it somewhere useful. The most popular destination is GitHub Code Scanning. In a GitHub Actions workflow, it takes just a few lines:</p>
+<pre class="wp-block-code"><code>permissions:
+  security-events: write
+
+steps:
+  - uses: actions/checkout@v4
+
+  - name: Run scanner
+    run: semgrep scan --config auto --sarif --output results.sarif
+
+  - name: Upload SARIF to GitHub
+    uses: github/codeql-action/upload-sarif@v3
+    with:
+      sarif_file: results.sarif</code></pre>
+<p>Now every finding appears in the repository's <strong>Security</strong> tab and as inline comments on pull requests. No custom dashboard required.</p>
+<p>Prefer your editor? Install the <strong>SARIF Viewer</strong> extension in VS Code, open the <code>.sarif</code> file, and click through findings that jump straight to the offending line.</p>
+<h3 id="the-big-picture">The big picture</h3>
+<pre class="wp-block-code"><code> Linter ───┐
+ SAST ─────┤                    ┌──► GitHub Code Scanning
+ Secrets ──┼──►  .sarif files ──┼──► VS Code
+ IaC ──────┤                    ├──► Azure DevOps
+ Deps ─────┘                    └──► Your own dashboards / reports</code></pre>
+<p>Many producers, one format, many consumers. That's the whole idea.</p>
+<h2 id="pro-tips">Pro Tips</h2>
+<ul><li><strong>Validate your files.</strong> If you're generating SARIF yourself, run it through a validator (Microsoft's SARIF SDK includes a multitool for this). A malformed file often fails silently on upload.</li>
+
+<li><strong>Use relative paths.</strong> Keep <code>uri</code> values relative to the repo root so platforms can map findings to the right files.</li>
+
+<li><strong>Include </strong><code>partialFingerprints</code> if you build your own tool. They help platforms recognize the same issue across scans, so fixed bugs close and old bugs don't reappear as "new."</li>
+
+<li><strong>Mind the size limits.</strong> Platforms cap upload sizes and result counts. Very noisy tools may need filtering before upload.</li>
+
+<li><strong>Combine smartly.</strong> You can merge multiple runs into one SARIF file, or upload separate files per tool. Both are valid; pick what keeps your pipeline clean.</li>
+</ul>
+<h2 id="wrapping-up">Wrapping Up</h2>
+<p>SARIF doesn't find bugs. It does something arguably just as valuable: it makes sure that whatever your tools find actually <strong>reaches the people who can fix it</strong>, in a consistent, portable, and precise way.</p>
+<ul><li><strong>What:</strong> A JSON-based open standard for reporting static analysis results.</li>
+
+<li><strong>Why:</strong> To stop the chaos of every tool speaking its own language, and to put findings right where developers work.</li>
+
+<li><strong>How:</strong> Tools emit <code>.sarif</code> files, and platforms like GitHub, Azure DevOps, and VS Code display them.</li>
+</ul>
+<p>If your team runs more than one code analysis tool, SARIF is the easiest win you'll get this quarter. Add the flag, upload the file, and watch the findings show up where they matter.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“Good communication is the bridge between confusion and clarity.”-Anon</div>

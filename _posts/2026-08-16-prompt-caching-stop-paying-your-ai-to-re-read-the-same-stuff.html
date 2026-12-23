@@ -1,0 +1,172 @@
+---
+title: "Prompt Caching: Stop Paying Your AI to Re-Read the Same Stuff"
+date: 2026-08-16 05:26:16 -0800
+categories: ["tech"]
+tags: ["ai", "anthropic", "API", "AWS Bedrock", "Azure OpenAI", "caching", "claude", "context management", "context window", "Cost Optimization", "gemini", "Generative AI", "KV Cache", "latency", "llm", "openai", "prompt caching", "prompt engineering", "RAG"]
+wp_id: 4065
+render_with_liquid: false
+---
+<p>Imagine hiring a brilliant assistant, handing them a 200-page manual, and asking a question. They read all 200 pages, answer, and then promptly forget everything. Next question? They read all 200 pages again. And you pay them by the page.</p>
+<p>That's roughly how large language models (LLMs) work by default. Prompt caching is the fix.</p>
+<h2>Table of Contents</h2>
+<ul><li><a href="#the-what">The What</a></li>
+
+<li><a href="#wait-isnt-this-just-regular-caching">"Wait, Isn't This Just Regular Caching?"</a></li>
+
+<li><a href="#the-why">The Why</a></li>
+
+<li><a href="#the-how">The How</a><ul><li><a href="#the-golden-rule-its-all-about-the-prefix">The golden rule: it's all about the prefix</a></li>
+
+<li><a href="#turning-it-on">Turning it on</a></li>
+</ul>
+</li>
+
+<li><a href="#how-the-big-providers-compare">How the Big Providers Compare</a><ul><li><a href="#anthropic-claude-api">Anthropic (Claude API)</a></li>
+
+<li><a href="#aws-amazon-bedrock">AWS (Amazon Bedrock)</a></li>
+
+<li><a href="#openai-and-azure-openai">OpenAI (and Azure OpenAI)</a></li>
+
+<li><a href="#google-gemini">Google (Gemini)</a></li>
+
+<li><a href="#at-a-glance">At a glance</a></li>
+</ul>
+</li>
+
+<li><a href="#where-the-context-window-fits-in">Where the Context Window Fits In</a><ul><li><a href="#how-the-two-interact">How the two interact</a></li>
+
+<li><a href="#context-window-gotchas">Context window gotchas</a></li>
+</ul>
+</li>
+
+<li><a href="#caveats-and-gotchas">Caveats and Gotchas</a></li>
+
+<li><a href="#when-should-you-use-it">When Should You Use It?</a></li>
+
+<li><a href="#the-bottom-line">The Bottom Line</a></li>
+</ul>
+<h2 id="the-what">The What</h2>
+<p>Every time you send a request to an LLM, the model processes your entire prompt from scratch: the system instructions, any documents, examples, tool definitions, and the conversation so far. It does this even if 95% of the prompt is identical to what you sent ten seconds ago.</p>
+<p><strong>Prompt caching lets the provider remember the processed version of the repeated part of your prompt.</strong> The next time you send a request that starts with that same content, the model skips the heavy lifting for that chunk and jumps straight to the new bit.</p>
+<p>Think of it as a bookmark. Instead of re-reading the manual, the assistant says, "Ah, I've got that one. What's your question?"</p>
+<h2 id="wait-isnt-this-just-regular-caching">"Wait, Isn't This Just Regular Caching?"</h2>
+<p>Not quite. If you've used Redis, a CDN, or memoized a function, you already know the basic idea: save the result of expensive work so you don't redo it. Prompt caching shares that goal but works very differently under the hood.</p>
+<p><strong>It caches the work, not the answer.</strong> A database cache stores the final result: the rows from a query or the rendered page. Ask again and you get the same stored answer. Prompt caching stores the model's internal "understanding" of your prompt (technically, the attention layers' key/value tensors, often called the KV cache). The model still writes a brand-new response every time. Same question, fresh answer, just produced faster and cheaper.</p>
+<p><strong>It matches prefixes, not keys.</strong> A traditional cache is a lookup: the key matches exactly or it doesn't. A prompt cache matches from the start of your prompt and reuses as much as lines up. If the first 40,000 tokens match and the last 200 are new, you get 40,000 tokens of savings.</p>
+<p><strong>Stale data isn't a problem.</strong> The classic headache with database caches is invalidation: knowing when cached data is out of date. With prompt caching, the content itself is the key. Change one character and it's simply a different prompt, so it's a miss. You can never get an outdated result.</p>
+<p><strong>You don't own it.</strong> Your Redis cache sits on your servers, and you can inspect it, size it, and flush it. A prompt cache lives in memory on the provider's GPUs. You can't browse it, you control only how long it lives (within limits), and it disappears on its own.</p>
+<p><strong>It's a billing feature, not infrastructure.</strong> You don't pay for cache servers. You pay different rates per token depending on whether those tokens were written to the cache, read from it, or not cached at all.</p>
+<figure class="wp-block-table"><table><tbody><tr><th></th><th>Traditional cache (DB, Redis, CDN, memoization)</th><th>Prompt cache</th></tr><tr><td>What's stored</td><td>The final result</td><td>The model's intermediate computation</td></tr><tr><td>Output on a hit</td><td>The same stored answer</td><td>A freshly generated answer</td></tr><tr><td>How it matches</td><td>Exact key lookup</td><td>Longest matching prefix</td></tr><tr><td>Stale data risk</td><td>Yes, needs invalidation</td><td>No, any change is a miss</td></tr><tr><td>Who runs it</td><td>You</td><td>The AI provider</td></tr><tr><td>Lifetime</td><td>You decide</td><td>Minutes to hours, set by the provider</td></tr><tr><td>Cost model</td><td>Infrastructure</td><td>Per-token pricing</td></tr></tbody></table></figure>
+<p>One more distinction: <strong>semantic caching</strong> (storing past LLM answers and returning them for similar questions) is something else entirely. That's a traditional cache you build yourself, and it does return old answers. Prompt caching never does.</p>
+<h2 id="the-why">The Why</h2>
+<p>Three reasons, and they're all good ones.</p>
+<p><strong>1. It's dramatically cheaper.</strong> On Anthropic's Claude API, reading tokens from the cache typically costs <strong>10% of the normal input price</strong>, and as little as 2.5% to 5% on the newest models. Writing to the cache the first time costs a little extra (1.25x for a 5-minute cache, 2x for a 1-hour cache), but you earn that back on the very next hit.</p>
+<p>Here's the math for a 50,000-token document you ask 100 questions about (at the standard 10% read rate):</p>
+<figure class="wp-block-table"><table><tbody><tr><th></th><th>Input tokens you pay for (in "full-price equivalents")</th></tr><tr><td>Without caching</td><td>50,000 × 100 = <strong>5,000,000</strong></td></tr><tr><td>With caching</td><td>62,500 (first write) + 99 × 5,000 (reads) = <strong>~557,500</strong></td></tr></tbody></table></figure>
+<p>That's roughly an <strong>89% cut</strong> on the repeated part. Same answers, a fraction of the bill.</p>
+<p><strong>2. It's faster.</strong> Processing a long prompt takes time. Skipping the cached part means the model starts responding sooner, which matters a lot for chatbots, coding agents, and anything a human is waiting on.</p>
+<p><strong>3. It can stretch your rate limits.</strong> On the Claude API, cached reads aren't counted against your input-token rate limit, so the same quota goes further.</p>
+<h2 id="the-how">The How</h2>
+<h3 id="the-golden-rule-its-all-about-the-prefix">The golden rule: it's all about the prefix</h3>
+<p>The cache matches on the <strong>beginning</strong> of your prompt, and the match has to be exact. Change a single character early on and everything after it is a cache miss.</p>
+<p>So the strategy is simple: <strong>put the stable stuff first and the changing stuff last.</strong></p>
+<pre class="wp-block-code"><code>&#91; Tool definitions      ]  &lt;- rarely changes   ┐
+&#91; System prompt         ]  &lt;- rarely changes   ├─ cache this
+&#91; Big document/examples ]  &lt;- rarely changes   ┘
+&#91; Conversation history  ]  &lt;- grows over time
+&#91; The new question      ]  &lt;- changes every time</code></pre>
+<p>A classic way to break your cache: putting a timestamp or a user ID at the top of your system prompt. Every request now looks "new," and you pay full price every time.</p>
+<h3 id="turning-it-on">Turning it on</h3>
+<p>With Claude, you opt in with a <code>cache_control</code> marker, and there are two ways to use it.</p>
+<p><strong>Automatic caching</strong> is the easy mode. Add one <code>cache_control</code> field at the top level of the request, and the API caches everything up to the last cacheable block, moving that point forward as a conversation grows.</p>
+<p><strong>Explicit breakpoints</strong> give you precise control. Put <code>cache_control</code> on a specific block, and everything up to and including that block gets cached:</p>
+<pre class="wp-block-code"><code>import anthropic
+
+client = anthropic.Anthropic()
+
+response = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
+    system=&#91;
+        {"type": "text", "text": "You are a helpful legal assistant."},
+        {
+            "type": "text",
+            "text": LONG_CONTRACT_TEXT,           # the big, reusable part
+            "cache_control": {"type": "ephemeral"} # cache everything up to here
+        },
+    ],
+    messages=&#91;{"role": "user", "content": "What's the termination clause?"}],
+)
+
+print(response.usage)</code></pre>
+<p>Run it twice and check the <code>usage</code> field. The first call shows <code>cache_creation_input_tokens</code> (you wrote to the cache). The second shows <code>cache_read_input_tokens</code> (you hit it). That second number is your savings, showing up in real time.</p>
+<p>Need the cache to live longer? Use <code>{"type": "ephemeral", "ttl": "1h"}</code>. Want to cache tools, instructions, and conversation separately? You get up to 4 breakpoints per request.</p>
+<h2 id="how-the-big-providers-compare">How the Big Providers Compare</h2>
+<p>Every major provider does prompt caching, and they all agree on the fundamentals: <strong>cache the prefix, require an exact match, discount the reads, expire after a while.</strong> Where they differ is how much you control and how you pay.</p>
+<h3 id="anthropic-claude-api">Anthropic (Claude API)</h3>
+<p>Opt-in, either with automatic caching or explicit breakpoints. Caches last 5 minutes by default (refreshed free on every hit) or 1 hour at a higher write price. Writes cost extra and reads are deeply discounted. The upside of opting in: you know exactly what's cached and can predict your bill. The same <code>cache_control</code> syntax works when you use Claude through Google Cloud and Microsoft Foundry.</p>
+<h3 id="aws-amazon-bedrock">AWS (Amazon Bedrock)</h3>
+<p>Bedrock offers two flavors. <strong>Implicit caching</strong> is automatic and best effort, with no guarantee of a hit. <strong>Explicit caching</strong> lets you mark "cache checkpoints" yourself. In Bedrock's Converse API that's a <code>cachePoint</code> block; with the InvokeModel API you use Claude's native <code>cache_control</code>.</p>
+<p>Support depends on the model. Claude models and Amazon's own Nova models support caching (Nova caches automatically), while several other model families on Bedrock don't yet. The default lifetime is 5 minutes, with a 1-hour option on newer Claude models. Caches are isolated per AWS organization rather than per workspace.</p>
+<h3 id="openai-and-azure-openai">OpenAI (and Azure OpenAI)</h3>
+<p>OpenAI went the "it just works" route. Caching is <strong>automatic</strong> for any prompt of 1,024 tokens or more, with no code changes. Discounts vary by model, from 50% on older models up to 90% or more on the newest. Older models charge nothing extra for cache writes. The newest model families add optional explicit breakpoints and do bill for writes.</p>
+<p>You get two levers: <code>prompt_cache_key</code>, which helps route similar requests to the same cache, and <code>prompt_cache_retention</code>, which picks between in-memory retention (roughly 5 to 10 minutes idle, up to an hour) and extended retention of up to 24 hours. Azure OpenAI works much the same way. Its caches aren't shared across Azure subscriptions, and provisioned deployments can get up to a 100% discount on cached input.</p>
+<h3 id="google-gemini">Google (Gemini)</h3>
+<p>Google offers both models side by side. <strong>Implicit caching</strong> is on by default with roughly a 90% discount on hits, but hits aren't guaranteed. <strong>Explicit caching</strong> is the odd one out: you create a named cache object, set its lifetime (1 hour by default), and reference it in later requests. Savings are guaranteed, but you <strong>pay hourly storage</strong> for as long as the cache exists, a bit like renting a locker.</p>
+<h3 id="at-a-glance">At a glance</h3>
+<figure class="wp-block-table"><table><tbody><tr><th></th><th>On by default?</th><th>How you control it</th><th>Typical lifetime</th><th>Extra cost to write?</th><th>Read discount</th></tr><tr><td><strong>Anthropic</strong></td><td>No, opt in</td><td><code>cache_control</code> (automatic or up to 4 breakpoints)</td><td>5 min or 1 hr, refreshed on hit</td><td>Yes (1.25x or 2x)</td><td>~90%, up to 97.5% on newest models</td></tr><tr><td><strong>AWS Bedrock</strong></td><td>Implicit: yes. Explicit: opt in</td><td><code>cachePoint</code> / <code>cache_control</code></td><td>5 min, 1 hr on newer Claude</td><td>Depends on model</td><td>Depends on model</td></tr><tr><td><strong>OpenAI / Azure</strong></td><td>Yes</td><td><code>prompt_cache_key</code>, retention setting</td><td>Minutes, up to 24 hr extended</td><td>Only on newest models</td><td>50% to 95%, by model</td></tr><tr><td><strong>Google Gemini</strong></td><td>Implicit: yes. Explicit: opt in</td><td>Named cache object with TTL</td><td>1 hr default (explicit)</td><td>Explicit adds hourly storage</td><td>~90% on 2.5+</td></tr></tbody></table></figure>
+<p>Pricing and limits change often, so check each provider's pricing page before you budget.</p>
+<h2 id="where-the-context-window-fits-in">Where the Context Window Fits In</h2>
+<p>Quick refresher: the <strong>context window</strong> is the maximum amount of text a model can work with in one request. Your instructions, documents, conversation history, and the reply it writes all have to fit inside it.</p>
+<p>Prompt caching and the context window are easy to confuse, so here's the one-line version: <strong>caching changes what you pay, not what fits.</strong></p>
+<p>Cached tokens are still in the context window. The model still "sees" every one of them. If your model has a 200,000-token window and you cache a 150,000-token document, you have 50,000 tokens left for the conversation and the answer, exactly as if you hadn't cached anything. The bookmark saves the assistant from re-reading the manual. It doesn't make the desk any bigger.</p>
+<h3 id="how-the-two-interact">How the two interact</h3>
+<p>Think of the cache as a snapshot of the front of your context window. That makes <strong>append-only</strong> conversations ideal: each turn adds new messages to the end, the old part is still an exact match, and you only pay full price for what's new.</p>
+<p>The trouble starts when the window fills up and something has to go. Remove anything near the front and everything after it shifts, so the cache no longer matches. How you trim makes a big difference:</p>
+<figure class="wp-block-table"><table><tbody><tr><th>Strategy for a full context window</th><th>Effect on the cache</th></tr><tr><td><strong>Sliding window</strong> (drop the oldest message every turn)</td><td>The worst case. The start of the prompt changes every turn, so you miss the cache every turn.</td></tr><tr><td><strong>Trim in big chunks, rarely</strong> (drop 30% of history at once)</td><td>One miss when you trim, then hits resume on the new, shorter prefix.</td></tr><tr><td><strong>Summarize, or "compact"</strong> (replace old history with a summary)</td><td>One full cache write for the summary, which then becomes a new stable prefix to cache.</td></tr><tr><td><strong>Clear old tool results</strong> (Claude's context editing)</td><td>Misses from the first cleared item onward. Claude's <code>clear_at_least</code> setting makes sure each clearing frees enough tokens to be worth the miss.</td></tr><tr><td><strong>Pin the top, trim the middle</strong></td><td>If your tools and system prompt have their own cache breakpoint, trimming the conversation leaves that part cached.</td></tr></tbody></table></figure>
+<p>The rule of thumb: <strong>change the context rarely and in large chunks, never a little bit every turn.</strong> OpenAI ran into this in its own Realtime API, where trimming just enough old messages every turn caused frequent misses. It added a <code>retention_ratio</code> setting so developers can drop bigger chunks less often.</p>
+<h3 id="context-window-gotchas">Context window gotchas</h3>
+<p><code>input_tokens</code><strong> can mislead you.</strong> On Claude, the <code>input_tokens</code> field counts only the tokens after your last cache breakpoint, not your whole prompt. Your real context size is <code>cache_read_input_tokens + cache_creation_input_tokens + input_tokens</code>. A dashboard that tracks only <code>input_tokens</code> can show a tiny number right before you hit the context limit.</p>
+<p><strong>Cheap doesn't mean better.</strong> Caching makes it affordable to stuff huge documents into every request, but the model still has to pay attention to all of it. Very long contexts can bury the important details, and caching does nothing for answer quality. Include what's relevant, not everything you can afford.</p>
+<p><strong>Long contexts are still slower to answer.</strong> Caching cuts the wait before the first word appears, but the model still looks across the entire context as it writes each word. A 500,000-token context will usually produce its answer more slowly than a 5,000-token one, cached or not.</p>
+<p><strong>Long-context pricing tiers still apply.</strong> Some providers charge higher per-token rates once a prompt passes a size threshold (Google's Gemini Pro models above 200,000 tokens, for example). Cached reads above that threshold are discounted from the higher rate.</p>
+<p><strong>Retrieved content in the wrong place kills the cache.</strong> If your app looks up different documents for each question (often called RAG) and inserts them near the top of the prompt, everything after them is a miss every time. Put the stable material first, then the retrieved documents, then the question.</p>
+<p><strong>Editing the system prompt mid-conversation resets everything.</strong> Add an instruction to the system prompt halfway through a chat and the whole cache is gone, because the system prompt sits near the top. On newer Claude models, you can add a system-role message to the conversation instead, which leaves the cached prefix intact.</p>
+<p><strong>Thinking takes up room too.</strong> On models that reason step by step, earlier "thinking" can stay in the conversation and count toward the context window. Clearing old thinking frees space but breaks the cache from that point. On Claude, a <code>keep</code> setting lets you choose whether cache hits or context space matter more.</p>
+<h2 id="caveats-and-gotchas">Caveats and Gotchas</h2>
+<p>Prompt caching is simple in theory. In practice, these trip people up.</p>
+<p><strong>It fails silently.</strong> If your prompt is below the minimum size, nothing gets cached and you get no error. On Claude the minimum ranges from 512 to 4,096 tokens depending on the model; OpenAI's is 1,024; Gemini's is 1,024 or 4,096 depending on the model. Always check the usage fields in the response to confirm you're actually getting hits.</p>
+<p><strong>"Exact" really means exact.</strong> An extra space, a reordered tool list, or a different image breaks the match. A sneaky one: some languages (Go and Swift, for example) can shuffle JSON key order when serializing, which silently changes your prompt. On Claude, changing settings like <code>tool_choice</code>, thinking configuration, or effort level can also invalidate parts of the cache.</p>
+<p><strong>The clock starts early.</strong> Claude's cache lifetime is measured from the start of a request, not the end of the response. If a response takes 4 minutes to stream, a 5-minute cache leaves you about 1 minute to send the follow-up.</p>
+<p><strong>Parallel requests don't share a fresh cache.</strong> A cache entry only becomes available once the first response starts. If you fire 50 requests at once with the same new prefix, they'll all pay for a cache write. Send one first, then fan out the rest.</p>
+<p><strong>Writes can cost more than they save.</strong> A cache write costs more than a normal request. If a prefix is only ever used once, caching it makes that request more expensive. With Claude's 5-minute cache you break even on the second use; with the 1-hour cache, on the third. With Gemini's explicit caching, factor in the hourly storage fee too.</p>
+<p><strong>Automatic caching is best effort.</strong> Implicit caching on OpenAI, Gemini, and Bedrock can miss even when your prompt is identical, especially at high traffic, because requests may land on different servers. If you need guaranteed savings, use explicit caching where it's offered.</p>
+<p><strong>Caches aren't shared across accounts.</strong> Two different organizations never share a cache, even with identical prompts. On Claude, caches are also separate per workspace within an organization. That's good for privacy, but it means you can't get savings by sending the same prompt from two different accounts.</p>
+<p><strong>Long agent loops can outrun the cache.</strong> On Claude, the cache looks back at most 20 content blocks from your breakpoint to find a previous hit. An agent that adds lots of tool calls per turn can push past that window. Adding a second breakpoint partway through fixes it.</p>
+<p><strong>It only discounts input.</strong> Caching doesn't change output tokens or their price. The response is exactly what you'd get without caching.</p>
+<p><strong>Pro tip: warm it up.</strong> On Claude, you can send a request with <code>max_tokens: 0</code> when your app starts. That loads your system prompt into the cache without generating any output, so your first real user doesn't wait on a cache miss.</p>
+<h2 id="when-should-you-use-it">When Should You Use It?</h2>
+<p>Prompt caching shines whenever a big chunk of your prompt repeats:</p>
+<ul><li><strong>Chatbots</strong> with long system prompts</li>
+
+<li><strong>"Chat with your document"</strong> apps where users ask many questions about the same file</li>
+
+<li><strong>Coding agents</strong> that send the same codebase context over and over</li>
+
+<li><strong>Few-shot prompts</strong> packed with dozens of examples</li>
+
+<li><strong>Multi-turn conversations</strong> where history piles up</li>
+</ul>
+<p>It's not worth much for one-off requests or prompts that are short and constantly changing.</p>
+<h2 id="the-bottom-line">The Bottom Line</h2>
+<p>Prompt caching is about as close to a free lunch as AI development gets. Structure your prompts with the stable parts up front, turn caching on (or confirm your provider does it for you), and watch your costs and latency drop. Your AI assistant still reads the manual once. It just stops charging you full price to read it again.</p>
+<p>Further reading:</p>
+<ul><li>Anthropic: <a href="https://docs.claude.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener nofollow" title="">https://docs.claude.com/en/docs/build-with-claude/prompt-caching</a></li>
+
+<li>Amazon Bedrock: <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html" target="_blank" rel="noopener nofollow" title="">https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html</a></li>
+
+<li>OpenAI: <a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener nofollow" title="">https://developers.openai.com/api/docs/guides/prompt-caching</a></li>
+
+<li>Google Gemini: <a href="https://ai.google.dev/gemini-api/docs/caching" target="_blank" rel="noopener nofollow" title="">https://ai.google.dev/gemini-api/docs/caching</a></li>
+</ul>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“Cache done right saves cash.”-Rushi</div>

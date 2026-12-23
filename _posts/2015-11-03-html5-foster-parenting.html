@@ -1,0 +1,38 @@
+---
+title: "HTML5 Foster Parenting"
+date: 2015-11-03 21:27:53 -0800
+categories: ["tech"]
+tags: ["angular", "foster", "foster parenting", "html5", "specification"]
+wp_id: 2587
+render_with_liquid: false
+---
+<p>Instead of a &lt;td&gt; tag what happens when a custom tag element is placed inside a &lt;tr&gt; tag. I was trying to write a custom directive in angular which was doing the same thing as mentioned above. To my surprise the result was not the desired one. And this is how I accidentally stumbled upon the concept of <strong>HTML5 Foster parenting</strong>. Foster parenting happens when content is misnested in tables.</p>
+<p><a href="http://dev.w3.org/html5/spec-preview/tokenization.html#foster-parenting" target="_blank">http://dev.w3.org/html5/spec-preview/tokenization.html#foster-parenting</a></p>
+<p>Let's look into the code.</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;HTML5 Foster Parenting&lt;/title&gt;
+    &lt;style&gt;
+        table,
+        tr,
+        td {
+            border: 1px solid red;
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;table&gt;
+        &lt;tr&gt;
+            &lt;wth&gt;am I supposed to be here&lt;/wth&gt;
+            &lt;td&gt;i am a td&lt;/td&gt;
+            &lt;td&gt;iam another td&lt;/td&gt;
+        &lt;/tr&gt;
+    &lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p><img loading="lazy" src="/wp-content/uploads/2015/11/foster.png" alt="" title="foster" width="314" height="413" class="aligncenter size-full wp-image-2588" /></p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Keep learning.”<br />
+-Rushi
+</div>

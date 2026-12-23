@@ -1,0 +1,47 @@
+---
+title: "Alibaba Open Code Review"
+date: 2026-06-28 06:49:00 -0800
+categories: ["tech"]
+tags: ["AI code review", "AI code review tool", "AI engineering tools", "AI-assisted development", "Alibaba OCR", "automated code review", "code quality", "code review automation", "code review best practices", "code review workflow", "developer productivity", "GitHub code review", "LLM code review", "secure code review", "software review tools", "static analysis"]
+wp_id: 3994
+render_with_liquid: false
+---
+<p><a href="https://open-codereview.ai/" target="_blank" rel="noopener nofollow" title="">Alibaba Open Code Review (OCR)</a> is an open-source, AI-driven code review tool released by Alibaba under the Apache-2.0 license. Battle-tested internally for over two years by tens of thousands of Alibaba engineers, it is designed to find code defects with high precision and extreme token efficiency compared to general-purpose AI coding agents.</p>
+<h2 id="key-features--architecture">Key Features &amp; Architecture</h2>
+<ul><li><strong>Deterministic + Agent Review</strong>: Decouples rule-driven file selection, line positioning, and scheduling from LLM-based risk analysis to optimize quality, token cost, and speed.</li>
+
+<li><strong>Privacy</strong>: Connect any LLM, keep code and review context fully private, and retain control over where inference runs.</li>
+
+<li><strong>Precise Comment Positioning</strong>: Uses a 3-tier progressive strategy to place findings at exact line numbers and a reflection step to reduce hallucinations and drift.</li>
+
+<li><strong>Multi-Model Protocol Support</strong>: Works with Anthropic Messages, OpenAI Chat Completions, and OpenAI Responses APIs, plus preset providers like Anthropic, OpenAI, DashScope, DeepSeek, and Z.AI.</li>
+
+<li><strong>Effort-Driven Progressive Review</strong>: Lets teams choose low, medium, or high review depth depending on risk, with deeper passes only when the added signal is worth the cost.</li>
+
+<li><strong>Smart Memory Compression</strong>: Uses tiered context partitioning to keep review memory compact enough for deep, large-scale code analysis.</li>
+
+<li><strong>Built-in Review Rules</strong>: Covers 40+ languages and file types with checks for NPEs, thread safety, XSS, SQL injection, and more.</li>
+
+<li><strong>High Precision, Low Noise</strong>: Prioritizes precision over broad recall; Alibaba’s benchmarks reported 33.9% precision versus 7.23% for Claude Code on the same model.</li>
+
+<li><strong>Token Efficiency</strong>: Groups related files into isolated sub-agent review units, using roughly one-ninth the tokens of general-purpose agents.</li>
+
+<li><strong>LLM-Agnostic and Private</strong>: Supports Anthropic Claude, OpenAI, and compatible endpoints, including local models for private deployments.</li>
+</ul>
+<h2 id="quick-start-guide">Quick Start Guide</h2>
+<h3 id="1-installation">1. Installation</h3>
+<p>You can install the global CLI via npm (requires Git 2.41 or newer):</p>
+<pre class="wp-block-code"><code>npm install -g @alibaba-group/open-code-review
+</code></pre>
+<h3 id="2-configuration">2. Configuration</h3>
+<p>Configure your preferred LLM provider and model interactively:</p>
+<pre class="wp-block-code"><code>ocr config provider
+ocr config model
+</code></pre>
+<p>Alternatively, you can use Delegation Mode to route the review through an existing coding agent like Claude Code, Cursor, or Codex without needing a standalone LLM API key.</p>
+<h3 id="3-common-commands">3. Common Commands</h3>
+<p>Run the tool inside your Git repository to output line-level findings and suggested fixes:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Command</th><th>Action</th></tr></thead><tbody><tr><td><code>ocr review</code></td><td>Workspace mode: Reviews all staged, unstaged, and untracked changes.</td></tr><tr><td><code>ocr review --from main --to feature-branch</code></td><td>Branch comparison: Reviews changes since diverging from&nbsp;<code>main</code>.</td></tr><tr><td><code>ocr review --commit &lt;commit_id&gt;</code></td><td>Single commit: Reviews a single commit against its parent.</td></tr><tr><td><code>ocr scan</code></td><td>Full-file scan: Scans the entire repository without needing Git history.</td></tr></tbody></table></figure>
+<p>For advanced setups, the tool natively hooks into CI/CD environments like GitHub Actions and GitLab CI, and includes a Session Viewer to browse and replay review sessions directly in your browser.</p>
+<p>You can find the source code and full documentation on the&nbsp;<a href="https://github.com/alibaba/Alibaba-Open-Code-Review" target="_blank" rel="noopener nofollow" title="">Alibaba Open Code Review GitHub Repository</a>.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Human code review as we know it is dead, AI does few passes of the code, the human is for governance, security, constraints and ownership."-Rushi</div>

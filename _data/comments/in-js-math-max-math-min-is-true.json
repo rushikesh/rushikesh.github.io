@@ -1,0 +1,11 @@
+[
+ {
+  "id": 2507,
+  "parent": 0,
+  "type": "comment",
+  "author": "Madhamanchi Anjaneyulu",
+  "url": "",
+  "date": "2019-05-29 23:08:00 -0800",
+  "html": "<p>why it is returning -infinity and +infinity ?  Any algorithm level explanation is really helpful!</p>\n<p>Is it mean Math.max() lower boundary is fixed i.e, -Infinity not upper boundary?  If we pass any value to the max() method it's not lower than lower boundary value i.e, -Infinity.<br />\nIs it mean Math.min() upper boundary is fixed i.e, +infinity not lower boundary? If we pass any value to the min() method it's not upper than upper boundary value i.e, +Infinity.</p>"
+ }
+]

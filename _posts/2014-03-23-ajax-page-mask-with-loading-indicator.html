@@ -1,0 +1,74 @@
+---
+title: "Ajax Page Mask With Loading Indicator"
+date: 2014-03-23 06:38:55 -0800
+categories: ["tech"]
+tags: ["ajax", "ajax overlay", "css", "indicator", "javascript", "loading", "mask", "overlay"]
+wp_id: 1798
+render_with_liquid: false
+---
+<p>Any web app without ajax calls is hard to imagine. A lot of javascript frameworks provide this solution of ajax page mask and custom loading indicator. Here we see a solution that uses plain css and javascript. The good thing about this solution is, it is completely customizable, from the color of the page mask to the loading indicator.</p>
+<p>css Style:</p>
+<pre><code class="language-css">#loadingScreen{
+	position:"fixed";
+	top:"0";
+	left:"0";
+	right:"0";
+	bottom:"0";
+	z-index:"10000";
+	background-color:"black";
+	opacity:"0.9";
+	display:'none';
+}</code></pre>
+<p>Javascript code:</p>
+<pre><code class="language-javascript">function toggleAjaxMask()
+ {
+	var ele = document.getElementById('loadingScreen');
+	if(ele == null){
+		var ele = document.createElement('div');
+		ele.id = "loadingScreen";
+		var html = '&lt;img style="position:absolute;top:40%;left:45%;" alt="loading"
+                            src="//rushis.com/wp-content/uploads/2014/03/loading.gif" alt="Loading" /&gt;';
+		ele.innerHTML = html;
+		var body = document.getElementsByTagName('body');
+		body[0].appendChild(ele);
+	}
+	ele = document.getElementById('loadingScreen');
+	ele.style.display = ele.style.display=='none' ? 'block' : 'none';
+ }</code></pre>
+<p><script>
+function toggleAjaxMask(){
+}
+function toggleAjaxMask()
+ {
+	var ele = document.getElementById('loadingScreen');
+	if(ele == null){
+		var ele = document.createElement('div');
+		ele.id = "loadingScreen";
+		ele.style.position="fixed";
+		ele.style.top="0";
+		ele.style.left="0";
+		ele.style.right="0";
+		ele.style.bottom="0";
+		ele.style.zIndex="10000";
+		ele.style.backgroundColor="black";
+		ele.style.opacity="0.9";
+		ele.style.display='none'
+		var html = '<a style="position:absolute;top:40%;left:45%;"><img loading="lazy" alt="loading"                    src="/wp-content/uploads/2014/03/loading.gif" alt="Loading" onClick="toggleAjaxMask()"/>Click On Image to Close</a>';
+		ele.innerHTML = html;
+		var body = document.getElementsByTagName('body');
+		body[0].appendChild(ele);
+	}
+	ele = document.getElementById('loadingScreen');
+	if(ele.style.display=='none'){
+		ele.style.display = 'block';
+	}else{
+		ele.style.display = 'none'
+	}
+ }
+</script><br />
+<strong>Click this button to see Ajax mask in action</strong><br />
+<input type="button" value="Toggle Ajax Mask" onClick="toggleAjaxMask()" /></p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">
+"Code it yourself to learn more."<br />
+-Rushi
+</div>

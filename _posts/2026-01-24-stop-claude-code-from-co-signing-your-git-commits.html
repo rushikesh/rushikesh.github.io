@@ -1,0 +1,35 @@
+---
+title: "Stop Claude Code from co-signing your git commits"
+date: 2026-01-24 07:45:00 -0800
+categories: ["tech"]
+tags: ["ai tools", "anthropic", "ci/cd", "Claude Code", "co-authored-by", "commit hygiene", "developer workflow", "git", "git trailers", "github"]
+wp_id: 3777
+render_with_liquid: false
+---
+<p>I like Claude Code, but I don't need it signing its name on every commit I make.</p>
+<p>By default, Claude Code appends a&nbsp;<code>Co-Authored-By: Claude &lt;noreply@anthropic.com&gt;</code>&nbsp;git trailer to every commit message. If you've never noticed it, run&nbsp;<code>git log --format="%b" | grep "Co-Authored"</code>&nbsp;on any repo where you've used it. Go ahead. I'll wait.</p>
+<p>Here's what happens once that trailer is in your history:</p>
+<ul><li><strong>GitHub parses it.</strong>&nbsp;The&nbsp;<code>Co-Authored-By</code>&nbsp;trailer is a&nbsp;<a href="https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors" target="_blank" rel="noopener nofollow" title="">recognized convention</a>. GitHub creates a ghost contributor entry for&nbsp;<code>noreply@anthropic.com</code>, and Claude's avatar shows up in the contributors graph. On a team repo, that looks odd. On an open-source project, it raises questions.</li>
+
+<li><strong><code>git shortlog -sne</code>&nbsp;now includes Claude.</strong>&nbsp;Anyone auditing contribution counts, running bus-factor analysis, or generating changelogs from commit metadata will find an AI listed alongside human authors.</li>
+
+<li><strong>CI/CD pipelines that parse trailers can break.</strong>&nbsp;Some teams use commit trailers for DCO sign-offs, CODEOWNERS validation, or Jira ticket linking. An unexpected trailer from an unrecognized email can trigger failures in hooks or compliance checks.</li>
+
+<li><strong>It's baked into the DAG.</strong>&nbsp;Git commits are SHA-1 (or SHA-256) hashed. Once pushed, that trailer is part of the immutable object. You can't strip it without rewriting history, which means force-pushing, which means annoying everyone on the branch.</li>
+</ul>
+<p>It reminds me of phone cameras that slap "Shot on iPhone" on your photos. Except this is worse because git history is permanent, public, and parsed by automated tools.</p>
+<p>Now imagine if your commit messages also tagged your keyboard brand, your ISP, your monitor model, and your timezone. That's roughly how useful this attribution is. AI coding tools should make you look better, not insert themselves into your repository's permanent record.</p>
+<h2 id="the-fix">The fix</h2>
+<p>Add this to&nbsp;<code>~/.claude/settings.json</code>&nbsp;(global) or&nbsp;<code>.claude/settings.local.json</code>&nbsp;(per-project):</p>
+<pre class="wp-block-code"><code>{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  }
+}
+</code></pre>
+<p>Setting&nbsp;<code>commit</code>&nbsp;to an empty string removes the&nbsp;<code>Co-Authored-By</code>&nbsp;trailer. Setting&nbsp;<code>pr</code>&nbsp;to an empty string removes the "Generated with Claude Code" footer that gets appended to pull request descriptions.</p>
+<p>If you only want to disable one, you can leave the other key out. The schema is straightforward: any non-empty string in&nbsp;<code>commit</code>&nbsp;becomes the trailer text, and any non-empty string in&nbsp;<code>pr</code>&nbsp;becomes the PR footer.</p>
+<p>For teams, drop the&nbsp;<code>.claude/settings.local.json</code>&nbsp;file into your repo root and commit it. Everyone who uses Claude Code on that project picks up the config automatically. No more rogue co-author entries cluttering your&nbsp;<code>git shortlog</code>.</p>
+<p>One last thing: this isn't about hiding that you use AI. It's about keeping your git metadata clean. If your org wants to track AI-assisted commits, do it with a custom trailer like&nbsp;<code>AI-Assisted: true</code>&nbsp;that you control, not one injected by the tool itself.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Good code doesn't need a co-signer. It needs an owner."-Rushi</div>

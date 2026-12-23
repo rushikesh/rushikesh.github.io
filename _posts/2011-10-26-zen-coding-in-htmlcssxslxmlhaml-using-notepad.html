@@ -1,0 +1,45 @@
+---
+title: "Zen Coding in HTML,CSS,XSL,XML,HAML Using Notepad++"
+date: 2011-10-26 04:29:46 -0800
+categories: ["tech"]
+tags: ["code", "coding", "css", "Google", "HAML", "html", "Notepad++", "plugin", "programming", "XML", "XSL", "Zen", "zencoding"]
+wp_id: 1091
+render_with_liquid: false
+---
+<p><a href="http://code.google.com/p/zen-codin" target="_blank">ZenCoding</a> is a fun, fast, intuitive way to write html,css,xsl,xml and haml code. Consider this like the typewriter shorthand system, but only better. This kind of coding style has been around since the <a href="/zen-coding/" target="_blank">late 2009</a>. ZenCoding is possible by adding the plugin for your favorite editor. <a href="http://code.google.com/p/zen-coding/" target="_blank">Check here</a> if your editor has a ZenCoding plugin. I personally use <a href="http://notepad-plus-plus.org/" target="_blank">Notepad++</a> on a daily basis and this blog post specifically targets Notepad++ editor(other editors might behave the exactly same way, but I haven't tried this on other IDE). Download the <a href="http://code.google.com/p/zen-coding/downloads/list" target="_blank">Zencoding plugin</a> from the following location and extract the contents to the Notepad++ plugin folder(default is c:\Program Files\Notepad++\plugins). Restart the editor and you should see the ZenCoding item in the menu bar, this is a fair indication that the plugin installation was successful.</p>
+<p>Open a new file, type the following:</p>
+<pre><code class="language-html">html:5</code></pre>
+<p>and hit <strong>Ctrl+E</strong>, magic isn't it , it outputs the following code:</p>
+<pre><code class="language-xml">&lt;!DOCTYPE HTML&gt;
+&lt;html lang="en-US"&gt;
+&lt;head&gt;
+	&lt;meta charset="UTF-8"&gt;
+	&lt;title&gt;&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+	
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>Hang on we are just getting started here. Now type in the following:</p>
+<pre><code class="language-html">div#content&gt;form:get&gt;input:text[name="userName"]#usrName</code></pre>
+<p>Hit <strong>Ctrl+E</strong>, see the output</p>
+<pre><code class="language-html">&lt;div id="content"&gt;
+	&lt;form action="" method="get"&gt;&lt;input type="text" name="userName" id="usrName" /&gt;&lt;/form&gt;
+&lt;/div&gt;</code></pre>
+<p>By now you should be jumping in joy, for those who need to see more..here is another example</p>
+<pre><code class="language-html">ul&gt;li.listItems$*5</code></pre>
+<p>Hit <strong>Ctrl+E</strong>, see the output</p>
+<pre><code class="language-html">&lt;ul&gt;
+	&lt;li class="listItems1"&gt;&lt;/li&gt;
+	&lt;li class="listItems2"&gt;&lt;/li&gt;
+	&lt;li class="listItems3"&gt;&lt;/li&gt;
+	&lt;li class="listItems4"&gt;&lt;/li&gt;
+	&lt;li class="listItems5"&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+<p><a href="http://code.google.com/p/zen-coding/wiki/ZenHTMLSelectorsEn" target="_blank">Read more here</a> to enhance your zenHtmlSelectors understanding. Also you can open up the ZenCoding.js file in the plugin files to see more of the abbreviations you can use. If you are comfortable with javascript, you can even hack out your own stuff by tweaking this file.<br />
+Links:<br />
+<a href="http://code.google.com/p/zen-coding/" target="_blank">ZenCoding Project Home</a></p>
+<div style="border: 2px solid grey; height: 100%; width: 100%; font-style: italic; display: block;" id="quoteOfthePost">
+"Simplicity and elegance are unpopular because thy require hard work and discipline to achieve and education to be appreciated."<br />
+~Edsger Dijkstra
+</div>

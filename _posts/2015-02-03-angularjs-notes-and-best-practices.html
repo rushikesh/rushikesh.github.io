@@ -1,0 +1,96 @@
+---
+title: "AngularJS Notes and Best Practices"
+date: 2015-02-03 04:17:17 -0800
+categories: ["tech"]
+tags: ["angularjs", "best practices", "controllers", "directioves", "framework", "html", "javascript", "js", "mvc", "notes", "services"]
+wp_id: 2216
+render_with_liquid: false
+---
+<p>AngularJS has grown in popularity over the years. There are a huge number of blogs,videos and tutorials all over the web that delve into finer topics on AngularJS. Here is a list of AngularJS Best Practices and Notes as mentioned on <a href="https://docs.angularjs.org/guide" target="_blank">AngularJS Developer Guide</a></p>
+<style>
+.cstm li{
+            margin: 10px;
+            border-bottom: 1px dotted grey;
+            padding: 5px;
+}
+</style>
+<ol class="cstm">
+<li>
+                <strong>Custom directives to access the DOM</strong>: In Angular, the only place where an application should access the DOM is within directives. This is important because artifacts that access the DOM are hard to test. If you need to access the DOM directly you should write a custom directive for this. The<br />
+                <a href="https://docs.angularjs.org/guide/directive">directives guide</a> explains how to do this.
+            </li>
+<li>
+                AngularJS folks have used an <strong>inline injection annotation</strong> to explicitly specify the dependency of the Controller on the <code><span class="pln">$scope</span></code> service provided by Angular. See the guide on<br />
+                <a href="https://docs.angularjs.org/guide/di">Dependency Injection</a> for more information.
+            </li>
+<li>
+                <strong>Note:</strong> Like other core Angular identifiers, built-in services always start with <code><span class="pln">$</span></code> (e.g. <code><span class="pln">$http</span></code>).
+            </li>
+<li>
+                <strong>Note:</strong> Angular uses<br />
+                <a href="http://misko.hevery.com/2009/02/19/constructor-injection-vs-setter-injection/"><strong>constructor injection</strong></a>.
+            </li>
+<li>
+                <strong>What does it mean to "compile" an HTML template?</strong> For AngularJS, "compilation" means attaching event listeners to the HTML to make it interactive. The reason we use the term "compile" is that the recursive process of attaching directives mirrors the process of compiling source code in<br />
+                <a href="http://en.wikipedia.org/wiki/Compiled_languages">compiled programming languages</a>.</p>
+</li>
+<li>
+                <strong>Best Practice:</strong> Prefer using the dash-delimited format (e.g. <code><span class="pln">ng</span><span class="pun">-</span><span class="pln">bind</span></code> for <code><span class="pln">ngBind</span></code>). If you want to use an HTML validating tool, you can instead use the <code><span class="pln">data</span></code>-prefixed version (e.g.<br />
+                <code><span class="pln">data</span><span class="pun">-</span><span class="pln">ng</span><span class="pun">-</span><span class="pln">bind</span></code> for <code><span class="pln">ngBind</span></code>). The other forms are accepted for legacy reasons but we advise you to avoid them.</p>
+</li>
+<li>
+                <strong>Best Practice:</strong> Prefer using directives via tag name and attributes over comment and class names. Doing so generally makes it easier to determine what directives a given element matches.</p>
+</li>
+<li>
+                <strong>Best Practice:</strong> Comment directives were commonly used in places where the DOM API limits the ability to create directives that spanned multiple elements (e.g. inside <code><span class="tag">&lt;table&gt;</span></code> elements). AngularJS 1.2 introduces <a href="https://docs.angularjs.org/api/ng/directive/ngRepeat" target="_blank"><code><span class="pln">ng</span><span class="pun">-</span><span class="pln">repeat</span><span class="pun">-</span><span class="pln">start</span></code> and <code><span class="pln">ng</span><span class="pun">-</span><span class="pln">repeat</span><span class="pun">-</span><span class="kwd">end</span></code></a> as a better solution to this problem. Developers are encouraged to use this over custom comment directives when possible.</p>
+</li>
+<li>
+                <strong>Best Practice:</strong> Prefer using the definition object over returning a function.</p>
+</li>
+<li>
+                <strong>Best Practice:</strong> In order to avoid collisions with some future standard, it's best to prefix your own directive names. For instance, if you created a <code><span class="tag">&lt;carousel&gt;</span></code> directive, it would be problematic if HTML7 introduced the same element. A two or three letter prefix (e.g. <code><span class="pln">btfCarousel</span></code>) works well. Similarly, do not prefix your own directives with <code><span class="pln">ng</span></code> or they might conflict with directives included in a future version of Angular.</p>
+</li>
+<li>
+                <strong>Best Practice:</strong> Unless your template is very small, it's typically better to break it apart into its own HTML file and load it with the <code><span class="pln">templateUrl</span></code> option.</p>
+</li>
+<li>
+                <strong>When should I use an attribute versus an element?</strong> Use an element when you are creating a component that is in control of the template. The common case for this is when you are creating a Domain-Specific Language for parts of your template. Use an attribute when you are decorating an existing element with new functionality.</p>
+</li>
+<li>
+                <strong>Best Practice:</strong> Use the <code><span class="pln">scope</span></code> option to create isolate scopes when making components that you want to reuse throughout your app.</p>
+</li>
+<li>
+                <strong>Best Practice:</strong> Directives should clean up after themselves. You can use<br />
+                <code><span class="pln">element</span><span class="pun">.</span><span class="pln">on</span><span class="pun">(</span><span class="str">'$destroy'</span><span class="pun">,</span><span class="pln"> </span><span class="pun">...)</span></code> or <code><span class="pln">scope</span><span class="pun">.</span><span class="pln">$on</span><span class="pun">(</span><span class="str">'$destroy'</span><span class="pun">,</span><span class="pln"> </span><span class="pun">...)</span></code> to run a clean-up function when the directive is removed.</p>
+</li>
+<li>
+                <strong>Best Practice:</strong> only use <code><span class="pln">transclude</span><span class="pun">:</span><span class="pln"> </span><span class="kwd">true</span></code> when you want to create a directive that wraps arbitrary content.</p>
+</li>
+<li>
+                <strong>Best Practice:</strong> use <code><span class="pun">&amp;</span><span class="pln">attr</span></code> in the <code><span class="pln">scope</span></code> option when you want your directive to expose an API for binding to behaviors.</p>
+</li>
+<li>
+                <strong>Best Practice:</strong> use <code><span class="pln">controller</span></code> when you want to expose an API to other directives. Otherwise use <code><span class="pln">link</span></code>.
+            </li>
+<li>
+                When bootstrapping, first Angular applies all constant definitions. Then Angular applies configuration blocks in the same order they were registered.
+            </li>
+<li>
+                <strong>Best Practice:</strong> Any operation which can be shared among the instance of directives should be moved to the compile function for performance reasons.
+            </li>
+<li>
+                <strong>Best Practice:</strong> name the factory functions as <code><span class="tag">&lt;serviceId&gt;</span><span class="pln">Factory</span></code> (e.g., apiTokenFactory). While this naming convention is not required, it helps when navigating the codebase or looking at stack traces in the debugger.</p>
+</li>
+<li>
+                <strong>Underscore notation</strong>: The use of the underscore notation (e.g.: <code><span class="pln">_$rootScope_</span></code>) is a convention wide spread in AngularJS community to keep the variable names clean in your tests. That's why the<br />
+                <a href="https://docs.angularjs.org/api/auto/service/$injector"><code><span class="pln">$injector</span></code></a> strips out the leading and the trailing underscores when matching the parameters. The underscore rule applies <strong><em>only</em></strong> if the name starts <strong>and</strong> ends with exactly one underscore, otherwise no replacing happens.</p>
+</li>
+<li>
+<p>                <strong>Best Practice:</strong> If your app will be used only in one locale, it is fine to rely on the default currency symbol. If you anticipate that viewers in other locales might use your app, you should explicitly provide a currency symbol.
+            </li>
+<li>Angular Prefixes <strong>$</strong> and <strong>$$</strong>: To prevent accidental name collisions with your code, Angular prefixes names of public objects with $ and names of private objects with $$. Please do not use the $ or $$ prefix in your code.
+            </li>
+</ol>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“I am betting on AngularJS to grow in popularity just like JQuery.”<br />
+-Rushi
+</div>

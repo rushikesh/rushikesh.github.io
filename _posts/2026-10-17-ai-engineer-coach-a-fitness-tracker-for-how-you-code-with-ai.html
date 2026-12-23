@@ -1,0 +1,110 @@
+---
+title: "AI Engineer Coach: A Fitness Tracker for How You Code With AI"
+date: 2026-10-17 10:22:00 -0800
+categories: ["tech"]
+tags: ["agentic engineering", "AI agents", "ai coding assistant", "AI Engineer Coach", "anti-patterns", "Context Engineering", "developer productivity", "developer tools", "GitHub Copilot", "microsoft", "open source", "prompt engineering", "software development", "VS Code Extension"]
+wp_id: 4090
+render_with_liquid: false
+---
+<p>You track your steps. You track your sleep. But do you know how well you actually work with your AI coding assistant?</p>
+<p>Most developers don't. We fire off prompts, accept suggestions, and move on. Some sessions feel magical, others feel like arguing with a wall, and we rarely stop to ask why.</p>
+<h2>Table of Contents</h2>
+<ul><li><a href="#what-is-it">What is it?</a></li>
+
+<li><a href="#why-does-it-matter">Why does it matter?</a></li>
+
+<li><a href="#how-does-it-work">How does it work?</a><ul><li><a href="#1-observe-what-you-do">1. Observe what you do</a></li>
+
+<li><a href="#2-measure-the-output">2. Measure the output</a></li>
+
+<li><a href="#3-improve-your-habits">3. Improve your habits</a></li>
+
+<li><a href="#4-level-up">4. Level up</a></li>
+</ul>
+</li>
+
+<li><a href="#getting-started">Getting started</a></li>
+
+<li><a href="#a-quick-note-on-privacy">A quick note on privacy</a></li>
+
+<li><a href="#the-bottom-line">The bottom line</a></li>
+</ul>
+<p><strong><a href="https://github.com/microsoft/AI-Engineering-Coach" target="_blank" rel="noopener nofollow" title="">AI Engineer Coach</a></strong> is an open-source project from a group of Microsoft engineers that answers that question. Think of it as a fitness tracker for your AI-assisted coding: it looks at how you work, shows you the patterns, and tells you how to get better.</p>
+<h2 id="what-is-it">What is it?</h2>
+<p>AI Engineer Coach is a <strong>dashboard that analyzes your AI coding assistant usage</strong>. It reads local session logs from GitHub Copilot (VS Code Copilot Chat, GitHub Copilot App, GitHub Copilot CLI, and Xcode), Claude Code (CLI), Codex (Codex CLI), and OpenCode— the logs those tools already save on your computer—and turns them into charts, scores, and practical tips.</p>
+<p>A few things make it stand out:</p>
+<ul><li><strong>It works across tools.</strong> It's built to analyze sessions from any AI coding "harness" (the tool you use to chat with or run an AI agent), not just one product.</li>
+
+<li><strong>Anti-pattern detection:</strong> Checks 45 rules covering prompt quality, context management, session hygiene, tool mastery, and code review habits.</li>
+
+<li><strong>Output &amp; timeline views:</strong> Measures AI-generated code volume by language, model, and workspace, alongside session timelines and coding moments.</li>
+
+<li><strong>Skill discovery &amp; learning:</strong> Flags repeated prompts that can become reusable skills and scores workspace agentic readiness.</li>
+
+<li><strong>It's private by design.</strong> Everything runs locally. It's read-only, never touches your session files, and collects no usage data.</li>
+
+<li><strong>It's free and open source</strong> under the MIT license.</li>
+</ul>
+<p>It runs as a <strong>VS Code extension</strong>, and the same dashboard also works as a canvas inside the <strong>GitHub Copilot app</strong>.</p>
+<blockquote class="wp-block-quote"><p>Worth knowing: it's a community effort by Microsoft employees, not an official Microsoft product, and it's provided as-is.</p>
+</blockquote>
+<h2 id="why-does-it-matter">Why does it matter?</h2>
+<p>AI assistants have changed how code gets written, but most of us picked up our habits by trial and error. That leaves a lot on the table:</p>
+<ul><li><strong>Vague prompts</strong> produce vague code.</li>
+
+<li><strong>Marathon sessions</strong> bloat the AI's context until it loses the plot.</li>
+
+<li><strong>Missing instruction files</strong> mean the AI re-learns your project every time.</li>
+
+<li><strong>Repeated prompts</strong> waste time you could save with a reusable skill.</li>
+</ul>
+<p>You can't fix what you can't see. AI Engineer <code>Coach</code> makes these habits visible, then coaches you on what to change. The goal, in the project's own words: better agentic engineering.</p>
+<h2 id="how-does-it-work">How does it work?</h2>
+<p>The idea is simple: <strong>observe, measure, improve, level up.</strong></p>
+<h3 id="1-observe-what-you-do">1. Observe what you do</h3>
+<p>The <strong>Dashboard</strong> shows practice scores, weekly trends, and daily activity. The <strong>Timeline</strong> lays out every AI session like a Gantt chart, so you can spot overlapping sessions and see how your day actually went.</p>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-timeline.png" alt="Timeline view"/></figure>
+<h3 id="2-measure-the-output">2. Measure the output</h3>
+<p>How much code is AI actually writing for you, and in which languages? The <strong>Output</strong> page breaks down AI-generated code by language, workspace, model, and tool.</p>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-output.png" alt="Code output by language and model"/></figure>
+<p>You can also see how you're consuming premium requests:</p>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-consumption.png" alt="Premium request consumption"/></figure>
+<p>The <strong>Patterns</strong> page adds a 7×24 activity heatmap, showing which projects get your time and whether your AI sessions are creeping into late nights and weekends.</p>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-patterns-projects.png" alt="Activity patterns by project"/></figure>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-patterns-workhours.png" alt="Activity patterns by work hours"/></figure>
+<h3 id="3-improve-your-habits">3. Improve your habits</h3>
+<p>This is where the coaching happens.</p>
+<p><strong>Anti-Patterns</strong> checks your sessions against <strong>45 rules</strong> across five areas: prompt quality, session hygiene, code review, tool mastery, and context management. Each finding comes with a severity, a suggested action, and example prompts. The rules are plain markdown files, so you can edit them or write your own with the built-in Rule Editor and Playground.</p>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-antipatterns.png" alt="Anti-pattern detection"/></figure>
+<p><strong>Skill Finder</strong> spots prompts you keep typing over and over, and suggests turning them into reusable skills (or points you to existing community ones).</p>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-skill-finder.png" alt="Skill Finder"/></figure>
+<p><strong>Context Health</strong> grades how ready your workspace is for AI agents. It audits your AI instruction files, maps your workspace context, runs an "agentic readiness" checklist, and flags where your prompt cache keeps breaking.</p>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-context-quality.png" alt="Context quality score"/></figure>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-context-management.png" alt="Context management"/></figure>
+<h3 id="4-level-up">4. Level up</h3>
+<p>Learning sticks better when it's a game. The <strong>Learning Center</strong> generates quizzes and code-comparison rounds based on <em>your own</em> usage.</p>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-learning.png" alt="Learning Center"/></figure>
+<p><strong>Achievements</strong> award XP with Bronze, Silver, Gold, and Diamond tiers.</p>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-achievements.png" alt="Achievements"/></figure>
+<p><strong>Agentic SDLC</strong> shows where you lean on AI across the software lifecycle, from planning to testing to review.</p>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-sdlc.png" alt="Agentic SDLC view"/></figure>
+<p>And when you're proud of the numbers, <strong>Share</strong> creates a stat card, plus Markdown and JSON exports.</p>
+<figure class="wp-block-image"><img loading="lazy" src="https://raw.githubusercontent.com/microsoft/AI-Engineering-Coach/main/assets/screen-share.png" alt="Share your stats"/></figure>
+<h2 id="getting-started">Getting started</h2>
+<p>The extension isn't on the VS Code Marketplace yet, so you build it yourself. It takes a few minutes.</p>
+<p><strong>Option A: Local build</strong> (needs VS Code, Node.js, and npm)</p>
+<pre class="wp-block-code"><code>git clone https://github.com/microsoft/AI-Engineering-Coach.git
+cd AI-Engineering-Coach
+npm ci
+npm run package
+code --install-extension ai-engineer-coach-*.vsix</code></pre>
+<p>On Windows, if the last command gives you trouble, open the VS Code command palette and run <strong>Extensions: Install from VSIX...</strong> instead.</p>
+<p><strong>Option B: Dev Container</strong> (no local Node.js needed) Clone the repo, open it in VS Code, choose <strong>Reopen in Container</strong>, then run <code>npm ci</code> and <code>npm run package</code> inside the container.</p>
+<p><strong>Then:</strong> open the command palette, run <strong>AI Engineer Coach: Open Dashboard</strong>, and explore from the sidebar.</p>
+<p><strong>Using the GitHub Copilot app instead?</strong> Open the cloned repo as a project in the app, run <code>npm install &amp;&amp; npm run build</code>, and open the <strong>AI Engineer Coach</strong> canvas. A few features (Skill Finder, Learning Center, Level Up, and the AI-powered context review) are hidden there because they rely on VS Code's local language model.</p>
+<h2 id="a-quick-note-on-privacy">A quick note on privacy</h2>
+<p>Session logs can be sensitive, so this matters. The extension is read-only and processes everything on your machine. A handful of optional features (like the "Why?" explanations for anti-patterns or Skill Finder) call GitHub Copilot's model through VS Code, and only when you click them.</p>
+<h2 id="the-bottom-line">The bottom line</h2>
+<p>AI coding assistants are only as good as the way we use them. AI Engineer Coach gives you a mirror: here's how you work, here's what's slowing you down, here's what to try next. If you spend a good part of your day prompting an AI, an hour of setup could pay for itself quickly.</p>
+<p><strong>Check it out:</strong> <a href="https://github.com/microsoft/AI-Engineering-Coach" "="" target="_blank" rel="noopener nofollow">github.com/microsoft/AI-Engineering-Coach</a></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“You can't improve what you don't measure.”-Peter Drucker</div>

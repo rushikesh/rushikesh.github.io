@@ -1,0 +1,11 @@
+[
+ {
+  "id": 2479,
+  "parent": 0,
+  "type": "comment",
+  "author": "Jerry",
+  "url": "",
+  "date": "2018-12-05 23:22:00 -0800",
+  "html": "<p>kindly explain why the !! is mandatory in the code<br />\nwhen I removed one of it, the code didn't run properly again</p>"
+ }
+]

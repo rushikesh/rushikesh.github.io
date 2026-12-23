@@ -1,0 +1,58 @@
+---
+title: "DESIGN.md: a single file for design systems that AI can actually use"
+date: 2026-04-05 11:06:06 -0800
+categories: ["tech"]
+tags: ["accessibility", "AI coding agents", "awesome-list", "design systems", "design tokens", "DESIGN.md", "developer tools", "DTCG", "front-end development", "google labs", "linting", "LLMs", "Markdown", "open source", "Tailwind CSS", "UI consistency", "VoltAgent", "wcag", "yaml"]
+wp_id: 3826
+render_with_liquid: false
+---
+<blockquote class="wp-block-quote"><p><strong>Blurb:</strong>&nbsp;DESIGN.md is an open spec for encoding your visual identity in one repo file: YAML tokens plus Markdown rationale, a CLI for linting (including WCAG contrast) and exporting to Tailwind or DTCG, and a plain-text contract so coding agents stop improvising your design system from scratch.</p>
+</blockquote>
+<h2 id="contents">Contents</h2>
+<ul><li><a href="#what-problem-it-tries-to-fix">What problem it tries to fix</a></li>
+
+<li><a href="#how-the-file-is-structured">How the file is structured</a></li>
+
+<li><a href="#tooling-lint-diff-export-spec">Tooling: lint, diff, export, spec</a></li>
+
+<li><a href="#why-one-file-is-the-right-unit">Why “one file” is the right unit</a></li>
+
+<li><a href="#community-awesome-designmd">Community: Awesome DESIGN.md</a></li>
+
+<li><a href="#status-and-expectations">Status and expectations</a></li>
+</ul>
+<p>When you ask a coding agent to build or tweak a UI, it rarely knows your design system. It might guess a primary color, pick a random radius, or reuse whatever looked fine in the last chat. You end up re-explaining tokens, contrast, and component intent every time, or you accept UI drift.</p>
+<p><a href="https://github.com/google-labs-code/design.md" target="_blank" rel="noopener nofollow" title="">DESIGN.md</a>&nbsp;is an open&nbsp;<strong>format specification</strong>&nbsp;from Google’s&nbsp;<a href="https://github.com/google-labs-code" target="_blank" rel="noopener nofollow" title=""><code>google-labs-code</code></a>&nbsp;org for describing a visual identity so agents can read it consistently: one file, plain text, no lock-in to a single editor or model.</p>
+<h2 id="what-problem-it-tries-to-fix">What problem it tries to fix</h2>
+<p>Agents work best when “what to build” and “how it should feel” live in the repo, not only in Figma exports or tribal knowledge. Without that:</p>
+<ul><li>Colors and type are treated as opaque hex and font names, not as roles (primary headline vs. caption vs. CTA).</li>
+
+<li>Accessibility checks become manual spot review.</li>
+
+<li>Moving the same rules to another repo or tool means re-describing everything.</li>
+</ul>
+<p>DESIGN.md addresses that by combining&nbsp;<strong>normative token values</strong>&nbsp;with&nbsp;<strong>prose that explains intent</strong>, so both humans and agents get numbers&nbsp;<em>and</em>&nbsp;meaning.</p>
+<h2 id="how-the-file-is-structured">How the file is structured</h2>
+<p>A valid&nbsp;<code>DESIGN.md</code>&nbsp;has two layers:</p>
+<ol><li><strong>YAML front matter</strong>&nbsp;at the top (between&nbsp;<code>---</code>&nbsp;fences): machine-readable tokens—<code>colors</code>,&nbsp;<code>typography</code>,&nbsp;<code>rounded</code>,&nbsp;<code>spacing</code>, optional&nbsp;<code>components</code>&nbsp;with properties like&nbsp;<code>backgroundColor</code>,&nbsp;<code>textColor</code>,&nbsp;<code>typography</code>,&nbsp;<code>rounded</code>,&nbsp;<code>padding</code>, and so on. Values can reference other tokens with&nbsp;<code>{colors.primary}</code>&nbsp;style paths.</li>
+
+<li><strong>Markdown body</strong>&nbsp;with&nbsp;<code>##</code>&nbsp;sections: human-readable rationale (overview, palette story, when to use which token). The spec defines a&nbsp;<strong>canonical section order</strong>&nbsp;(Overview, Colors, Typography, Layout, Elevation &amp; Depth, Shapes, Components, Do's and Don'ts). Sections can be omitted, but those that appear should follow that order so tools and agents behave predictably.</li>
+</ol>
+<p>The README’s example makes the idea concrete: tokens say “tertiary is&nbsp;<code>#B8422E</code>”; the prose says it is the sole interaction accent (“Boston Clay”). An agent that consumes both is far less likely to invent a second contradictory accent.</p>
+<h2 id="tooling-lint-diff-export-spec">Tooling: lint, diff, export, spec</h2>
+<p>The project ships an npm CLI as&nbsp;<a href="https://www.npmjs.com/package/@google/design.md" target="_blank" rel="noopener nofollow" title=""><code>@google/design.md</code></a>.</p>
+<p><strong><code>lint</code></strong>&nbsp;validates structure, catches broken token references, flags contrast issues against&nbsp;<strong>WCAG AA</strong>&nbsp;for paired&nbsp;<code>backgroundColor</code>&nbsp;/&nbsp;<code>textColor</code>&nbsp;on components, and emits structured JSON findings agents or CI can act on, not just a pass/fail in the terminal.</p>
+<p><strong><code>diff</code></strong>&nbsp;compares two versions of a design system and reports token-level additions, removals, and changes, plus whether the newer file regressed on lint severity.</p>
+<p><strong><code>export</code></strong>&nbsp;targets real pipelines: Tailwind v3&nbsp;<code>theme.extend</code>&nbsp;JSON, Tailwind v4&nbsp;<code>@theme</code>&nbsp;CSS, and&nbsp;<strong>DTCG</strong>&nbsp;(W3C Design Tokens Format Module) JSON, so the same source file can feed Tailwind-heavy apps or token tooling without maintaining duplicate layouts.</p>
+<p><strong><code>spec</code></strong>&nbsp;dumps the format specification (and optional lint rules), which is useful for stuffing authoritative context into agent prompts instead of paraphrasing from memory.</p>
+<p>There is also a&nbsp;<strong>programmatic API</strong>&nbsp;(<code>import { lint } from '@google/design.md/linter'</code>) if you want reports inside your own scripts or services.</p>
+<h2 id="why-one-file-is-the-right-unit">Why “one file” is the right unit</h2>
+<p>Portability here is literal: check in&nbsp;<code>DESIGN.md</code>, copy it to another product, or attach it to a task. Any tool that reads Markdown and YAML can participate. You are not betting on a proprietary canvas or a single vendor’s “agent memory.” The format is explicitly aimed at&nbsp;<strong>coding agents</strong>—persistent, structured identity they can re-read as the conversation moves on.</p>
+<h2 id="community-awesome-designmd">Community: Awesome DESIGN.md</h2>
+<p><a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener nofollow" title=""><strong>VoltAgent/awesome-design-md</strong></a>&nbsp;is a curated collection of DESIGN.md files inspired by developer-focused websites. Each entry is a drop-in document (and often a small visual preview) you can copy into a repo and adapt, instead of inventing a whole system from zero while you are still learning the format.</p>
+<h2 id="status-and-expectations">Status and expectations</h2>
+<p>The format is&nbsp;<strong><code>alpha</code></strong>. The spec, schema, and CLI are under active development; breaking or additive changes are possible as it matures. That is worth planning for if you adopt it in production pipelines (pin versions, snapshot lint output, or treat exports as reviewed artifacts).</p>
+<p>If you want to try it, the canonical repo is:</p>
+<p><a href="https://github.com/google-labs-code/design.md">https://github.com/google-labs-code/design.md</a></p>
+<p>Clone it, add a&nbsp;<code>DESIGN.md</code>&nbsp;beside your app, run&nbsp;<code>npx @google/design.md lint DESIGN.md</code>, and iterate until the findings look like the system you actually intend. Then keep that file as the contract between design and whatever agent is editing the UI.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"To use AI effectively, onboard your AI as you would a new team member"-Rushi</div>

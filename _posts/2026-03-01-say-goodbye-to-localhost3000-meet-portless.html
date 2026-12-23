@@ -1,0 +1,94 @@
+---
+title: "Say Goodbye to <code>localhost:3000</code> — Meet Portless"
+date: 2026-03-01 10:29:18 -0800
+categories: ["tech"]
+tags: ["AI coding agents", "CLI", "developer experience", "developer tools", "git worktree", "https", "local development", "localhost", "microservices", "node.js", "port conflict", "portless", "reverse proxy", "Vercel", "web development`"]
+wp_id: 3708
+render_with_liquid: false
+---
+<p>If you've ever typed&nbsp;<code>npm run dev</code>, refreshed a browser tab, and found yourself staring at the wrong project — you already know why Portless exists.</p>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul><li><a href="#the-problem-in-plain-terms">The Problem in Plain Terms</a></li>
+
+<li><a href="#what-portless-actually-does">What Portless Actually Does</a></li>
+
+<li><a href="#https-that-doesnt-hurt">HTTPS That Doesn't Hurt</a></li>
+
+<li><a href="#subdomains-for-microservices">Subdomains for Microservices</a></li>
+
+<li><a href="#the-killer-feature-git-worktree-detection">The Killer Feature: Git Worktree Detection</a></li>
+
+<li><a href="#custom-tlds">Custom TLDs</a></li>
+
+<li><a href="#why-this-matters-for-ai-assisted-development">Why This Matters for AI-Assisted Development</a></li>
+
+<li><a href="#getting-started">Getting Started</a></li>
+</ul>
+<p>Local development has a dirty little secret: port numbers are terrible identifiers. They collide, they're impossible to memorize across a microservices stack, and they silently break things like OAuth redirect URIs, CORS allowlists, and browser cookies. Portless replaces all of that with stable, named&nbsp;<code>.localhost</code>&nbsp;URLs — and it takes about ten seconds to set up.</p>
+<h2 id="the-problem-in-plain-terms">The Problem in Plain Terms</h2>
+<p>Most web frameworks default to the same handful of ports. Next.js grabs&nbsp;<code>:3000</code>. Vite takes&nbsp;<code>:5173</code>. Express picks&nbsp;<code>:3000</code>&nbsp;again. The moment you're running two services — or two branches of the same project — you're playing port Tetris. You end up passing&nbsp;<code>--port 3001</code>, updating&nbsp;<code>.env</code>&nbsp;files, and telling your teammates on Slack which port to hit today.</p>
+<p>It gets worse. Cookies scoped to&nbsp;<code>localhost</code>&nbsp;bleed across every app running on that host.&nbsp;<code>localStorage</code>&nbsp;vanishes when a port shifts. Your browser history for&nbsp;<code>localhost:3000</code>&nbsp;becomes an archaeological dig through unrelated projects. And if you're working with AI coding agents, they'll happily hardcode the wrong port number the moment your setup drifts from the default.</p>
+<p>These aren't edge cases. They're the everyday friction tax of modern local development.</p>
+<h2 id="what-portless-actually-does">What Portless Actually Does</h2>
+<p>Portless is a CLI tool that wraps your existing dev commands and routes traffic through a local reverse proxy. Instead of your framework binding to a well-known port, Portless auto-assigns a random port behind the scenes and maps it to a human-readable&nbsp;<code>.localhost</code>&nbsp;hostname.</p>
+<p>The change to your workflow is a single prefix:</p>
+<pre class="wp-block-code"><code>- "dev": "next dev"                  # http://localhost:3000
++ "dev": "portless myapp next dev"   # https://myapp.localhost
+</code></pre>
+<p>Under the hood, Portless runs a reverse proxy on port 1355. Each app registers a route that maps its hostname to its randomly assigned port (drawn from the 4000–4999 range via the&nbsp;<code>PORT</code>&nbsp;environment variable). When your browser requests&nbsp;<code>myapp.localhost</code>, the proxy resolves it and forwards the traffic. The&nbsp;<code>.localhost</code>&nbsp;TLD auto-resolves to&nbsp;<code>127.0.0.1</code>&nbsp;in all modern browsers — no&nbsp;<code>/etc/hosts</code>&nbsp;editing required.</p>
+<pre class="wp-block-code"><code>Browser (myapp.localhost:1355) → Proxy (port 1355) → App (random port)
+</code></pre>
+<p>Most frameworks (Next.js, Express, Nuxt, and others) respect the&nbsp;<code>PORT</code>&nbsp;environment variable natively. For frameworks that ignore it (Vite, Astro, React Router, Angular, Expo), Portless auto-injects the appropriate&nbsp;<code>--port</code>&nbsp;and&nbsp;<code>--host</code>&nbsp;CLI flags so everything just works.</p>
+<h2 id="https-that-doesnt-hurt">HTTPS That Doesn't Hurt</h2>
+<p>Local HTTPS has historically been a gauntlet of&nbsp;<code>mkcert</code>&nbsp;commands, certificate trust dialogs, and framework-specific flags. Portless collapses this to a single one-time step:</p>
+<pre class="wp-block-code"><code>portless proxy start --https
+</code></pre>
+<p>On first run, it generates a local Certificate Authority and server certificates, then prompts once for&nbsp;<code>sudo</code>&nbsp;to trust the CA in your system keychain. After that, every&nbsp;<code>.localhost</code>&nbsp;URL serves over HTTP/2 with TLS — no browser warnings, no per-project configuration.</p>
+<p>This isn't just cosmetic. Browsers cap HTTP/1.1 at six concurrent connections per host, which creates real bottlenecks for dev servers that serve hundreds of unbundled modules. HTTP/2 multiplexes all of them over a single connection, making page loads noticeably faster during development.</p>
+<p>If you prefer to bring your own certs (from&nbsp;<code>mkcert</code>&nbsp;or another tool), that's supported too:</p>
+<pre class="wp-block-code"><code>portless proxy start --cert ./cert.pem --key ./key.pem
+</code></pre>
+<h2 id="subdomains-for-microservices">Subdomains for Microservices</h2>
+<p>When you're running multiple services (an API, a frontend, a docs site), Portless lets you organize them under a shared namespace using subdomains:</p>
+<pre class="wp-block-code"><code>portless api.myapp pnpm start      <em># → https://api.myapp.localhost</em>
+portless docs.myapp next dev       <em># → https://docs.myapp.localhost</em>
+portless myapp next dev            <em># → https://myapp.localhost</em>
+</code></pre>
+<p>Each subdomain gets its own cookie scope and&nbsp;<code>localStorage</code>&nbsp;partition, eliminating the cross-contamination that plagues port-based setups. CORS allowlists and OAuth redirect URIs become stable strings you configure once and never touch again.</p>
+<h2 id="the-killer-feature-git-worktree-detection">The Killer Feature: Git Worktree Detection</h2>
+<p>This is where Portless goes from "nice quality-of-life tool" to something that fundamentally changes how you work with branches.</p>
+<p>If you use&nbsp;<code>git worktree</code>&nbsp;to check out multiple branches simultaneously, Portless auto-detects linked worktrees and prepends the branch name as a subdomain. Instead of naming the app explicitly, you use&nbsp;<code>portless run</code>, which infers the name from your project:</p>
+<pre class="wp-block-code"><code><em># Main worktree</em>
+portless run next dev              <em># → https://myapp.localhost</em>
+
+<em># Linked worktree on branch "fix-ui"</em>
+portless run next dev              <em># → https://fix-ui.myapp.localhost</em>
+</code></pre>
+<p>There's nothing to configure. You put&nbsp;<code>portless run</code>&nbsp;in your&nbsp;<code>package.json</code>&nbsp;once, and every worktree automatically gets a unique, deterministic URL. Port collisions,&nbsp;<code>--force</code>&nbsp;flags, and mental bookkeeping about which branch is on which port all go away. You can have five branches running side-by-side and switch between them by changing a subdomain in your address bar.</p>
+<h2 id="custom-tlds">Custom TLDs</h2>
+<p>The&nbsp;<code>.localhost</code>&nbsp;TLD works out of the box in most browsers, but if you prefer something like&nbsp;<code>.test</code>, Portless supports that too:</p>
+<pre class="wp-block-code"><code>sudo portless proxy start --https --tld test
+portless myapp next dev            <em># → https://myapp.test</em>
+</code></pre>
+<p>When started with&nbsp;<code>sudo</code>, the proxy auto-syncs&nbsp;<code>/etc/hosts</code>&nbsp;for custom TLDs so they resolve correctly. The&nbsp;<code>.test</code>&nbsp;TLD is recommended since it's reserved by IANA and won't collide with real domains. Avoid&nbsp;<code>.local</code>&nbsp;(conflicts with mDNS/Bonjour) and&nbsp;<code>.dev</code>&nbsp;(owned by Google, enforces HSTS in browsers).</p>
+<h2 id="why-this-matters-for-ai-assisted-development">Why This Matters for AI-Assisted Development</h2>
+<p>There's a less obvious but increasingly important benefit here: deterministic URLs make AI coding agents dramatically more reliable.</p>
+<p>When an agent spins up a dev server and needs to verify its work in a browser, it typically guesses&nbsp;<code>localhost:3000</code>&nbsp;— or whatever port the framework defaults to. In a monorepo, or when another service is already occupying that port, the agent either hits the wrong app or fails entirely. A stable, named URL like&nbsp;<code>https://myapp.localhost</code>&nbsp;removes that guesswork entirely. The URL is the same every time, regardless of what else is running on the machine.</p>
+<h2 id="getting-started">Getting Started</h2>
+<p>Portless requires Node.js 20+ and runs on macOS, Linux, and Windows. Installation is a single global install:</p>
+<pre class="wp-block-code"><code>npm install -g portless
+</code></pre>
+<p>Then wrap your dev command and go:</p>
+<pre class="wp-block-code"><code>portless proxy start --https      <em># One-time setup</em>
+portless myapp next dev           <em># That's it</em>
+</code></pre>
+<p>Update your&nbsp;<code>package.json</code>&nbsp;scripts and the change propagates to every developer (and every agent) on the team:</p>
+<pre class="wp-block-code"><code>{
+  "scripts": {
+    "dev": "portless myapp next dev"
+  }
+}
+</code></pre>
+<p>No configuration files, no daemon management, no Docker networking. Just a prefix that eliminates an entire category of local development friction.</p>
+<p>Portless is open-source under Vercel Labs. Check out the documentation at&nbsp;<a href="https://port1355.dev/">port1355.dev</a>&nbsp;and the source on&nbsp;<a href="https://github.com/vercel-labs/portless">GitHub</a>.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"With Portless, you never have to&nbsp;<code class="">lsof -i :3000 | kill</code>&nbsp;again."-Rushi</div>

@@ -1,0 +1,80 @@
+---
+title: "Advent of Agents Season 3"
+date: 2026-10-04 05:49:52 -0800
+categories: ["tech"]
+tags: ["ADK", "Advent of Agents", "Agent Development Kit", "agent governance", "AI agents", "AI security", "cost controls", "gemini", "google cloud", "Guardrails", "identity and access management", "least privilege", "MCP security", "Multi-Agent Systems", "Observability", "Production AI", "prompt injection", "SAIF", "sandboxing"]
+wp_id: 4070
+render_with_liquid: false
+---
+<p>Building an AI agent is the easy part now. Trusting it with your company's data, credentials, and credit card? That's where things get interesting.</p>
+<p>That's exactly the problem Google Cloud is tackling this month with <strong>Adven<a href="https://adventofagents.com/" target="_blank" rel="noopener nofollow" title="">t of Agents Season 3</a></strong>, a free, 31-day tutorial series running through October 2026. Here's what it is, why it matters, and how to get the most out of it.</p>
+<h2>Table of contents</h2>
+<ul><li><a href="#first-a-30-second-primer-whats-an-ai-agent">First, a 30-second primer: what's an AI agent?</a></li>
+
+<li><a href="#what-is-advent-of-agents">What is Advent of Agents?</a></li>
+
+<li><a href="#why-governance-why-now">Why governance? Why now?</a></li>
+
+<li><a href="#how-it-works">How it works</a><ul><li><a href="#a-taste-of-the-first-few-days">A taste of the first few days</a></li>
+</ul>
+</li>
+
+<li><a href="#who-should-follow-along">Who should follow along?</a></li>
+
+<li><a href="#the-bottom-line">The bottom line</a></li>
+</ul>
+<h2 class="wp-block-heading" id="first-a-30-second-primer-whats-an-ai-agent">First, a 30-second primer: what's an AI agent?</h2>
+<p>A regular chatbot answers questions. An <strong>AI agent</strong> goes further: it <em>does things</em>. It can search the web, query a database, call an API, write and run code, or send an email, all on its own, in pursuit of a goal you gave it.</p>
+<p>Think of the difference between asking a friend for directions and handing them your car keys. The agent is the friend with the keys.</p>
+<h2 class="wp-block-heading" id="what-is-advent-of-agents">What is Advent of Agents?</h2>
+<p>The name borrows from <strong>Advent of Code</strong>, the much-loved December puzzle tradition where programmers solve one challenge a day. Google Cloud applied the same "one bite a day" format to AI agents.</p>
+<ul><li><strong>Season 1 (December 2025)</strong> ran for 25 days and took developers from zero to a production-ready agent. Each lesson was designed to be tried in under five minutes, using tools like Gemini, the Agent Development Kit (ADK), and Agent Engine. One early lesson even had people building an agent with no code at all, just a config file.</li>
+
+<li><strong>Season 2</strong> continued the building-focused track.</li>
+
+<li><strong>Season 3 (October 2026)</strong> changes the subject entirely.</li>
+</ul>
+<p>The first two seasons were about <em>building</em> agents. Season 3 is about <em>governing</em> them.</p>
+<h2 class="wp-block-heading" id="why-governance-why-now">Why governance? Why now?</h2>
+<p>Because once an agent can take actions, a whole new category of things can go wrong:</p>
+<ul><li><strong>It can be tricked.</strong> A malicious instruction hidden in a web page or document (known as <em>prompt injection</em>) can hijack what the agent does next.</li>
+
+<li><strong>It can leak data.</strong> An agent with access to customer records might happily paste them somewhere they shouldn't go.</li>
+
+<li><strong>It can overreach.</strong> If it has admin-level permissions "just to make things easier," a single mistake can have a huge blast radius.</li>
+
+<li><strong>It can quietly burn money.</strong> An agent stuck in a retry loop at 3 a.m. doesn't send you a warning. It sends you a bill.</li>
+
+<li><strong>Nobody knows who did what.</strong> When ten agents are running across a company, tracing a bad action back to its source gets hard fast.</li>
+</ul>
+<p>None of these are hypothetical. They're the questions security teams ask before they'll let an agent anywhere near production. Season 3 is built around answering them.</p>
+<h2 class="wp-block-heading" id="how-it-works">How it works</h2>
+<p>Every day in October, a new tutorial drops at <a href="https://adventofagents.com/" target="_blank" rel="noopener nofollow" title="">adventofagents.com</a>. Each one follows a simple pattern:</p>
+<ol><li><strong>Start with a real question.</strong> Something an actual customer, developer, or security reviewer has asked.</li>
+
+<li><strong>Answer it with a working demo.</strong> Not slides. Runnable code you can reproduce yourself.</li>
+</ol>
+<p>The 31 days are grouped into four themes:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Theme</th><th>What it covers, in plain English</th></tr></thead><tbody><tr><td><strong>Foundations</strong></td><td>The lifecycle every agent goes through, the ways it can be attacked, and a blueprint for deploying agents in a large organization.</td></tr><tr><td><strong>Identity &amp; access</strong></td><td>Giving each agent its own verifiable identity, letting it act on behalf of a logged-in user, and granting it only the permissions it truly needs.</td></tr><tr><td><strong>Runtime guardrails</strong></td><td>Blocking prompt injection, stopping data leaks, running agent-generated code in a locked-down sandbox, and keeping agents' memories separate.</td></tr><tr><td><strong>Fleet &amp; operations</strong></td><td>Managing many agents at once: a central registry, rules for which tools they can use, spotting weird behavior, emergency "kill switches," and cost limits.</td></tr></tbody></table></figure>
+<h3 class="wp-block-heading" id="a-taste-of-the-first-few-days">A taste of the first few days</h3>
+<ul><li><strong>Day 1</strong> maps out the five stages an agent moves through, from defining its scope to optimizing it, and walks one agent through the whole loop in about five minutes.</li>
+
+<li><strong>Day 2</strong> uses Google's Secure AI Framework (SAIF) to model threats like rogue actions and accidental data disclosure.</li>
+
+<li><strong>Day 3</strong> shows how to move from a single-agent prototype to a hardened, multi-agent setup on Google Cloud.</li>
+
+<li><strong>Day 4</strong> gives you a 15-question Python self-assessment that scores your organization across five governance layers and turns the result into a 90-day roadmap.</li>
+</ul>
+<h2 class="wp-block-heading" id="who-should-follow-along">Who should follow along?</h2>
+<ul><li><strong>Developers</strong> who've built an agent demo and are now being asked, "Is this safe to ship?"</li>
+
+<li><strong>Security and platform teams</strong> who need concrete patterns, not vague principles, for approving agent deployments.</li>
+
+<li><strong>Tech leads and architects</strong> planning how dozens of agents will coexist without chaos.</li>
+
+<li><strong>Curious newcomers.</strong> If you're brand new, start with the Season 1 and Season 2 archives on the same site to learn the basics, then come back for the governance layer.</li>
+</ul>
+<h2 class="wp-block-heading" id="the-bottom-line">The bottom line</h2>
+<p>The AI conversation has shifted from "Can we build an agent?" to "Can we trust one?" Advent of Agents Season 3 is a practical, bite-sized way to learn the answer, one question and one working demo at a time.</p>
+<p>It's free, it's hands-on, and it's already underway. Bookmark <a href="https://adventofagents.com/" target="_blank" rel="noopener nofollow" title="">adventofagents.com</a> and catch up on the days you've missed.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">“Trust takes time, ensure you don't lose it.”-Rushi</div>

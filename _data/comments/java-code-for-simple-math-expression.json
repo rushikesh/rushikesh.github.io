@@ -1,0 +1,29 @@
+[
+ {
+  "id": 813,
+  "parent": 0,
+  "type": "comment",
+  "author": "Ashok",
+  "url": "",
+  "date": "2013-12-27 08:10:16 -0800",
+  "html": "<p>Hello,</p>\n<p>I found your code very helpful, but I found a small bug.</p>\n<p>// Works(Uses Order of operations).<br />\ninput = \"100*9+100*9\"; </p>\n<p>Above Results in 1800 which is correct.</p>\n<p>input = \"100*9+(10*10)*9\";</p>\n<p>Above results in 1000 which is wrong.</p>\n<p>Could you fix this?  I would really appreciate it.</p>\n<p>Thanks,<br />\nAshok</p>"
+ },
+ {
+  "id": 818,
+  "parent": 0,
+  "type": "comment",
+  "author": "Ashok",
+  "url": "",
+  "date": "2013-12-29 13:11:12 -0800",
+  "html": "<p>Solution to this is found.</p>\n<p>input = \"100*9+(10*10)*9\";</p>\n<p>The fix is</p>\n<p>input = \"(100*9+(10*10)*9)\"; // This works!</p>\n<p>but there is another bigger problem!</p>\n<p>input = \"(12.00+9.00+3.29+(.88x4)+(2.49x2)+(.99x4)+5)\"; </p>\n<p>Above should return 41.75, but it returns 3.98.</p>"
+ },
+ {
+  "id": 878,
+  "parent": 0,
+  "type": "comment",
+  "author": "moj",
+  "url": "",
+  "date": "2014-02-12 00:13:04 -0800",
+  "html": "<p>1+2*3-4/6</p>\n<p>6.333</p>\n<p>how can i round up to 7?</p>"
+ }
+]

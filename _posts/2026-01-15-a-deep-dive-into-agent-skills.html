@@ -1,0 +1,112 @@
+---
+title: "A Deep Dive into Agent Skills"
+date: 2026-01-15 11:59:46 -0800
+categories: ["tech"]
+tags: ["accessibility", "Agent Skills", "Agentic Workflows", "agentskills.io", "AI agents", "AI Engineering", "automation", "developer tools", "LLMs", "Modular Intelligence", "open standards", "Portability", "prompt engineering", "Software Architecture"]
+wp_id: 3616
+render_with_liquid: false
+---
+<p>If you’ve been building with LLMs over the last year, you’ve likely hit the "Agent Wall." You build a cool agent, give it a massive system prompt, and it works... until it doesn't. As you add more capabilities, the context window gets bloated, the agent gets confused, and porting that logic to another platform (like moving from a custom Python script to a tool like Cursor or Claude) feels like starting from scratch.</p>
+<p>Enter&nbsp;<strong>Agent Skills</strong>&nbsp;(found at&nbsp;<a href="https://agentskills.io/" target="_blank" rel="noopener nofollow" title="">agentskills.io</a>).</p>
+<p>In this post, we’re going to look at why this open standard is the missing link in the agentic workflow ecosystem, how it works under the hood, and how you can use it to build smarter, more portable AI teammates.</p>
+<h2 id="what-exactly-is-an-agent-skill">What exactly is an "Agent Skill"?</h2>
+<p>At its core,&nbsp;<strong>Agent Skills</strong>&nbsp;is an open specification for packaging intelligence. Think of it like a Docker container or an NPM package, but for AI behavior.</p>
+<p>Instead of a 2,000-line system prompt that tries to teach an agent everything at once, you break those capabilities into modular "Skills." Each skill is a self-contained folder that includes:</p>
+<ul><li><strong>Instructions</strong>: High-level guidance on how to perform the task.</li>
+
+<li><strong>Scripts</strong>: Executable code (Python, JS, etc.) the agent can run.</li>
+
+<li><strong>Assets</strong>: Templates, images, or data files needed for the job.</li>
+
+<li><strong>References</strong>: Documentation or examples the agent can look up.</li>
+</ul>
+<h3 id="the-magic-progressive-disclosure">The Magic: Progressive Disclosure</h3>
+<p>One of the smartest features of the Agent Skills spec is&nbsp;<strong>Progressive Disclosure</strong>.</p>
+<p>When an agent starts up, it doesn't load every word of every skill. It only sees the&nbsp;<strong>Metadata</strong>&nbsp;(the name and description). It’s only when the agent decides, "Hey, I need to perform a WCAG accessibility audit," that it "opens" the skill and loads the full instructions and scripts. This keeps the context window lean and the agent focused.</p>
+<h2 id="why-should-you-care-the-engineers-perspective">Why Should You Care? (The Engineer's Perspective)</h2>
+<ol><li><strong>Portability (Write Once, Run Anywhere)</strong>: A skill written for a local CLI agent can be dropped into any platform that supports the spec. No more rewriting prompt logic for every new tool.</li>
+
+<li><strong>Reduced Hallucination</strong>: By providing "Skills" with specific scripts and references, you're giving the agent a "ground truth" to work from. It doesn't have to guess how to calculate a complex financial metric if you provide a&nbsp;<code>calculate_irr.py</code>&nbsp;script inside the skill.</li>
+
+<li><strong>Collaboration</strong>: Since it's a folder-based standard, you can version-control your skills in Git. Teams can share a "Security Audit" skill or a "React Component Generator" skill across the whole organization.</li>
+</ol>
+<h2 id="real-world-use-cases--examples">Real-World Use Cases &amp; Examples</h2>
+<p>Let's look at how this actually changes the game for different industries.</p>
+<h3 id="1-the-design-system-guardian">1. The "Design System Guardian"</h3>
+<p>Imagine you are a frontend engineer. You have a complex design system with very specific rules about spacing, colors, and accessibility.</p>
+<ul><li><strong>The Skill</strong>:&nbsp;<code>ui-component-validator</code></li>
+
+<li><strong>Inside the folder</strong>:<ul><li><code>SKILL.md</code>: Instructions on checking components against the company's&nbsp;<code>@design-tokens</code>.</li>
+
+<li><code>scripts/check_contrast.js</code>: A script that uses Playwright to check contrast ratios.</li>
+
+<li><code>assets/theme.json</code>: The source of truth for all brand colors.</li>
+</ul>
+</li>
+
+<li><strong>The Workflow</strong>: When you ask the agent to "Refactor this button," it pulls the&nbsp;<code>ui-component-validator</code>&nbsp;skill to ensure the new button doesn't break the brand guidelines.</li>
+</ul>
+<h3 id="2-the-medical-claims-advocate">2. The "Medical Claims Advocate"</h3>
+<p>Healthcare is notoriously filled with paperwork. An AI agent needs to know specific insurance codes and legal precedents.</p>
+<ul><li><strong>The Skill</strong>:&nbsp;<code>medical-appeal-specialist</code></li>
+
+<li><strong>Inside the folder</strong>:<ul><li><code>references/icd-10-codes.pdf</code>: A searchable reference of medical codes.</li>
+
+<li><code>assets/template_appeal_letter.md</code>: A standard format for legal appeals.</li>
+</ul>
+</li>
+
+<li><strong>The Workflow</strong>: The agent analyzes a claim denial, looks up the ICD-10 code in the skill's reference, and populates the template—all without you having to paste the code list into the chat.</li>
+</ul>
+<h3 id="3-the-automated-qa--accessibility-auditor">3. The "Automated QA &amp; Accessibility Auditor"</h3>
+<p>(Tying it back to our current workspace!)</p>
+<ul><li><strong>The Skill</strong>:&nbsp;<code>accessibility-audit-pro</code></li>
+
+<li><strong>Inside the folder</strong>:<ul><li><code>SKILL.md</code>: Procedures for running&nbsp;<code>axe-core</code>&nbsp;and interpreting results.</li>
+
+<li><code>scripts/generate-report.ts</code>: A script that takes JSON output and turns it into a human-readable PDF.</li>
+</ul>
+</li>
+
+<li><strong>The Workflow</strong>: You tell the agent, "Audit my login page." It triggers the skill, runs the script, and gives you a structured report based on the provided WCAG mapping.</li>
+</ul>
+<h2 id="anatomy-of-a-skill-how-to-build-one">Anatomy of a Skill: How to Build One</h2>
+<p>Building a skill is as easy as creating a directory. Here is the standard structure:</p>
+<pre class="wp-block-code"><code>my-cool-skill/
+├── SKILL.md          &lt;-- The "Brain" (Required)
+├── scripts/          &lt;-- The "Hands" (Optional)
+│   └── helper.py
+├── assets/           &lt;-- The "Tools" (Optional)
+│   └── template.docx
+└── references/       &lt;-- The "Knowledge" (Optional)
+    └── docs.pdf
+</code></pre>
+<h3 id="the-skillmd-file-the-skills-brain">The&nbsp;<code>SKILL.md</code>&nbsp;file: The Skill's "Brain"</h3>
+<p>The&nbsp;<code>SKILL.md</code>&nbsp;file is the only mandatory file in a skill folder. It serves two purposes:&nbsp;<strong>Discovery</strong>&nbsp;and&nbsp;<strong>Execution</strong>.</p>
+<h4 id="1-discovery-metadata">1. Discovery (Metadata)</h4>
+<p>The first few lines of the file must contain specific metadata prefixed with&nbsp;<code>#</code>. This is what the agent reads during the "Discovery" phase to decide if this skill is relevant to your request.</p>
+<ul><li><strong><code># Name:</code></strong>: A clear, unique name for the skill.</li>
+
+<li><strong><code># Description:</code></strong>: A concise summary of what the skill does.&nbsp;<strong>Pro tip:</strong>&nbsp;Be descriptive here! This is what triggers the agent to load the full skill.</li>
+</ul>
+<h4 id="2-execution-instructions">2. Execution (Instructions)</h4>
+<p>Following the metadata, you provide the actual "training" for the agent using standard Markdown.</p>
+<pre class="wp-block-code"><code># Name: PDF Intelligence
+# Description: Expert at extracting structured data from complex PDF forms and invoices.
+
+## Instructions
+You are an expert at PDF data extraction. When a user provides a PDF file:
+1. Use the `@scripts/extract_fields.py` script to parse the raw text.
+2. Cross-reference any extracted tax IDs with the `@assets/tax_validator.json` file.
+3. If data is missing, follow the SOP in `@references/fallback_procedures.pdf`.
+
+## Tips
+- Always verify the currency format before outputting the final JSON.
+- If the PDF is encrypted, ask the user for a password before proceeding.
+</code></pre>
+<p><strong>Key Requirement:</strong>&nbsp;Notice the&nbsp;<code>@</code>&nbsp;symbol? When referring to files within your skill folder (like scripts or assets), use the&nbsp;<code>@path/to/file</code>&nbsp;syntax. This tells the agent exactly where to find the tools it needs to execute the skill.</p>
+<h2 id="conclusion-the-future-is-modular">Conclusion: The Future is Modular</h2>
+<p>We are moving away from "Monolithic Prompts" and toward "Modular Intelligence." Agent Skills (<a href="https://agentskills.io/" target="_blank" rel="noopener nofollow" title="">agentskills.io</a>) provides the blueprint for this transition.</p>
+<p>By standardizing how we teach AI agents to do specific jobs, we make them more reliable, easier to manage, and truly cross-platform. Whether you're building a personal coding assistant or a fleet of enterprise agents, "Skills" are the building blocks of the next generation of AI.</p>
+<p><strong>Ready to start?</strong>&nbsp;Head over to&nbsp;<a href="https://agentskills.io/specification" target="_blank" rel="noopener nofollow" title="">agentskills.io/specification</a>&nbsp;to see the full technical details and start modularizing your agentic workflows today!</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"You need an agent and then some skills"-Rushi</div>

@@ -1,0 +1,20 @@
+---
+title: "Wordpress Comments, latest first"
+date: 2009-12-01 19:45:11 -0800
+categories: ["tech"]
+tags: ["code", "comments", "hack", "php", "wordpress"]
+wp_id: 263
+render_with_liquid: false
+---
+<p>Wordpress by default displays the comments in the order they were entered. What this means is that the latest comments are always at the very bottom of the section. I like to have the latest comments shown first.</p>
+<p>Here is a fix for it, a very simple one:</p>
+<p>Open the comments.php file contained in the currently active theme directory</p>
+<p>look for the following code</p>
+<pre><code class="language-php">&lt;?php foreach ($comments as $comment) : ?&gt;</code></pre>
+<p>replace it with</p>
+<pre><code class="language-php">&lt;?php
+$comments = array_reverse($comments, true);
+foreach ($comments as $comment) :
+?&gt;</code></pre>
+<p>And that piece of code does all the magic. <a href="http://php.net/manual/en/function.array-reverse.php" target="_blank"><br />
+The specification for array_reverse</a></p>

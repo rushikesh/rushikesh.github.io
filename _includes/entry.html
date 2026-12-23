@@ -1,0 +1,9 @@
+<article class="entry">
+{% include badge.html post=post %}
+<div>
+<h2 class="title"><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
+<p>{{ post.summary }}</p>
+<p><a class="more" href="{{ post.url | relative_url }}" aria-label="Read more: {{ post.title | escape }}">Read more →</a></p>
+{% include terms.html post=post %}
+</div>
+</article>

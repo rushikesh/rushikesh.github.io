@@ -1,0 +1,35 @@
+---
+title: "Breaking out of javascript forEach"
+date: 2015-10-26 22:25:24 -0800
+categories: ["tech"]
+tags: ["Every", "forach", "forEach", "gotcha", "javascript", "loop", "some"]
+wp_id: 2546
+render_with_liquid: false
+---
+<p>Let's take the following example:</p>
+<pre><code class="language-javascript">var arr = [1,2,3,4];
+arr.forEach(function(val){
+	if(val===2){
+	  return false;
+	}
+	console.log(val);
+});</code></pre>
+<p>You would expect it to just print 1, instead it prints 1,3,4. You might yell WTH, but thats how the forEach method works in javascript, there is no way we can break out of this loop. The better alternative is to use the <strong>every,some</strong> method, or the plain old for loop.</p>
+<pre><code class="language-javascript">var arr = [1,2,3,4];
+arr.every(function(val){
+	if(val===2){
+	  return false; //to break out from every method, return false
+	}
+	console.log(val);
+});</code></pre>
+<pre><code class="language-javascript">var arr = [1,2,3,4];
+arr.some(function(val){
+	if(val===2){
+	  return true; //to break out from some method, return true
+	}
+	console.log(val);
+});</code></pre>
+<p>This prints the desired result 1, and breaks out of the loop. Note the return values in <strong>some (return true)</strong> and <strong>every (return false)</strong> methods, if you change the return values other than the ones specified, it again leads to a different behavior.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Don't take your api's for granted.”<br />
+-Rushi
+</div>

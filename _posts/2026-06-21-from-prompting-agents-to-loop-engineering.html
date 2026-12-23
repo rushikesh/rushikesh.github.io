@@ -1,0 +1,178 @@
+---
+title: "From Prompting Agents to Loop Engineering"
+date: 2026-06-21 04:05:32 -0800
+categories: ["tech"]
+tags: ["AI agents", "automation", "ci/cd", "Claude Code", "developer tools", "llm", "loop engineering", "orchestration", "prompt engineering"]
+wp_id: 3974
+render_with_liquid: false
+---
+<p>A claim has been making the rounds in AI coding circles: stop prompting your coding agents and start designing loops that prompt them for you. Like most things, it gets repeated far more than it gets explained. This is the practical version — what an agent loop is, why it matters, and what one actually looks like in production.</p>
+<h2>Table Of Contents</h2>
+<ul><li><a href="#where-the-claim-comes-from">Where the claim comes from</a></li>
+
+<li><a href="#what-a-loop-actually-is">What a loop actually is</a></li>
+
+<li><a href="#loop-means-at-least-five-things">"Loop" means at least five things</a></li>
+
+<li><a href="#the-parts-you-actually-assemble">The parts you actually assemble</a></li>
+
+<li><a href="#a-concrete-loop-the-pr-babysitter">A concrete loop: the PR babysitter</a></li>
+
+<li><a href="#a-concrete-claude-code-loop-with-goal">A concrete Claude Code loop with /goal</a></li>
+
+<li><a href="#running-many-loops-unattended">Running many loops unattended</a></li>
+
+<li><a href="#crabfleet-orchestration-as-a-product">crabfleet: orchestration as a product</a></li>
+
+<li><a href="#where-the-cost-goes-now">Where the cost goes now</a></li>
+
+<li><a href="#when-not-to-loop">When not to loop</a></li>
+
+<li><a href="#what-can-go-wrong">What can go wrong</a></li>
+
+<li><a href="#how-to-build-your-own">How to build your own</a></li>
+</ul>
+<h2 id="where-the-claim-comes-from">Where the claim comes from</h2>
+<blockquote class="wp-block-quote"><p>"You shouldn't be prompting coding agents anymore. You should be designing loops that prompt your agents."</p>
+
+<p>— Peter Steinberger </p>
+</blockquote>
+<p>Boris Cherny, the creator of Claude Code, makes the same point from the other side:</p>
+<blockquote class="wp-block-quote"><p>"I don't prompt Claude anymore. I have loops that are running. They're the ones that are prompting Claude and figuring out what to do. My job is to write loops."</p>
+
+<p>— Boris Cherny</p>
+</blockquote>
+<p>This is not an argument that prompt engineering is dead. With loop engineering, the work moves up a level — from writing code to writing the system that writes the code. Developers furthest along this path report months where they shipped hundreds of PRs without opening an IDE, every line written by the agent.</p>
+<h2 id="what-a-loop-actually-is">What a loop actually is</h2>
+<p>A loop is a small program that does four things:</p>
+<ol><li>Prompts the coding agent for you</li>
+
+<li>Reads what it produced</li>
+
+<li>Decides whether it is done</li>
+
+<li>If not, prompts it again with the error or the next step</li>
+</ol>
+<p>You stop sitting inside the loop typing prompts. You write the loop, and the model becomes a subroutine it calls.</p>
+<p>The shape is always the same: set a goal, act, check, feed the error back, and repeat until the check passes or the loop stops itself.</p>
+<h2 id="loop-means-at-least-five-things">"Loop" means at least five things</h2>
+<p>Much of the disagreement is people using one word for five different ideas. Oldest to newest:</p>
+<ul><li><strong>ReAct (2022).</strong>&nbsp;The original research pattern: reason, act, observe, repeat.</li>
+
+<li><strong>AutoGPT (2023).</strong>&nbsp;A self-prompting goal loop, notorious for not knowing when to stop.</li>
+
+<li><strong>ralph loop.</strong>&nbsp;A deliberate context reset between iterations so the agent does not drown in its own history.</li>
+
+<li><strong>/loop and /goal.</strong>&nbsp;Cadence and completion conditions are built into the agent, carrying state across turns.</li>
+
+<li><strong>Orchestration.</strong>&nbsp;One author fans out many agents that read your GitHub, Slack, and chat, and decide what to build next.</li>
+</ul>
+<h2 id="the-parts-you-actually-assemble">The parts you actually assemble</h2>
+<p>The same six parts show up in every loop. Most now ship inside the coding tools themselves, rather than custom scripting you maintain separately.</p>
+<p><strong>A trigger</strong>&nbsp;is what starts the loop without you pressing go — a schedule, a webhook, a file change, a label landing on a PR. This is what separates a real loop from a single run you repeat by hand.</p>
+<p><strong>Isolation</strong>&nbsp;means a private checkout per agent, usually a git worktree, so two agents running at once cannot overwrite each other's files. Once you run more than one, this stops being optional.</p>
+<p><strong>Written-down context</strong>&nbsp;is where you put the conventions, build steps, and project-specific rules — somewhere the agent reads them on every run. Skip it, and the loop re-derives your project from scratch each pass and guesses at the gaps.</p>
+<p><strong>Tool connectors</strong>&nbsp;let the loop open the PR, link the ticket, and post the result instead of printing a fix and waiting for you to carry it the rest of the way.</p>
+<p><strong>A second agent checks.</strong>&nbsp;Keep a separate worker that grades the output away from the one who produced it. A model reviewing its own work passes almost everything.</p>
+<p><strong>State on disk</strong>&nbsp;is a markdown file, a board, or a queue — anything outside the conversation that records what is finished and what is next. The model forgets between runs; the file does not.</p>
+<p>Put those together and you have a working loop. You used to hand-build all of it; now most ships as built-in features, which is why the pattern has moved from fringe technique into common practice.</p>
+<h2 id="a-concrete-loop-the-pr-babysitter">A concrete loop: the PR babysitter</h2>
+<p>One you can build today:</p>
+<ul><li><strong>Trigger.</strong>&nbsp;Every 15 minutes.</li>
+
+<li><strong>Scope.</strong>&nbsp;Open PRs labeled&nbsp;<code>agent-watch</code>.</li>
+
+<li><strong>Action.</strong>&nbsp;If CI is red for a deterministic reason, attempt one fix. If main has moved, rebase once.</li>
+
+<li><strong>Budget.</strong>&nbsp;One fix attempt per PR, five minutes, ten files changed.</li>
+
+<li><strong>Stop condition.</strong>&nbsp;CI green, or budget exhausted — stop and ping a human.</li>
+</ul>
+<p>You come back to merged PRs instead of a backlog of broken builds. The same shape covers most ops work:</p>
+<ul><li><strong>CI health.</strong>&nbsp;Every 30 minutes, pull failing runs and cluster them by signature, so ten red PRs with one root cause become one thing to deal with.</li>
+
+<li><strong>Deploy verification.</strong>&nbsp;After a push, hit your endpoints, confirm 200s and expected content, flag regressions before users do.</li>
+
+<li><strong>Feedback clustering.</strong>&nbsp;Every 30 minutes, pull comments from your channels, group into themes, map each cluster to the file or doc that owns it.</li>
+</ul>
+<h2 id="a-concrete-claude-code-loop-with-goal">A concrete Claude Code loop with /goal</h2>
+<p>The babysitter is a loop you wire up yourself. It also helps to see one that ships inside the agent. In Claude Code, the smallest complete loop is&nbsp;<code>/goal</code>: hand it a verifiable end state, and it keeps taking turns until that state is true.</p>
+<pre class="wp-block-code"><code>$ claude                             <em># launch Claude Code</em>
+$ /goal tests in test/auth pass      <em># set the goal inside the session</em>
+</code></pre>
+<p>Same act–check–repeat shape, with the verifier built in.</p>
+<p>A strong&nbsp;<code>/goal</code>&nbsp;reads less like a prompt and more like a contract. The good ones specify four things: the end state you want, the evidence that proves you reached it, the constraints the agent must not break getting there, and the budget of work it is allowed to spend. Leave any one of those vague, and the model fills the gap with the easiest reading — stops early, takes a shortcut, or redefines success so the transcript looks done while the actual system is still broken.</p>
+<p>How a&nbsp;<code>/goal</code>&nbsp;run flows:</p>
+<ol><li><strong>Set the condition.</strong>&nbsp;Type&nbsp;<code>/goal</code>&nbsp;plus a checkable end state, for example&nbsp;<code>/goal tests in test/auth pass</code>. The first turn starts immediately.</li>
+
+<li><strong>The agent works a turn.</strong>&nbsp;It edits, runs the tests, surfaces the results.</li>
+
+<li><strong>An evaluator checks.</strong>&nbsp;A fast model reads the transcript and decides met or not met, so the agent is not grading its own work.</li>
+
+<li><strong>Loop or finish.</strong>&nbsp;Not met means another turn with guidance; met means the goal clears and the run stops.</li>
+</ol>
+<p>State carries across turns, so it does not quit early or drop a constraint partway through. A few things keep it reliable:</p>
+<ul><li>Make the check measurable. A test result, an exit code, a file count, an empty queue.&nbsp;<code>npm test exits 0</code>&nbsp;is a goal; "make it better" is not.</li>
+
+<li>Bound the run. Append something like "or stop after 20 turns" so a stuck loop halts instead of burning indefinitely.</li>
+
+<li>Pair it with auto mode so turns run unattended, and use&nbsp;<code>/goal clear</code>&nbsp;to abandon it early.</li>
+</ul>
+<p>The evaluator step hides something worth pausing on: the checker does not have to be the same model as the coder. Once the loop has distinct roles — planner, executor, evaluator, vision reviewer — each can run on a different model. Choosing which model fills which role becomes an architecture decision rather than a single bet on one "best" coding agent. Some models plan better, some execute more cheaply, some are better at reading a screenshot. A good orchestrator lets you swap them per role instead of waiting for one vendor to win every category.</p>
+<p><code>/goal</code>&nbsp;works well for API migrations (move every call site until it compiles and tests pass), refactors (split a file until each module is under budget), issue backlogs (work a labeled queue until empty), and eval loops (tune a prompt until the score clears a threshold).&nbsp;<code>/loop</code>&nbsp;is the counterpart for work with no single finish line — instead of a completion condition it re-prompts on a schedule, which is how a loop like the PR babysitter keeps running.</p>
+<h2 id="running-many-loops-unattended">Running many loops unattended</h2>
+<p>A single&nbsp;<code>/goal</code>&nbsp;loop is one agent working toward one finish line. Running many unattended processes raises the stakes, because a loop is only as trustworthy as its ability to check its own work. Cherny's setup for running Opus autonomously for hours comes down to five things:</p>
+<ol><li>Auto-approve permissions so the agent does not stop to ask on every tool call.</li>
+
+<li>Use dynamic workflows (drop Ultracode into the prompt) to fan out across many agents instead of one serial thread.</li>
+
+<li>Use&nbsp;<code>/goal</code>&nbsp;or&nbsp;<code>/loop</code>&nbsp;to keep it going —&nbsp;<code>/goal</code>&nbsp;sets a completion condition,&nbsp;<code>/loop</code>&nbsp;re-prompts on a schedule, and both carry state.</li>
+
+<li>Run it in the cloud (desktop or mobile app) so the session survives when you close the laptop.</li>
+
+<li>Give it a way to self-verify end-to-end. Claude in Chrome for web, a simulator MCP for mobile, a live server for backend. This is the step that makes the other four safe.</li>
+</ol>
+<p>The full sequence:</p>
+<pre class="wp-block-code"><code>claude --permission-mode auto                           <em># 1 · no approval prompts</em>
+ultracode  orchestrate sub-agents to ship the feature   <em># 2 · fan out</em>
+/goal all tests pass and the demo loads clean           <em># 3 · keep going</em>
+→ cloud / desktop app                                   <em># 4 · close the laptop</em>
+→ chrome ext · sim MCP · live server                    <em># 5 · self-verify, then halt</em>
+</code></pre>
+<h2 id="crabfleet-orchestration-as-a-product">crabfleet: orchestration as a product</h2>
+<p>Orchestration is easier to picture with a concrete tool. Peter Steinberger's&nbsp;<a href="https://github.com/steipete/crabfleet">crabfleet</a>, an OpenClaw project billed as "mission control for agent runs," is a loop packaged as a product — its shape maps onto everything above.</p>
+<p>Tasks are cards on a board, built from a prompt, a GitHub issue, or a PR, moving through&nbsp;<em>todo</em>,&nbsp;<em>running</em>,&nbsp;<em>human review</em>, and&nbsp;<em>done</em>. That board is the loop's queue and stop-and-report step, made visible.</p>
+<p>Each run is tracked with heartbeats, so it keeps going when you look away and survives a closed laptop. You take over only when the runtime signals it supports handoff. A run can start child sessions, send messages, read transcripts, and update its own summary from inside a sandbox — on-disk memory and fan-out in one place.</p>
+<p>It runs on disposable cloud sandboxes with browser-based terminals, which is what makes walking away from an unattended run safe. The point is not crabfleet specifically but that the loop has hardened into infrastructure: a queue, durable execution, fan-out, and a human-review gate are now things you configure rather than hand-script every time.</p>
+<h2 id="where-the-cost-goes-now">Where the cost goes now</h2>
+<p>For two years, the cost question in AI coding was: which model, and how many tokens. Inside a loop, that instinct points at the wrong layer. The spend is no longer a single call — it is how many times the loop goes around. A loop that retries six times before converging costs six times as much as one that lands on the first pass, on the same model.</p>
+<p>Iterations are the budget line, not tokens. A cheaper model that loops twice as often is not cheaper. Track cost per finished task, not cost per call.</p>
+<p>A weak verifier is the most expensive bug you can ship. If the check that decides "done" is loose, the loop either stops early on broken work or grinds on work that was already fine — both waste whole iterations. Tighten this before anything else.</p>
+<p>Failing fast is also a cost control. A loop with no cap on consecutive failures does not eventually succeed; it eventually drains the account. The stop condition protects the bill as much as the codebase.</p>
+<p>You used to tune the prompt. Now you tune the loop, because that is where the cost accumulates.</p>
+<h2 id="when-not-to-loop">When not to loop</h2>
+<p>Loops pay off when a task repeats and a machine can tell when it is done. Outside that, a loop only automates churn.</p>
+<p>One-shot edits do not need one. If you can finish it in a single pass, a loop is pure overhead.</p>
+<p>Unscoped or exploratory work has no pass condition, so the loop never converges. "Figure out why users are churning" is not a loop-able goal.</p>
+<p>Anything without a cheap automated check means you are still inside the loop yourself. Build the check first, or do the task by hand.</p>
+<h2 id="what-can-go-wrong">What can go wrong</h2>
+<p>A loop that runs while you sleep also makes mistakes while you sleep. The failure modes are not surprising.</p>
+<p>The loop writes faster than you can review. If you stop reading the diffs, you have not removed the work — only deferred it. The verification burden does not go away; it gets bigger.</p>
+<p>Shipping code you did not write, faster than you can absorb it, erodes your mental model of the system. That debt comes due during the next incident.</p>
+<p>A weak verifier lets wrong-but-passing work through on every iteration. The loop looks productive while it digs a hole.</p>
+<p>None of this is an argument against loops. It is why the engineer who designs the loop matters more, not less.</p>
+<h2 id="how-to-build-your-own">How to build your own</h2>
+<ol><li><strong>Pick one repeatable task.</strong>&nbsp;Babysitting PRs, fixing CI, verifying deploys — start with routine work.</li>
+
+<li><strong>Scope it tight.</strong>&nbsp;"Fix the billing webhook validation, only touch&nbsp;<code>app/api/billing</code>&nbsp;and&nbsp;<code>lib/billing</code>" beats "fix the bug." A loose loop wanders.</li>
+
+<li><strong>Give it a budget and a stop condition.</strong>&nbsp;Max attempts, max runtime, max files, max spend, max consecutive failures. A loop running unattended is also a loop making mistakes unattended.</li>
+
+<li><strong>Add an independent verifier.</strong>&nbsp;A separate sub-agent grades the work, because the agent who wrote the code is the worst judge of whether it is done.</li>
+
+<li><strong>Run it on a cadence.</strong>&nbsp;<code>/loop</code>&nbsp;for an interval, cron for a schedule, hooks at lifecycle points, or GitHub Actions so it survives a closed laptop.</li>
+
+<li><strong>Keep memory on disk.</strong>&nbsp;The model forgets between runs, so state lives in markdown or a board, not in the context window.</li>
+</ol>
+<p>The loop, not the model, is now the expensive and failure-prone part. Build it like someone who intends to stay responsible for the output — not just the person who started the run.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"There is no silver bullet."-Fred Brooks</div>

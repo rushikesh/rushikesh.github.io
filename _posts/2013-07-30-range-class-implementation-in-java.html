@@ -1,0 +1,39 @@
+---
+title: "Range Class Implementation In Java"
+date: 2013-07-30 20:08:07 -0800
+categories: ["tech"]
+tags: ["class", "comparable", "generics", "implementation", "java", "range"]
+wp_id: 1531
+render_with_liquid: false
+---
+<p>A Range represents an interval—a set of values with a beginning and an end. Java does not have a Range util class. Here is an implementation of this class. It uses generics so, any object that implements the comparable interface should work well with it.</p>
+<pre><code class="language-java">package com.rushis.util;
+
+public class Range&lt;T extends Comparable&lt;T&gt;&gt; {
+	private T start=null;
+	private T end=null;
+
+	public Range(T start, T end) {
+		if(start.compareTo(end)!=-1){
+			throw new IllegalArgumentException();
+		}
+		this.start = start;
+		this.end = end;
+	}
+
+	public T getStart() {
+		return this.start;
+	}
+
+	public T getEnd() {
+		return this.end;
+	}
+
+	public boolean contains(T obj) {
+		return (start.compareTo(obj)&lt;=0 &amp;&amp; end.compareTo(obj)&gt;=0);
+	}
+}</code></pre>
+<div style="border: 2px solid grey; height: 100%; width: 100%; font-style: italic; display: block;" id="quoteOfthePost">
+"Scratch your own itch, and work on things you like"<br />
+-OpenSource Philosophy
+</div>

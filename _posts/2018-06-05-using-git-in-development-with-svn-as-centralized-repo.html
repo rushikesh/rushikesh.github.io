@@ -1,0 +1,42 @@
+---
+title: "Using Git in Development, with SVN as Centralized Repo"
+date: 2018-06-05 21:34:17 -0800
+categories: ["tech"]
+tags: ["clone", "dcommit", "git", "git svn bridge", "git svn dcommit", "git-svn", "rebase", "svn", "using svn with git"]
+wp_id: 3153
+render_with_liquid: false
+---
+<p>Surprisingly SVN is still the commonly used version control system out there with some enterprises. However this should not hamper the developer from using all the cool features and workflows that GIT provides. GIT comes with built in support to migrate a svn repository to GIT and even better, it allows you to work with SVN as the centralized repo. Simpy put <a href="https://git-scm.com/docs/git-svn" rel="noopener" target="_blank">Git SVN bridge</a> provides bidirectional operation between a Subversion repository and Git<br />
+<img loading="lazy" src="/wp-content/uploads/2018/06/gitaclue-300x195.jpg" alt="gitaclue" width="300" height="195" class="aligncenter size-medium wp-image-3157" /><br />
+The following are the commands and typical workflow structure that you would use most of the time working with SVN as centralized repo and having GIT as your local development repository.</p>
+<p>For folks who are familiar with <a href="https://tortoisesvn.net/" rel="noopener" target="_blank">tortoiseSVN</a>, the <a href="https://tortoisegit.org/" rel="noopener" target="_blank">tortoiseGIT GUI tool</a> will make you feel at home. Nonetheless you still need to know which command to use to get the job done.</p>
+<ol>
+<li> <strong>git svn clone http(s)://svn-repo-url</strong><br />
+This command gets all the given svn repos trunk, branches,tags into the local git repository. Ensure your svn repo uses the common "trunk/branches/tags" layout. Else you can manually specify them. It will automatically create a directory based on the basename of the URL passed to it. <em><strong>From here you work with your local GIT repository as you normally would with any GIT repo.</strong></em></p>
+</li>
+<li> <strong>git svn dcommit</strong><br />
+Commits all the git repo changes to svn remote repo</p>
+</li>
+<li> <strong>git svn rebase</strong><br />
+Gets all the latest contents from svn remote repo to local git repo</p>
+</li>
+<li> When you do a <strong>git svn rebase</strong> and If there are conflicting changes between remote svn repo and local git repo, do the following:<br />
+	a.) Merge the changes using any of your favorite editor.<br />
+	b.) <strong>git add filename</strong><br />
+	c.) <strong>git rebase --continue</strong><br />
+	d.) <strong>git svn dcommit</strong></p>
+</li>
+<li> <strong>git status</strong><br />
+show the working tree status</p>
+</li>
+<li> <strong>git log</strong><br />
+show commit logs</p>
+</li>
+<li> <strong>git add [.|filename]</strong><br />
+Add file contents to the index</p>
+</li>
+<li> <strong>git commit -m "message"</strong><br />
+Record changes to the local git repository
+</li>
+</ol>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">"I hear and I forget. I see and I remember. I do and I understand."<br /> -Confucius</div>

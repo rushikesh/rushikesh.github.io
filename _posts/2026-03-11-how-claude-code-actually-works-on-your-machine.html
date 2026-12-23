@@ -1,0 +1,453 @@
+---
+title: "How Claude Code Actually Works on Your Machine"
+date: 2026-03-11 09:03:52 -0800
+categories: ["tech"]
+tags: ["agentic coding", "AI coding agents", "AI-assisted development", "anthropic", "ci/cd", "Claude Code", "CLAUDE.md", "CLI tools", "code review automation", "context management", "custom commands", "developer tools", "git integration", "hooks", "MCP", "Model Context Protocol", "multi-agent orchestration", "permissions system", "prompt engineering", "subagents"]
+wp_id: 3661
+render_with_liquid: false
+---
+<blockquote class="wp-block-quote"><p>Claude Code isn't a chatbot that suggests code. It's an autonomous agent that inhabits your terminal, reads your entire codebase, runs commands, edits files, commits changes, and iterates until the job is done — all from a single natural language instruction.</p>
+</blockquote>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul><li><a href="#the-fundamental-shift-from-autocomplete-to-autonomous-agent">The Fundamental Shift: From Autocomplete to Autonomous Agent</a></li>
+
+<li><a href="#installation-and-environment-setup">Installation and Environment Setup</a><ul><li><a href="#installing-claude-code">Installing Claude Code</a></li>
+
+<li><a href="#where-it-lives-on-your-machine">Where It Lives on Your Machine</a></li>
+</ul>
+</li>
+
+<li><a href="#the-first-thing-it-does-reading-your-codebase">The First Thing It Does: Reading Your Codebase</a></li>
+
+<li><a href="#claudemd-the-persistent-memory-system">CLAUDE.md: The Persistent Memory System</a><ul><li><a href="#the-three-tier-memory-hierarchy">The Three-Tier Memory Hierarchy</a></li>
+
+<li><a href="#what-goes-in-claudemd">What Goes in CLAUDE.md?</a></li>
+
+<li><a href="#auto-memory">Auto-Memory</a></li>
+</ul>
+</li>
+
+<li><a href="#how-claude-code-executes-a-task-the-core-loop">How Claude Code Executes a Task: The Core Loop</a><ul><li><a href="#1-context-loading">1. Context Loading</a></li>
+
+<li><a href="#2-planning-phase">2. Planning Phase</a></li>
+
+<li><a href="#3-exploration-the-taskexplore-subagent">3. Exploration (The&nbsp;<code>Task(Explore)</code>&nbsp;Subagent)</a></li>
+
+<li><a href="#4-implementation-multi-file-editing">4. Implementation (Multi-File Editing)</a></li>
+
+<li><a href="#5-verification-loop">5. Verification Loop</a></li>
+
+<li><a href="#6-git-integration">6. Git Integration</a></li>
+</ul>
+</li>
+
+<li><a href="#the-tool-system-how-claude-code-interacts-with-your-machine">The Tool System: How Claude Code Interacts with Your Machine</a></li>
+
+<li><a href="#the-permission-system-control-and-safety">The Permission System: Control and Safety</a><ul><li><a href="#rules-based-permissions">Rules-Based Permissions</a></li>
+</ul>
+</li>
+
+<li><a href="#hooks-deterministic-code-at-every-step">Hooks: Deterministic Code at Every Step</a><ul><li><a href="#hook-exit-codes">Hook Exit Codes</a></li>
+
+<li><a href="#practical-hook-examples">Practical Hook Examples</a></li>
+</ul>
+</li>
+
+<li><a href="#custom-slash-commands-packaging-repeatable-workflows">Custom Slash Commands: Packaging Repeatable Workflows</a><ul><li><a href="#how-commands-are-structured">How Commands Are Structured</a></li>
+</ul>
+</li>
+
+<li><a href="#subagents-and-multi-agent-orchestration">Subagents and Multi-Agent Orchestration</a><ul><li><a href="#built-in-subagents">Built-in Subagents</a></li>
+
+<li><a href="#why-subagents-matter-context-window-management">Why Subagents Matter: Context Window Management</a></li>
+
+<li><a href="#parallel-multi-agent-workflows">Parallel Multi-Agent Workflows</a></li>
+</ul>
+</li>
+
+<li><a href="#mcp-connecting-claude-code-to-the-rest-of-your-stack">MCP: Connecting Claude Code to the Rest of Your Stack</a><ul><li><a href="#how-mcp-works">How MCP Works</a></li>
+
+<li><a href="#what-you-can-connect">What You Can Connect</a></li>
+</ul>
+</li>
+
+<li><a href="#cicd-integration-claude-code-without-a-human">CI/CD Integration: Claude Code Without a Human</a></li>
+
+<li><a href="#context-management-the-critical-skill">Context Management: The Critical Skill</a><ul><li><a href="#the-problem-context-rot">The Problem: Context Rot</a></li>
+
+<li><a href="#strategies-for-managing-context">Strategies for Managing Context</a></li>
+</ul>
+</li>
+
+<li><a href="#the-claude-folder-complete-anatomy">The&nbsp;<code>.claude/</code>&nbsp;Folder: Complete Anatomy</a></li>
+
+<li><a href="#environment-variables-fine-grained-control">Environment Variables: Fine-Grained Control</a></li>
+
+<li><a href="#working-with-images-and-visual-context">Working with Images and Visual Context</a></li>
+
+<li><a href="#real-world-scale-what-claude-code-can-actually-handle">Real-World Scale: What Claude Code Can Actually Handle</a></li>
+
+<li><a href="#the-developers-new-role-orchestrator-not-typist">The Developer's New Role: Orchestrator, Not Typist</a></li>
+
+<li><a href="#summary-the-full-picture">Summary: The Full Picture</a></li>
+</ul>
+<h2 id="the-fundamental-shift-from-autocomplete-to-autonomous-agent">The Fundamental Shift: From Autocomplete to Autonomous Agent</h2>
+<p>To understand what Claude Code is, you first need to understand what it isn't. Traditional AI coding tools — think GitHub Copilot — live inside your editor and predict what comes next as you type. They're reactive, single-file, and purely suggestive. You remain the executor.</p>
+<p>Claude Code flips this model entirely. It is what Anthropic calls an&nbsp;<strong>agentic coding tool</strong>: you describe a high-level goal, and Claude Code breaks it into steps, executes those steps, reads feedback from your environment (test output, errors, lint warnings), and iterates autonomously until the goal is met. The developer's role shifts from&nbsp;<em>writing code</em>&nbsp;to&nbsp;<em>reviewing and directing</em>&nbsp;code.</p>
+<p>The difference comes down to&nbsp;<strong>autonomy and scope</strong>. When you tell Claude Code to "add pagination to the user listing API," it doesn't paste a snippet. It locates the relevant endpoint, analyzes the current implementation, adds pagination logic following your existing patterns, updates related tests, ensures consistency with database queries, and potentially touches a dozen files — all without you manually orchestrating each step.</p>
+<h2 id="installation-and-environment-setup">Installation and Environment Setup</h2>
+<h3 id="installing-claude-code">Installing Claude Code</h3>
+<p>Claude Code is installed as a command-line tool, available via multiple methods depending on your operating system:</p>
+<ul><li><strong>macOS/Linux:</strong>&nbsp;Install via the Homebrew tap or directly as a binary</li>
+
+<li><strong>Windows:</strong>&nbsp;Requires Git for Windows to be installed first</li>
+
+<li><strong>npm (legacy):</strong>&nbsp;Direct npm installation is now deprecated in favor of the above methods</li>
+</ul>
+<p>Once installed, you run&nbsp;<code>claude</code>&nbsp;from any directory. That launches the interactive REPL (Read-Eval-Print Loop), Claude Code's primary interface.</p>
+<h3 id="where-it-lives-on-your-machine">Where It Lives on Your Machine</h3>
+<p>Claude Code creates a hidden&nbsp;<code>.claude/</code>&nbsp;directory in your home folder (<code>~/.claude/</code>) for&nbsp;<strong>global, user-level settings</strong>, and another&nbsp;<code>.claude/</code>&nbsp;directory at your&nbsp;<strong>project root</strong>&nbsp;for project-specific configuration. Here's what lives in each:</p>
+<pre class="wp-block-code"><code>~/.claude/
+├── CLAUDE.md              ← Global user instructions (personal preferences)
+├── settings.json          ← Global permissions and behavior settings
+└── projects/              ← Session transcripts and auto-memory per project
+
+&lt;your-project&gt;/
+├── .claude/
+│   ├── settings.json      ← Project-level permissions, hooks, MCP config
+│   ├── settings.local.json ← Personal overrides (git-ignored)
+│   ├── commands/          ← Custom slash commands
+│   ├── agents/            ← Custom subagent definitions
+│   └── skills/            ← Reusable knowledge modules
+└── CLAUDE.md              ← Project-level persistent instructions
+</code></pre>
+<h2 id="the-first-thing-it-does-reading-your-codebase">The First Thing It Does: Reading Your Codebase</h2>
+<p>When you run&nbsp;<code>claude</code>&nbsp;from a project directory, Claude Code&nbsp;<strong>runs from the project root</strong>, giving it full visibility into the entire codebase. This is not superficial. Claude Code:</p>
+<ol><li>Understands the&nbsp;<strong>directory structure and file relationships</strong>&nbsp;across the whole project</li>
+
+<li>Reads&nbsp;<strong>dependency manifests</strong>&nbsp;(package.json, requirements.txt, Cargo.toml, etc.) to understand your tech stack</li>
+
+<li>Identifies&nbsp;<strong>build commands, test runners, linters</strong>, and other tooling</li>
+
+<li>Locates&nbsp;<strong>configuration files</strong>&nbsp;to understand environment and deployment context</li>
+</ol>
+<p>This full-codebase awareness is why Claude Code can maintain consistency across changes that span dozens of files. When refactoring a data model, it updates every reference, aligns type definitions, handles database migration edge cases, and adds test coverage for the new structure.</p>
+<h2 id="claudemd-the-persistent-memory-system">CLAUDE.md: The Persistent Memory System</h2>
+<p>One of Claude Code's most useful features is&nbsp;<strong>CLAUDE.md</strong>&nbsp;— a special Markdown file that Claude automatically reads and injects into its system prompt at the start of every session.</p>
+<p>Think of it as a letter left for Claude each morning: "Here's everything you need to know about this project before you start work."</p>
+<h3 id="the-three-tier-memory-hierarchy">The Three-Tier Memory Hierarchy</h3>
+<p>CLAUDE.md files operate in a priority-ordered hierarchy:</p>
+<ol><li><strong>Local project memory</strong>&nbsp;(<code>&lt;project&gt;/.claude/CLAUDE.md</code>) — Project-specific, personal preferences,&nbsp;<strong>git-ignored</strong></li>
+
+<li><strong>Project memory</strong>&nbsp;(<code>&lt;project&gt;/CLAUDE.md</code>) — Shared with the whole team,&nbsp;<strong>version-controlled</strong></li>
+
+<li><strong>Global user memory</strong>&nbsp;(<code>~/.claude/CLAUDE.md</code>) — Applies across all projects on your machine</li>
+</ol>
+<p>The precedence rule is:&nbsp;<strong>Local &gt; Project &gt; Global</strong>. The most specific instruction wins in any conflict.</p>
+<h3 id="what-goes-in-claudemd">What Goes in CLAUDE.md?</h3>
+<p>A well-structured CLAUDE.md typically includes:</p>
+<pre class="wp-block-code"><code># Architecture
+- pnpm monorepo with 3 packages: api, web, shared
+- Database: PostgreSQL 16 via Prisma 5.x
+- Deployment: Docker on Fly.io
+
+# Conventions
+- Component names in PascalCase
+- Custom hooks prefixed with `use`
+- No `any` in TypeScript — use `unknown` and narrow
+- All API routes must have JSDoc comments
+
+# Commands
+- Build: `pnpm build`
+- Tests: `pnpm test --run`
+- Lint: `pnpm lint`
+- Type check: `pnpm typecheck`
+
+# Important Notes
+- The auth module is in active refactoring — do not touch /src/auth/legacy/
+- Use the `db` import from shared/db, never import prisma directly
+</code></pre>
+<p>Teams using a shared, well-structured CLAUDE.md of around 120 lines report roughly&nbsp;<strong>35% fewer code review comments</strong>&nbsp;related to conventions. Files under 200 lines achieve a rule application rate above 92%, while files beyond 400 lines see this drop to 71%. Keep it focused.</p>
+<h3 id="auto-memory">Auto-Memory</h3>
+<p>Beyond what you write yourself, Claude Code also&nbsp;<strong>auto-generates memory</strong>&nbsp;as it works. When it discovers important truths about your project — the exact build command, a non-obvious debugging trick, a dependency quirk — it can write these findings to a&nbsp;<code>MEMORY.md</code>&nbsp;file so they persist across future sessions, without you having to document them manually.</p>
+<h2 id="how-claude-code-executes-a-task-the-core-loop">How Claude Code Executes a Task: The Core Loop</h2>
+<p>When you give Claude Code a task (say:&nbsp;<em>"Add rate limiting to the /api/auth/login endpoint"</em>), here is the mechanical sequence of what happens:</p>
+<h3 id="1-context-loading">1. Context Loading</h3>
+<p>Claude reads CLAUDE.md files from all applicable tiers, loads session history if resuming, and constructs a full context window representing its current "knowledge state" of the project.</p>
+<h3 id="2-planning-phase">2. Planning Phase</h3>
+<p>Claude creates a step-by-step plan before writing any code. This typically involves:</p>
+<ul><li>Identifying all files that will be touched</li>
+
+<li>Mapping dependencies between those files</li>
+
+<li>Determining the correct order of operations</li>
+
+<li>Surfacing potential risks or conflicts</li>
+</ul>
+<p>In "Plan Mode" (which can be toggled), Claude shows you this plan and waits for your approval before executing. This is a critical human-in-the-loop checkpoint.</p>
+<h3 id="3-exploration-the-taskexplore-subagent">3. Exploration (The&nbsp;<code>Task(Explore)</code>&nbsp;Subagent)</h3>
+<p>Before implementing, Claude often launches a built-in&nbsp;<strong>Explorer subagent</strong>&nbsp;that scans the codebase for relevant files, patterns, and existing implementations. This subagent runs in its&nbsp;<strong>own isolated context window</strong>&nbsp;— crucial for preserving the main agent's context budget. It returns only a summary of findings to the parent agent.</p>
+<h3 id="4-implementation-multi-file-editing">4. Implementation (Multi-File Editing)</h3>
+<p>Claude Code uses a&nbsp;<strong>diff-based editing system</strong>. Rather than rewriting entire files, it sends precise, targeted patches. This is more efficient and makes changes easier to review. A single task might:</p>
+<ul><li>Modify route handlers</li>
+
+<li>Create new middleware</li>
+
+<li>Update database schemas</li>
+
+<li>Adjust configuration files</li>
+
+<li>Update documentation</li>
+
+<li>Add or update test coverage</li>
+</ul>
+<h3 id="5-verification-loop">5. Verification Loop</h3>
+<p>After making changes, Claude Code doesn't just declare success — it&nbsp;<strong>verifies</strong>. It runs your test suite, lint checks, type checks, and starts dev servers if needed. If something fails, it reads the error, traces it back through the change it made, and iterates automatically. This cycle repeats until:</p>
+<ul><li>All tests pass</li>
+
+<li>No lint errors remain</li>
+
+<li>The implementation satisfies the original requirement</li>
+</ul>
+<h3 id="6-git-integration">6. Git Integration</h3>
+<p>Claude Code works directly with git throughout this process. It can:</p>
+<ul><li>Stage changed files</li>
+
+<li>Write meaningful, conventional commit messages</li>
+
+<li>Create branches for features</li>
+
+<li>Open pull requests with detailed descriptions</li>
+</ul>
+<h2 id="the-tool-system-how-claude-code-interacts-with-your-machine">The Tool System: How Claude Code Interacts with Your Machine</h2>
+<p>At its core, Claude Code is powered by a set of&nbsp;<strong>tools</strong>&nbsp;— specific capabilities that allow it to take actions in your environment. Every action Claude takes maps to one of these tools:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Tool</th><th>What It Does</th></tr></thead><tbody><tr><td><code>Read</code></td><td>Reads file contents</td></tr><tr><td><code>Edit</code></td><td>Makes targeted edits to files</td></tr><tr><td><code>Write</code></td><td>Creates or overwrites files</td></tr><tr><td><code>Bash</code></td><td>Executes shell commands (npm, git, grep, sed, etc.)</td></tr><tr><td><code>Glob</code></td><td>Pattern-matches file paths</td></tr><tr><td><code>Grep</code></td><td>Searches file contents</td></tr><tr><td><code>LS</code></td><td>Lists directory contents</td></tr><tr><td><code>WebFetch</code></td><td>Fetches web pages (docs, APIs)</td></tr><tr><td><code>Task</code></td><td>Spawns subagents</td></tr></tbody></table></figure>
+<p>Each tool call is visible to you in the terminal. You can watch Claude Code think step by step — which files it reads, which commands it runs, what changes it makes — so you can see exactly what it's doing and why.</p>
+<h2 id="the-permission-system-control-and-safety">The Permission System: Control and Safety</h2>
+<p>Because Claude Code runs commands and edits files on your actual machine, Anthropic built a granular&nbsp;<strong>permission system</strong>&nbsp;to keep you in control. It operates in five modes:</p>
+<ol><li><strong>Default</strong>&nbsp;— Claude asks permission before file edits and command execution</li>
+
+<li><strong>Auto-approve edits</strong>&nbsp;— File edits are auto-approved; commands still require approval</li>
+
+<li><strong>Auto-approve all</strong>&nbsp;— All actions proceed without prompting</li>
+
+<li><strong>Read-only</strong>&nbsp;— Claude can explore but not modify anything</li>
+
+<li><strong>Custom</strong>&nbsp;— Fully configured via settings.json rules</li>
+</ol>
+<p>The permission system is&nbsp;<strong>fail-closed</strong>: if an action doesn't match an explicit allow rule, Claude prompts you. You can press&nbsp;<code>Shift+Tab</code>&nbsp;during a session to cycle through permission modes.</p>
+<h3 id="rules-based-permissions">Rules-Based Permissions</h3>
+<p>Your&nbsp;<code>.claude/settings.json</code>&nbsp;can define granular allow/deny rules:</p>
+<pre class="wp-block-code"><code>{
+  "permissions": {
+    "allow": &#91;"Bash(npm run test)", "Bash(npm run build)"],
+    "deny": &#91;"Bash(rm -rf *)", "Read(.env)"]
+  }
+}
+</code></pre>
+<p>The evaluation order is always:&nbsp;<strong>deny rules first, then ask, then allow</strong>. First match wins.</p>
+<h2 id="hooks-deterministic-code-at-every-step">Hooks: Deterministic Code at Every Step</h2>
+<p>Hooks are an underappreciated part of Claude Code. They let you attach&nbsp;<strong>shell scripts or HTTP endpoints</strong>&nbsp;to specific events in the Claude Code lifecycle, running deterministic code at precise moments regardless of what the AI decides to do.</p>
+<p>The hook event timeline looks like this:</p>
+<pre class="wp-block-code"><code>Session Start
+    → &#91;SessionStart hook]
+        ↓
+User submits prompt
+    → &#91;UserPromptSubmit hook]
+        ↓
+Claude decides to call a tool
+    → &#91;PreToolUse hook] ← can BLOCK or MODIFY the call
+        ↓
+Tool executes
+    → &#91;PostToolUse hook] ← can react to results
+        ↓
+Permission dialog about to show
+    → &#91;PermissionRequest hook] ← can auto-approve or deny
+        ↓
+CLAUDE.md loaded
+    → &#91;InstructionsLoaded hook] ← useful for audit logging
+</code></pre>
+<h3 id="hook-exit-codes">Hook Exit Codes</h3>
+<p>Hooks communicate back to Claude Code via exit codes and JSON:</p>
+<ul><li><strong>Exit 0</strong>&nbsp;— Allow; optionally return JSON with additional context for Claude</li>
+
+<li><strong>Exit 2</strong>&nbsp;— Block the action entirely (hard stop)</li>
+
+<li><strong>JSON output on exit 0</strong>&nbsp;— Fine-grained control: allow, deny, or escalate to user</li>
+</ul>
+<h3 id="practical-hook-examples">Practical Hook Examples</h3>
+<ul><li><strong>Auto-format on save:</strong>&nbsp;Run Prettier after every&nbsp;<code>Edit</code>&nbsp;tool call on&nbsp;<code>.ts</code>&nbsp;files</li>
+
+<li><strong>Type-check gate:</strong>&nbsp;Run&nbsp;<code>tsc --noEmit</code>&nbsp;before accepting any TypeScript edit</li>
+
+<li><strong>Date injection:</strong>&nbsp;Run a script at&nbsp;<code>SessionStart</code>&nbsp;that injects today's date into context (so Claude always knows the correct current date)</li>
+
+<li><strong>Lint-before-commit:</strong>&nbsp;Run ESLint before every&nbsp;<code>Bash(git commit)</code>&nbsp;call</li>
+
+<li><strong>Security guard:</strong>&nbsp;Block any&nbsp;<code>Bash</code>&nbsp;command matching dangerous patterns like&nbsp;<code>DROP TABLE</code></li>
+</ul>
+<h2 id="custom-slash-commands-packaging-repeatable-workflows">Custom Slash Commands: Packaging Repeatable Workflows</h2>
+<p>Every project has repetitive workflows — PR reviews, deployments, scaffolding new components, running specific test suites. Instead of typing the same long prompts repeatedly, Claude Code lets you package these into&nbsp;<strong>custom slash commands</strong>.</p>
+<h3 id="how-commands-are-structured">How Commands Are Structured</h3>
+<p>Create a file at&nbsp;<code>.claude/commands/review-pr.md</code>:</p>
+<pre class="wp-block-code"><code>Please review the changes in the current git diff. Check for:
+1. Logic errors and edge cases
+2. Security vulnerabilities (SQL injection, XSS, IDOR)
+3. Missing test coverage
+4. Performance regressions
+5. Violations of our conventions in CLAUDE.md
+
+Return a structured report with a PASS/FAIL summary and itemized findings.
+Arguments: $ARGUMENTS
+</code></pre>
+<p>Now you can run&nbsp;<code>/review-pr</code>&nbsp;or&nbsp;<code>/review-pr focus=security</code>. Commands accept&nbsp;<code>$ARGUMENTS</code>&nbsp;as a placeholder for runtime parameters.</p>
+<p>Built-in slash commands include:</p>
+<ul><li><code>/clear</code>&nbsp;— Wipe conversation history for a clean slate</li>
+
+<li><code>/compact</code>&nbsp;— Summarize and compress the context window to save tokens</li>
+
+<li><code>/model</code>&nbsp;— Switch between Claude models mid-session</li>
+
+<li><code>/bug</code>&nbsp;— Report a Claude Code issue directly to Anthropic</li>
+
+<li><code>/hooks</code>&nbsp;— Interactive menu-based hook configuration</li>
+
+<li><code>/init</code>&nbsp;— Initialize a new project with a CLAUDE.md and settings scaffold</li>
+</ul>
+<h2 id="subagents-and-multi-agent-orchestration">Subagents and Multi-Agent Orchestration</h2>
+<p>For complex, long-horizon tasks, Claude Code goes beyond a single agent. The&nbsp;<strong><code>Task</code>&nbsp;tool</strong>&nbsp;allows the main Claude agent to spawn specialized subagents, each operating in their own isolated context window.</p>
+<h3 id="built-in-subagents">Built-in Subagents</h3>
+<ul><li><strong>Explorer</strong>&nbsp;— Scans the codebase to find relevant files, patterns, and relationships</li>
+
+<li><strong>Planner</strong>&nbsp;— Analyzes Explorer's findings and produces a structured implementation plan</li>
+
+<li><strong>General-purpose agents</strong>&nbsp;— Execute the tasks defined in the plan</li>
+</ul>
+<h3 id="why-subagents-matter-context-window-management">Why Subagents Matter: Context Window Management</h3>
+<p>Each subagent works in&nbsp;<strong>its own context window</strong>&nbsp;and only returns its conclusion to the parent. This matters because it prevents the main agent's context from filling up with intermediate exploration noise. On a massive codebase, the Explorer might read hundreds of files to find the five that matter — but the parent agent only sees the clean summary.</p>
+<h3 id="parallel-multi-agent-workflows">Parallel Multi-Agent Workflows</h3>
+<p>Claude Code also supports spawning multiple agents to work&nbsp;<strong>simultaneously</strong>:</p>
+<ul><li>A lead "orchestrator" agent coordinates the overall plan</li>
+
+<li>Multiple worker agents attack different subtasks in parallel (e.g., one writes the backend endpoint while another writes the corresponding frontend component and a third writes the tests)</li>
+
+<li>The orchestrator merges results and resolves conflicts</li>
+</ul>
+<p>This mirrors how engineering teams actually work, and it compresses the time needed for large features.</p>
+<h2 id="mcp-connecting-claude-code-to-the-rest-of-your-stack">MCP: Connecting Claude Code to the Rest of Your Stack</h2>
+<p>The&nbsp;<strong>Model Context Protocol (MCP)</strong>&nbsp;is an open standard that lets Claude Code reach beyond your local filesystem and shell to interact with external tools and data sources.</p>
+<h3 id="how-mcp-works">How MCP Works</h3>
+<p>MCP servers act as bridges between Claude Code's terminal environment and other applications. You configure them in&nbsp;<code>.mcp.json</code>&nbsp;at the project level or&nbsp;<code>~/.claude.json</code>&nbsp;globally. Once connected, Claude Code can call these services directly as tools during its reasoning process.</p>
+<h3 id="what-you-can-connect">What You Can Connect</h3>
+<p>Popular MCP integrations include:</p>
+<ul><li><strong>Google Drive / Notion</strong>&nbsp;— Read design docs, PRDs, and specs directly</li>
+
+<li><strong>Jira / Linear / Asana</strong>&nbsp;— Create, update, and close tickets as part of workflows</li>
+
+<li><strong>Slack</strong>&nbsp;— Post deployment notifications or retrieve context from threads</li>
+
+<li><strong>Figma</strong>&nbsp;— Pull design tokens and layout specs</li>
+
+<li><strong>GitHub / GitLab</strong>&nbsp;— Open PRs, read issue details, check CI status</li>
+
+<li><strong>Databases</strong>&nbsp;— Query schemas, run migrations, seed test data</li>
+
+<li><strong>Custom internal tooling</strong>&nbsp;— Any service you wrap in an MCP server</li>
+</ul>
+<p>A workflow that used to involve you copying a Jira ticket description into the terminal, fetching a Figma spec, and then writing code can now happen in a single command: "Implement the UI for PROJ-4521 according to the Figma spec in the design system folder."</p>
+<h2 id="cicd-integration-claude-code-without-a-human">CI/CD Integration: Claude Code Without a Human</h2>
+<p>Claude Code isn't limited to your local machine. Via&nbsp;<strong>GitHub Actions</strong>&nbsp;or&nbsp;<strong>GitLab CI/CD</strong>, it can run as part of your automated pipelines:</p>
+<ul><li><strong>Automated code review:</strong>&nbsp;Trigger Claude Code on every opened PR to check for bugs, security issues, and style violations, then leave review comments</li>
+
+<li><strong>Issue triage:</strong>&nbsp;When a new GitHub issue is opened, Claude Code can reproduce the bug, trace it to the root cause, and suggest a fix</li>
+
+<li><strong>Automated test generation:</strong>&nbsp;On every commit, generate missing test coverage for changed code</li>
+
+<li><strong>Documentation sync:</strong>&nbsp;Keep API docs, READMEs, and changelogs in sync with code changes</li>
+</ul>
+<p>In CI contexts, Claude Code runs in headless mode using the&nbsp;<code>--dangerously-skip-permissions</code>&nbsp;flag (appropriate when operating in an isolated, ephemeral container with no persistent state to protect).</p>
+<h2 id="context-management-the-critical-skill">Context Management: The Critical Skill</h2>
+<p>Claude Code's context window — the amount of conversation and code it can hold in "working memory" at once — is finite. Managing it well is the difference between productive long sessions and degraded, confused output.</p>
+<h3 id="the-problem-context-rot">The Problem: Context Rot</h3>
+<p>As a session grows longer, earlier instructions and context get diluted in the window. Claude may "forget" architectural decisions made early in the conversation, produce inconsistent code, or repeat work it has already done. This is called&nbsp;<strong>context rot</strong>.</p>
+<h3 id="strategies-for-managing-context">Strategies for Managing Context</h3>
+<p><strong><code>/clear</code></strong>&nbsp;— The most important habit. Between distinct tasks, wipe the context entirely. A fresh session with a good CLAUDE.md is more effective than a stale 10,000-token conversation.</p>
+<p><strong><code>/compact</code></strong>&nbsp;— Rather than wiping, this command asks Claude to summarize the current conversation into a dense, token-efficient representation and continue from there. Useful when you need to preserve some session state.</p>
+<p><strong>Auto-compaction</strong>&nbsp;— Claude Code can be configured to auto-compact when the context reaches a fill threshold (controllable via&nbsp;<code>CLAUDE_AUTOCOMPACT_PCT_OVERRIDE</code>).</p>
+<p><strong>Subagents for isolation</strong>&nbsp;— Delegate exploration and research to subagents so that detailed intermediate work doesn't pollute the main agent's context.</p>
+<p><strong>Small, focused prompts</strong>&nbsp;— Rather than "build me the entire user authentication system," break it into: "Build the login endpoint," then start fresh and "Build the registration endpoint." Smaller, tighter prompts yield better reasoning and fewer hidden assumptions.</p>
+<h2 id="the-claude-folder-complete-anatomy">The&nbsp;<code>.claude/</code>&nbsp;Folder: Complete Anatomy</h2>
+<p>Here's the full picture of every file and folder inside a well-configured&nbsp;<code>.claude/</code>&nbsp;directory:</p>
+<pre class="wp-block-code"><code>.claude/
+├── settings.json           ← Permissions, hooks, env vars, UI customization
+├── settings.local.json     ← Personal overrides — always git-ignored
+├── .mcp.json               ← MCP server configurations
+├── commands/               ← Custom slash commands
+│   ├── review-pr.md
+│   ├── deploy-staging.md
+│   └── scaffold-component.md
+├── agents/                 ← Custom subagent definitions
+│   ├── security-reviewer.md
+│   └── test-writer.md
+├── skills/                 ← Reusable knowledge modules, lazy-loaded
+│   ├── auth-patterns.md
+│   └── db-conventions.md
+└── hooks/                  ← Hook scripts
+    ├── PreToolUse.ts
+    ├── PostToolUse.sh
+    └── SessionStart.sh
+</code></pre>
+<h2 id="environment-variables-fine-grained-control">Environment Variables: Fine-Grained Control</h2>
+<p>Claude Code recognizes roughly&nbsp;<strong>70 environment variables</strong>&nbsp;that control its behavior. The most useful ones:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Variable</th><th>Effect</th></tr></thead><tbody><tr><td><code>ANTHROPIC_DEFAULT_SONNET_MODEL</code></td><td>Override which Sonnet variant Claude uses</td></tr><tr><td><code>CLAUDE_AUTOCOMPACT_PCT_OVERRIDE</code></td><td>Control when auto-compaction triggers</td></tr><tr><td><code>ANTHROPIC_API_KEY</code></td><td>Your API key (if using the API directly)</td></tr><tr><td><code>CLAUDE_PROJECT_DIR</code></td><td>Available inside hooks and scripts</td></tr></tbody></table></figure>
+<h2 id="working-with-images-and-visual-context">Working with Images and Visual Context</h2>
+<p>Claude Code accepts images in the terminal. You can drag and drop:</p>
+<ul><li><strong>Screenshots of UI designs</strong>&nbsp;— "Implement this layout from the Figma export"</li>
+
+<li><strong>Architecture diagrams</strong>&nbsp;— "Build the service described in this diagram"</li>
+
+<li><strong>Error screenshots</strong>&nbsp;— "Here's the visual bug, find and fix it"</li>
+
+<li><strong>Whiteboard photos</strong>&nbsp;— "Here's the data model we sketched, implement it"</li>
+</ul>
+<p>This is particularly useful for frontend work, where describing a UI in words is less precise than just showing a picture.</p>
+<h2 id="real-world-scale-what-claude-code-can-actually-handle">Real-World Scale: What Claude Code Can Actually Handle</h2>
+<p>For a concrete example: Rakuten's engineering team asked Claude Code to implement a specific activation vector extraction method in&nbsp;<strong>vLLM, an open-source library with 12.5 million lines of code</strong>&nbsp;spanning Python, C++, and CUDA. Claude Code completed the entire implementation autonomously in&nbsp;<strong>seven hours of sustained work</strong>, with the ML engineer providing only occasional guidance — writing zero lines of code themselves.</p>
+<p>Anthropic's internal surveys report that engineers using Claude Code handle roughly&nbsp;<strong>60% of their work</strong>&nbsp;with Claude's help and see a&nbsp;<strong>50% productivity boost</strong>. The gains compound: Claude Code maintains consistency across large changes, catches edge cases, and cuts down the debugging cycle.</p>
+<h2 id="the-developers-new-role-orchestrator-not-typist">The Developer's New Role: Orchestrator, Not Typist</h2>
+<p>Claude Code does not eliminate the need for engineers. It changes the nature of the work.</p>
+<p>With Claude Code, your job becomes:</p>
+<ul><li><strong>Defining clear goals</strong>&nbsp;— Claude performs best when it understands&nbsp;<em>why</em>&nbsp;something exists, not just&nbsp;<em>what</em>&nbsp;to build</li>
+
+<li><strong>Reviewing proposed changes</strong>&nbsp;— You maintain control by approving plans and reviewing diffs</li>
+
+<li><strong>Setting guardrails</strong>&nbsp;— CLAUDE.md, permissions, and hooks encode your standards</li>
+
+<li><strong>Architecting at a higher level</strong>&nbsp;— Claude handles the routine; you focus on the design decisions that matter</li>
+</ul>
+<p>The developers who get the most from Claude Code treat it not as a magic code generator, but as an exceptionally capable junior engineer who needs clear requirements, good context, and thoughtful review.</p>
+<h2 id="summary-the-full-picture">Summary: The Full Picture</h2>
+<p>Claude Code works on your machine by doing the following in concert:</p>
+<ol><li><strong>Inhabiting your terminal</strong>&nbsp;— running natively in your shell alongside your existing tools</li>
+
+<li><strong>Reading your entire codebase</strong>&nbsp;— building a complete understanding of structure, patterns, and conventions</li>
+
+<li><strong>Loading persistent memory</strong>&nbsp;— CLAUDE.md files at global, project, and local levels encode everything it needs to know</li>
+
+<li><strong>Planning before acting</strong>&nbsp;— breaking goals into discrete, verifiable steps</li>
+
+<li><strong>Executing via tools</strong>&nbsp;— reading, editing, writing files and running shell commands with full transparency</li>
+
+<li><strong>Verifying via your own toolchain</strong>&nbsp;— running your tests, lint, and type checks to confirm correctness</li>
+
+<li><strong>Managing context intelligently</strong>&nbsp;— using subagents to isolate complexity and&nbsp;<code>/clear</code>&nbsp;to stay sharp</li>
+
+<li><strong>Integrating with everything</strong>&nbsp;— git, CI/CD, external services via MCP, your IDE, and the browser</li>
+
+<li><strong>Learning over time</strong>&nbsp;— auto-memory persists discoveries across sessions</li>
+
+<li><strong>Respecting your boundaries</strong>&nbsp;— a robust permission and hooks system keeps humans in control</li>
+</ol>
+<p>The result is a development partner that can take on entire features, debug production issues, refactor legacy code, and maintain quality standards — not by replacing engineers, but by multiplying what they can get done.</p>
+<p><em>Claude Code was launched as a research preview in February 2025, became generally available in May 2025, and reached $1 billion in annualized revenue by November 2025. As of March 2026, it remains one of the fastest-growing developer tools ever shipped.</em></p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"The question is not what the machine can do, but what you'll do with the time it gives back."-Rushi</div>

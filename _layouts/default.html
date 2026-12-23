@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% seo %}
+{% feed_meta %}
+<link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><div class="wrap">
+  <span aria-hidden="true">&#9829; 's &lt;/&gt;</span>
+  <nav aria-label="Social">{% for s in site.social %}<a href="{{ s[1] }}">{{ s[0] }}</a>{% endfor %}<a href="{{ '/feed.xml' | relative_url }}">rss</a></nav>
+</div></div>
+<header class="site"><div class="wrap">
+  <div class="brand"><a href="{{ '/' | relative_url }}">{{ site.title }}</a><small>{{ site.description }}</small></div>
+  <form action="{{ '/search/' | relative_url }}" role="search"><input type="search" name="q" placeholder="Search …" aria-label="Search"></form>
+  <nav aria-label="Main">{% for n in site.nav %}<a href="{{ n.url | relative_url }}"{% if page.url == n.url %} aria-current="page"{% endif %}>{{ n.title }}</a>{% endfor %}</nav>
+</div></header>
+<div class="wrap columns">
+<main id="main">{{ content }}</main>
+{{ site.sidebar_html }}
+</div>
+<footer class="site"><div class="wrap">© {{ site.time | date: '%Y' }} {{ site.author }}</div></footer>
+</body>
+</html>

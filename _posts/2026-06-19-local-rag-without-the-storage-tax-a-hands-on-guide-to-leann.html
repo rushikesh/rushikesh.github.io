@@ -1,0 +1,158 @@
+---
+title: "Local RAG Without the Storage Tax: A Hands-On Guide to LEANN"
+date: 2026-06-19 04:00:54 -0800
+categories: ["tech"]
+tags: ["ANN", "approximate nearest neighbor", "DiskANN", "document search", "embeddings", "FAISS", "HNSW", "information retrieval", "knowledge base", "LEANN", "Local LLM", "nlp", "ollama", "on-device AI", "privacy", "Python", "RAG", "vector search"]
+wp_id: 3963
+render_with_liquid: false
+---
+<p>You've got 100 GB of PDFs, notes, and exported chat logs you'd love to query with natural language. So you reach for the standard RAG playbook: chunk everything, embed it, store the vectors in FAISS or a hosted vector DB. Then you check the index size and it's 150–700 GB — larger than the data itself. On a laptop, that's a non-starter.</p>
+<p>This is the exact problem LEANN was built to solve. It's an approximate nearest neighbor (ANN) index out of UC Berkeley's Sky Computing Lab that keeps the index under ~5% of your raw data size by&nbsp;<em>not storing most of the embeddings at all</em>. Instead, it recomputes them on the fly during search.</p>
+<p>This guide explains how that works, then walks through building a fully local, private RAG pipeline over your own documents — no API keys, nothing leaving your machine. It assumes you're comfortable with Python and have a working mental model of RAG (chunk → embed → retrieve → generate). It does&nbsp;<strong>not</strong>&nbsp;cover training embedding models or production multi-tenant deployments; LEANN is aimed at personal-scale, single-device search.</p>
+<p>A note on versions: everything below was checked against the public LEANN repository and CLI as of June 2026. The project is moving quickly, so pin versions and check the <a href="https://github.com/yichuan-w/LEANN" target="_blank" rel="noopener nofollow" title="">README</a> if a command behaves differently.</p>
+<h2 id="contents">Table Of Contents</h2>
+<ul><li><a href="#the-core-idea-store-the-graph-recompute-the-vectors">The core idea: store the graph, recompute the vectors</a></li>
+
+<li><a href="#what-youll-build">What you'll build</a></li>
+
+<li><a href="#step-1-install-prerequisites">Step 1: Install prerequisites</a></li>
+
+<li><a href="#step-2-create-an-environment-and-install-leann">Step 2: Create an environment and install LEANN</a></li>
+
+<li><a href="#step-3-install-a-local-llm-and-embedding-model-with-ollama">Step 3: Install a local LLM and embedding model with Ollama</a></li>
+
+<li><a href="#step-4-build-an-index-over-your-documents">Step 4: Build an index over your documents</a></li>
+
+<li><a href="#step-5-search-and-chat-with-your-data">Step 5: Search and chat with your data</a></li>
+
+<li><a href="#step-6-optional-the-python-api">Step 6 (optional): The Python API</a></li>
+
+<li><a href="#trade-offs-limitations-and-when-not-to-reach-for-leann">Trade-offs, limitations, and when&nbsp;<em>not</em>&nbsp;to reach for LEANN</a></li>
+
+<li><a href="#troubleshooting-the-usual-suspects">Troubleshooting the usual suspects</a></li>
+
+<li><a href="#where-to-go-from-here">Where to go from here</a></li>
+</ul>
+<h2 id="the-core-idea-store-the-graph-recompute-the-vectors">The core idea: store the graph, recompute the vectors</h2>
+<p>Most vector databases store one dense embedding per chunk. With a few million chunks at 768 or 1536 dimensions in float32, that's where the gigabytes go — and the proximity-graph metadata on top of it often doubles the bill.</p>
+<p>LEANN makes a different trade. It keeps the graph structure that makes search fast, but throws away the stored embedding vectors. When you run a query, it recomputes the embeddings for only the handful of nodes the search actually visits.</p>
+<p>Two techniques make this practical, per the project's <a href="https://arxiv.org/abs/2506.08276" target="_blank" rel="noopener nofollow" title="">paper</a> and documentation:</p>
+<ul><li><strong>Graph-based selective recomputation.</strong>&nbsp;A graph traversal for a single query touches a small fraction of all nodes. LEANN only computes embeddings for nodes on that search path, not the whole corpus.</li>
+
+<li><strong>High-degree preserving pruning.</strong>&nbsp;Real proximity graphs have a few "hub" nodes that most paths route through. LEANN keeps those hubs and prunes redundant edges elsewhere, shrinking the stored graph (held in a compact CSR format) without wrecking reachability.</li>
+</ul>
+<p>The reported result: index size under 5% of the raw data — the project cites roughly 97% storage savings on several datasets — while maintaining around 90% top-3 recall and sub-2-second latency on QA benchmarks. Their published storage comparison looks like this:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Dataset</th><th>Traditional DB (e.g. FAISS)</th><th>LEANN</th><th>Savings</th></tr></thead><tbody><tr><td>DPR (2.1M)</td><td>3.8 GB</td><td>324 MB</td><td>91%</td></tr><tr><td>Wiki (60M)</td><td>201 GB</td><td>6 GB</td><td>97%</td></tr><tr><td>Chat (400K)</td><td>1.8 GB</td><td>64 MB</td><td>97%</td></tr><tr><td>Email (780K)</td><td>2.4 GB</td><td>79 MB</td><td>97%</td></tr></tbody></table></figure>
+<p>Be clear-eyed about what these numbers are and aren't. They're the authors' own benchmarks on their chosen datasets and hardware, comparing against a full-precision FAISS index. The savings are real, but the honest framing of the trade is:&nbsp;<strong>you're paying compute at query time to save storage at rest.</strong>&nbsp;Whether that's a good deal depends entirely on your workload, which is exactly what the trade-offs section below digs into.</p>
+<h2 id="what-youll-build">What you'll build</h2>
+<p>A local RAG pipeline that indexes a folder of documents and answers questions about them, with both the embedding model and the LLM running on your machine via <a href="https://ollama.com/" target="_blank" rel="noopener nofollow" title="">Ollama</a>. The only things touching the network are the initial model downloads.</p>
+<p>If you'd rather use a cloud LLM like OpenAI, LEANN supports that too (set&nbsp;<code>OPENAI_API_KEY</code>&nbsp;and pass&nbsp;<code>--llm openai</code>) — but this guide stays on the fully local path, since that's where the storage and privacy benefits actually matter.</p>
+<h2 id="step-1-install-prerequisites">Step 1: Install prerequisites</h2>
+<p>LEANN uses <a href="https://github.com/astral-sh/uv" target="_blank" rel="noopener nofollow" title=""><code>uv</code></a> for environment management. Install it first:</p>
+<pre class="wp-block-code"><code>curl -LsSf https://astral.sh/uv/install.sh | sh
+</code></pre>
+<p><strong>Expected checkpoint:</strong>&nbsp;<code>uv --version</code>&nbsp;prints a version string. If the command isn't found, restart your shell so the updated&nbsp;<code>PATH</code>&nbsp;takes effect.</p>
+<p>On Linux, LEANN's native components need a couple of system libraries. Install them before the Python package:</p>
+<pre class="wp-block-code"><code>sudo apt-get update &amp;&amp; sudo apt-get install -y libomp-dev libboost-all-dev
+</code></pre>
+<p>On macOS, the equivalent is:</p>
+<pre class="wp-block-code"><code>brew install libomp boost protobuf zeromq pkgconf
+</code></pre>
+<p>A common mistake here is skipping these and hitting a cryptic build or import error later. If&nbsp;<code>import leann</code>&nbsp;fails with a missing-symbol message, an absent system library is the usual cause.</p>
+<h2 id="step-2-create-an-environment-and-install-leann">Step 2: Create an environment and install LEANN</h2>
+<p>Clone the repo (it carries the example apps and sample data you'll use in a moment), then install LEANN from PyPI into a fresh virtual environment:</p>
+<pre class="wp-block-code"><code>git clone https://github.com/yichuan-w/LEANN.git leann
+cd leann
+
+uv venv
+source .venv/bin/activate
+uv pip install leann
+</code></pre>
+<p>On a CPU-only Linux box, install the&nbsp;<code>cpu</code>&nbsp;extra instead —&nbsp;<code>uv pip install "leann[cpu]"</code>&nbsp;— to pull the right native build.</p>
+<p><strong>Expected checkpoint:</strong></p>
+<pre class="wp-block-code"><code>python -c "import leann; print('ok')"
+</code></pre>
+<p>should print&nbsp;<code>ok</code>. If it does, the native library loaded correctly and you're past the hardest part of setup.</p>
+<h2 id="step-3-install-a-local-llm-and-embedding-model-with-ollama">Step 3: Install a local LLM and embedding model with Ollama</h2>
+<p>For a fully local pipeline you need two models: one to&nbsp;<em>embed</em>&nbsp;text and one to&nbsp;<em>generate</em>&nbsp;answers. Ollama serves both behind an OpenAI-compatible API.</p>
+<p>Install Ollama (download the macOS app from <a href="https://ollama.com/download/mac" target="_blank" rel="noopener nofollow" title="">ollama.com</a>, or on Linux run <code>curl -fsSL https://ollama.ai/install.sh | sh</code>), then pull a small generation model and an embedding model:</p>
+<pre class="wp-block-code"><code><em># On Linux, start the server if it isn't already running:</em>
+ollama serve &amp;
+
+ollama pull llama3.2:1b        <em># lightweight LLM, fine for consumer hardware</em>
+ollama pull nomic-embed-text   <em># embedding model</em>
+</code></pre>
+<p>The&nbsp;<code>llama3.2:1b</code>&nbsp;model is deliberately small so it runs on modest hardware. If you have the RAM and patience, a larger model (e.g.&nbsp;<code>llama3.1:8b</code>) will give noticeably better answers — this is a quality-vs-speed decision you get to make, not a fixed default.</p>
+<p><strong>Expected checkpoint:</strong>&nbsp;<code>ollama list</code>&nbsp;shows both models.</p>
+<h2 id="step-4-build-an-index-over-your-documents">Step 4: Build an index over your documents</h2>
+<p>LEANN ships a command-line interface that handles loading, chunking, embedding, and index construction in one step. Point it at a folder. It auto-detects common formats (PDF, TXT, MD, DOCX, PPTX, and source-code files).</p>
+<pre class="wp-block-code"><code>leann build my-docs \
+  --docs ./path/to/your/documents \
+  --embedding-mode ollama \
+  --embedding-model nomic-embed-text
+</code></pre>
+<p>Here&nbsp;<code>my-docs</code>&nbsp;is the index name you'll refer to later. A few parameters worth knowing because they directly shape quality and size (all have sensible defaults, so you can omit them at first):</p>
+<ul><li><code>--backend-name hnsw</code>&nbsp;(default) maximizes storage savings via full recomputation.&nbsp;<code>diskann</code>&nbsp;is the alternative — it trades a bit more storage for faster, more scalable search using PQ-compressed traversal with reranking. Start with HNSW.</li>
+
+<li><code>--chunk-size</code>&nbsp;(default 256) and&nbsp;<code>--chunk-overlap</code>&nbsp;control how documents are split. Larger chunks mean fewer, broader vectors; smaller chunks mean more precise retrieval but a bigger graph.</li>
+
+<li><code>--graph-degree</code>&nbsp;(default 32) and&nbsp;<code>--build-complexity</code>&nbsp;(default 64) govern index quality vs build time. Higher values build a better graph more slowly.</li>
+</ul>
+<p><strong>Expected checkpoint:</strong>&nbsp;the command finishes and&nbsp;<code>leann list</code>&nbsp;shows&nbsp;<code>my-docs</code>. Building is the most compute-heavy step because every chunk gets embedded once up front; on a large corpus this can take a while, and that's expected.</p>
+<h2 id="step-5-search-and-chat-with-your-data">Step 5: Search and chat with your data</h2>
+<p>Quick sanity check that retrieval works:</p>
+<pre class="wp-block-code"><code>leann search my-docs "what does the document say about refund policy"
+</code></pre>
+<p>This returns the top matching chunks — useful for confirming your data was indexed and that semantically relevant passages come back. Then ask a real question, which runs full RAG (retrieve, then generate an answer with the local LLM):</p>
+<pre class="wp-block-code"><code>leann ask my-docs "Summarize the refund policy in two sentences" \
+  --llm ollama \
+  --llm-model llama3.2:1b
+</code></pre>
+<p>Drop the question and add&nbsp;<code>--interactive</code>&nbsp;for a continuous Q&amp;A session (type&nbsp;<code>quit</code>&nbsp;to exit):</p>
+<pre class="wp-block-code"><code>leann ask my-docs --interactive --llm ollama --llm-model llama3.2:1b
+</code></pre>
+<p><strong>Expected checkpoint:</strong>&nbsp;you get a generated answer grounded in your documents. If answers feel off, jump to troubleshooting below before assuming the index is broken.</p>
+<h2 id="step-6-optional-the-python-api">Step 6 (optional): The Python API</h2>
+<p>If you're embedding LEANN into an application rather than driving it from the shell, the library exposes three objects —&nbsp;<code>LeannBuilder</code>,&nbsp;<code>LeannSearcher</code>, and&nbsp;<code>LeannChat</code>:</p>
+<pre class="wp-block-code"><code>from pathlib import Path
+from leann import LeannBuilder, LeannSearcher, LeannChat
+
+INDEX_PATH = str(Path("./").resolve() / "my_docs.leann")
+
+<em># Build</em>
+builder = LeannBuilder(backend_name="hnsw")
+builder.add_text("LEANN recomputes embeddings at query time instead of storing them.")
+builder.add_text("High-degree preserving pruning keeps hub nodes and drops redundant edges.")
+builder.build_index(INDEX_PATH)
+
+<em># Search</em>
+searcher = LeannSearcher(INDEX_PATH)
+results = searcher.search("how does LEANN save storage", top_k=3)
+
+<em># Chat (this example uses a local HuggingFace model)</em>
+chat = LeannChat(INDEX_PATH, llm_config={"type": "hf", "model": "Qwen/Qwen3-0.6B"})
+answer = chat.ask("How does LEANN reduce storage?", top_k=3)
+print(answer)
+</code></pre>
+<p>In a real app you'd loop over your own documents with&nbsp;<code>add_text()</code>&nbsp;(after your own chunking) rather than hand-adding strings, and you'd point&nbsp;<code>llm_config</code>&nbsp;at whichever backend you set up — Ollama, HuggingFace, OpenAI, or Anthropic.</p>
+<h2 id="trade-offs-limitations-and-when-not-to-reach-for-leann">Trade-offs, limitations, and when&nbsp;<em>not</em>&nbsp;to reach for LEANN</h2>
+<p>LEANN's whole design is built around one deliberate trade-off.</p>
+<p><strong>You pay for storage savings with query-time compute.</strong>&nbsp;Recomputing embeddings on the fly means every search runs the embedding model over the nodes on its path. On a machine with a capable GPU this is fast; on a CPU-only laptop with a heavier embedding model, latency climbs. If your access pattern is read-heavy and latency-sensitive — say, a high-QPS service — a traditional index that stores vectors and just does a lookup may serve you far better. LEANN is explicitly optimized for&nbsp;<em>resource-constrained personal devices</em>, not throughput-bound servers.</p>
+<p><strong>It's built for personal scale and local use.</strong>&nbsp;The design target is one device, one user, your own data. It's not a distributed vector store with replication, sharding, or concurrent multi-tenant writes. If you need those things, Milvus, Qdrant, Weaviate, or pgvector are the right tools.</p>
+<p><strong>The benchmark numbers are the authors' own.</strong>&nbsp;The 97% savings and 90% recall figures come from the project's evaluation on specific datasets and hardware. They're a credible signal, not a guarantee for your corpus. Recall in particular depends on your data distribution, chunking, and the search-complexity setting. If accuracy is critical, measure recall on your&nbsp;<em>own</em>&nbsp;queries rather than trusting the headline number — LEANN ships evaluation scripts for exactly this.</p>
+<p><strong>Build time is front-loaded.</strong>&nbsp;You embed everything once at index-construction time, so building over a large corpus isn't instant. The payoff is at rest (tiny index) and the cost is up front (a slow-ish build) plus per-query recomputation.</p>
+<p><strong>Local answer quality is bounded by your local LLM.</strong>&nbsp;A fully private setup with a 1B-parameter model will not match GPT-4-class output. That's a property of the model you chose to keep things local, not of LEANN's retrieval — but it's the most common source of "the answers aren't great" disappointment, so set expectations accordingly.</p>
+<p>When LEANN is a strong fit: personal knowledge bases, searching your own documents/email/chat history, privacy-sensitive data you don't want leaving the device, and any situation where storage is the binding constraint. When it isn't: latency-critical high-QPS services, large multi-user deployments, or cases where you have storage to spare and want the simplest possible lookup path.</p>
+<h2 id="troubleshooting-the-usual-suspects">Troubleshooting the usual suspects</h2>
+<ul><li><strong><code>import leann</code>&nbsp;fails right after install.</strong>&nbsp;Almost always a missing system dependency — revisit Step 1 (<code>libomp</code>/<code>boost</code>&nbsp;on Linux, the Homebrew equivalents on macOS).</li>
+
+<li><strong>Embedding step is painfully slow.</strong>&nbsp;You're likely on CPU. Use a smaller embedding model, or set&nbsp;<code>LEANN_EMBEDDING_DEVICE=cuda:0</code>&nbsp;if you have a GPU.</li>
+
+<li><strong>Irrelevant chunks coming back.</strong>&nbsp;Tune chunking (<code>--chunk-size</code>,&nbsp;<code>--chunk-overlap</code>) and raise&nbsp;<code>--search-complexity</code>&nbsp;(default 32) to traverse more of the graph for higher recall at some latency cost.</li>
+
+<li><strong>Good chunks, bad answers.</strong>&nbsp;That's a generation problem, not a retrieval one. Try a larger&nbsp;<code>--llm-model</code>&nbsp;or raise&nbsp;<code>--top-k</code>&nbsp;so the LLM sees more context.</li>
+</ul>
+<h2 id="where-to-go-from-here">Where to go from here</h2>
+<p>You now have a private RAG system whose index is a small fraction of the data it searches, running entirely on your own hardware. It comes down to the trade-off baked into the architecture:&nbsp;<strong>are you storage-constrained and willing to spend compute at query time to fix that?</strong>&nbsp;If yes — personal devices, private data, big corpora on small disks — it fits well. If your bottleneck is query latency at scale, a conventional vector store is the better call, and that's not a knock on either.</p>
+<p>Concrete next steps: run LEANN's own evaluation scripts against your data to measure recall on queries you actually care about; compare the HNSW and DiskANN backends on your hardware; and if you live in an editor, look at the LEANN MCP server, which wires this index into agentic coding tools for local semantic code search.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Don't try to find the best design in software architecture, instead, strive for the least worst combination of trade-offs."-Anon</div>

@@ -1,0 +1,20 @@
+[
+ {
+  "id": 2513,
+  "parent": 0,
+  "type": "pingback",
+  "author": "PlantUML | Rushi's",
+  "url": "/plantuml/",
+  "date": "2020-02-20 16:17:40 -0800",
+  "html": "<p>[&#8230;] a simple and intuitive language. All popular IDE&#8217;s and Text editors have PlantUML plugins.Here is a post on installing PlatUML for VSCode.The advantages far outweigh the very minor hiccup of learning the PlantUML language syntax. Now the [&#8230;]</p>"
+ },
+ {
+  "id": 2524,
+  "parent": 0,
+  "type": "comment",
+  "author": "阮伟",
+  "url": "",
+  "date": "2021-05-12 01:02:00 -0800",
+  "html": "<p>There was a great man said: “Right tool for the right job is the essence of productivity”</p>"
+ }
+]

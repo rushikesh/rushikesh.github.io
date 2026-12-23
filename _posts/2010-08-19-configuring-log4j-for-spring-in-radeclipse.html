@@ -1,0 +1,64 @@
+---
+title: "Configuring Log4J for Spring in RAD/Eclipse"
+date: 2010-08-19 16:36:34 -0800
+categories: ["tech"]
+tags: ["commons-logging", "eclipse", "java", "log4j", "logging", "Rad", "spring", "XML"]
+wp_id: 880
+render_with_liquid: false
+---
+<p>Configuring Log4J for a Spring project turned out to be quite a pain in RAD7. I could finally get them all working by putting some effort. The issue seemed to be the way commons-logging is tied up with Spring and how it prevents Log4J from performing it's tasks. Here are the steps that would enable Log4J log spring information.</p>
+<p>Before performing any of these steps, stop the server.</p>
+<p>1. Create a file named commons-logging with a .properties extension and have the following 2 lines copied into it and save the file.</p>
+<pre><code class="language-properties">priority=1
+org.apache.commons.logging.LogFactory=org.apache.commons.logging.impl.Log4jFactory</code></pre>
+<p>2. Copy this commons-logging.properties file into the lib directory of the runtime server:<br />
+Ex: C:\Program Files\IBM\SDP\runtimes\base_v6\lib</p>
+<p>3. Put the following entries in web.xml<br />
+NOTE: Make sure that these entries are put ahead of any spring related entries.</p>
+<pre><code class="language-xml">	&lt;!-- location of log4j config file --&gt;
+	&lt;context-param&gt;
+		&lt;param-name&gt;log4jConfigLocation&lt;/param-name&gt;
+		&lt;param-value&gt;/WEB-INF/log4j.xml&lt;/param-value&gt;
+	&lt;/context-param&gt;
+
+	&lt;!-- applies log4j configuration --&gt;
+	&lt;listener&gt;
+		&lt;listener-class&gt;org.springframework.web.util.Log4jConfigListener&lt;/listener-class&gt;
+	&lt;/listener&gt;</code></pre>
+<p>4. Create a file named log4j.xml and copy the following contents:</p>
+<pre><code class="language-xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE log4j:configuration SYSTEM "log4j.dtd"&gt;
+
+&lt;log4j:configuration xmlns:log4j="http://jakarta.apache.org/log4j/"&gt;
+
+	&lt;appender name="console" class="org.apache.log4j.ConsoleAppender"&gt;
+		&lt;param name="Target" value="System.out" /&gt;
+		&lt;layout class="org.apache.log4j.PatternLayout"&gt;
+			&lt;param name="ConversionPattern" value="%-4r [%t] %-5p %c %x - %m%n" /&gt;
+		&lt;/layout&gt;
+	&lt;/appender&gt;
+
+	&lt;appender name="FILE_APPENDER" class="org.apache.log4j.RollingFileAppender"&gt;
+		&lt;param name="File" value="c:/spring.log" /&gt;
+		&lt;param name="Append" value="true" /&gt;
+		&lt;layout class="org.apache.log4j.PatternLayout"&gt;
+			&lt;param name="ConversionPattern" value="%d %-5p [%t] %C{2} (%F:%L) - %m%n" /&gt;
+		&lt;/layout&gt;
+	&lt;/appender&gt;
+
+	&lt;logger name="org.springframework" additivity="false"&gt;
+		&lt;priority value="debug" /&gt;
+		&lt;appender-ref ref="console" /&gt;
+		&lt;appender-ref ref="FILE_APPENDER" /&gt;
+	&lt;/logger&gt;
+
+	&lt;root&gt;
+		&lt;priority value="error" /&gt;
+		&lt;appender-ref ref="console" /&gt;
+	&lt;/root&gt;
+
+&lt;/log4j:configuration&gt;</code></pre>
+<p>5. Copy this log4j.xml file into the WEB-INF directory of your web application.</p>
+<p>6. Ensure that you have removed the commons-logging jar from the Java EE Module Dependencies and add the log4j.jar on your Web project.</p>
+<p>7. Do a clean build of the projects.</p>
+<p>Start the server and you should see the spring related log informtion on the console and in the spring.log file. Easy ain't it, but only if you know it.hehe ;-)</p>

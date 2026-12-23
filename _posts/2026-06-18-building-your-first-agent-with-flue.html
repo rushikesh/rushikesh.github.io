@@ -1,0 +1,143 @@
+---
+title: "Building Your First Agent with Flue"
+date: 2026-06-18 10:22:42 -0800
+categories: ["tech"]
+tags: ["agent frameworks", "AI Engineering", "autonomous agents", "backend development", "Claude Code", "Cloudflare Workers", "Daytona", "developer tools", "E2B", "Flue", "just-bash", "LLM agents", "MCP", "node.js", "sandboxing", "serverless", "typescript", "valibot"]
+wp_id: 3968
+render_with_liquid: false
+---
+<p>A hands-on introduction to <a href="https://flueframework.com/" target="_blank" rel="noopener nofollow" title="">Flue</a>, an experimental TypeScript framework for building server-side LLM agents. Covers the agent/harness/session model, three working examples from a simple translator to a container-backed coding agent, and an honest look at the trade-offs — so you can decide whether Flue fits your stack before you commit.</p>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul><li><a href="#the-mental-model-agents-harnesses-sessions">The mental model: agents, harnesses, sessions</a></li>
+
+<li><a href="#step-1-the-smallest-possible-agent">Step 1: The smallest possible agent</a></li>
+
+<li><a href="#step-2-give-the-agent-a-filesystem">Step 2: Give the agent a filesystem</a></li>
+
+<li><a href="#step-3-a-real-linux-box-for-a-coding-agent">Step 3: A real Linux box for a coding agent</a></li>
+
+<li><a href="#skills-tasks-and-tools">Skills, tasks, and tools</a></li>
+
+<li><a href="#trade-offs-when-flue-fits-and-when-it-doesnt">Trade-offs: when Flue fits, and when it doesn't</a></li>
+
+<li><a href="#where-to-go-next">Where to go next</a></li>
+</ul>
+<p>You've decided to put an LLM agent into production. Not a chatbot in a notebook — a real one: it runs server-side, fields requests from your app, reads and writes files, calls tools, and has to survive deploys and restarts. You reach for the obvious building blocks and immediately hit the awkward questions. Where does the agent's filesystem live? How do you give it a shell without handing a model&nbsp;<code>rm -rf</code>&nbsp;on your production box? How do you keep one customer's session separate from another's? How do you run the same agent in CI today and on Cloudflare next week?</p>
+<p>Flue is a TypeScript framework that answers those questions with one idea: a built-in&nbsp;<strong>agent harness</strong>. If you've used Claude Code, Codex, or OpenCode, you already know the shape of it — a model loop with a sandboxed shell, file tools, and skills. Flue takes that harness and makes it headless and programmable. No TUI, no human-in-the-loop assumption, just functions you call from your own code.</p>
+<p>This post walks through building agents with Flue from a standing start, aimed at backend and TypeScript developers who are comfortable with Node but new to agent frameworks. We'll cover the core model (agents, harnesses, sessions), build three increasingly capable agents, and end with an honest look at where Flue fits and where it doesn't.</p>
+<p>One caveat before we start:&nbsp;<strong>Flue is experimental as of June 2026.</strong>&nbsp;The README states plainly that APIs may change. The code below is adapted from the project's official examples against the current&nbsp;<code>main</code>&nbsp;branch — treat it as a faithful map of the current shape, not a frozen contract, and check the&nbsp;<a href="https://flueframework.com/" target="_blank" rel="noopener nofollow" title="">docs</a>&nbsp;before you ship.</p>
+<h2 id="the-mental-model-agents-harnesses-sessions">The mental model: agents, harnesses, sessions</h2>
+<p>Three nouns do most of the work in Flue, and getting them straight early saves confusion later.</p>
+<p>An&nbsp;<strong>agent</strong>&nbsp;is a source file — a definition of which model to use, which tools and skills are available, and what sandbox it runs in. You create one with&nbsp;<code>createAgent(...)</code>.</p>
+<p>A&nbsp;<strong>harness</strong>&nbsp;is what you get when you initialize an agent with&nbsp;<code>init(agent)</code>. It's the configured, running handle: model defaults, tools, the sandbox, the filesystem. Think of the agent as the blueprint and the harness as the building.</p>
+<p>A&nbsp;<strong>session</strong>&nbsp;lives inside a harness and holds conversation history. You call&nbsp;<code>harness.session()</code>&nbsp;to open one, then&nbsp;<code>session.prompt(...)</code>&nbsp;to send a message. Reuse a session to continue a conversation; open a new one to start fresh.</p>
+<p>For agents exposed over HTTP or WebSocket, there's a fourth concept worth knowing: the instance&nbsp;<code>&lt;id&gt;</code>&nbsp;in the URL&nbsp;<code>POST /agents/&lt;name&gt;/&lt;id&gt;</code>. That&nbsp;<code>&lt;id&gt;</code>&nbsp;is the durable boundary — one customer, one repo, one conversation space. Reuse it to pick up where you left off; change it to start clean.</p>
+<h2 id="step-1-the-smallest-possible-agent">Step 1: The smallest possible agent</h2>
+<p>Here's a complete agent. It takes text, translates it, and returns typed, schema-validated data.</p>
+<pre class="wp-block-code"><code><em>// .flue/workflows/hello-world.ts</em>
+import { createAgent, type FlueContext, type WorkflowRouteHandler } from '@flue/runtime';
+import * as v from 'valibot';
+
+<em>// Exporting this Hono middleware is what makes the workflow publicly reachable over HTTP.</em>
+export const route: WorkflowRouteHandler = async (_c, next) =&gt; next();
+
+const translator = createAgent(() =&gt; ({ model: 'anthropic/claude-sonnet-4-6' }));
+
+export async function run({ init, payload }: FlueContext) {
+  const harness = await init(translator);
+  const session = await harness.session();
+
+  const { data } = await session.prompt(
+    `Translate this to ${payload.language}: "${payload.text}"`,
+    {
+      result: v.object({
+        translation: v.string(),
+        confidence: v.picklist(&#91;'low', 'medium', 'high']),
+      }),
+    },
+  );
+
+  return data; <em>// { translation: "...", confidence: "high" }</em>
+}
+</code></pre>
+<p>Two things are worth pausing on. First, the <code>result</code> schema: passing a <a href="https://valibot.dev/" target="_blank" rel="noopener nofollow" title="">valibot</a> object to <code>prompt()</code> gets you back parsed, typed data instead of a raw string — which is what makes it practical to <em>orchestrate</em> based on an agent's output rather than just display it. Second, notice what's <em>not</em> here: no container, no Docker, no infrastructure setup.</p>
+<p>That's because unless you opt into a full container, Flue defaults to a <strong>virtual sandbox</strong> powered by <a href="https://github.com/vercel-labs/just-bash" target="_blank" rel="noopener nofollow" title="">just-bash</a> — an in-process, simulated shell and filesystem. It's dramatically faster and cheaper than spinning up a container per agent, which matters a lot when you're running many agents at scale. The trade-off, which we'll return to, is that it's a simulated environment, not a real Linux box.</p>
+<p>Run it from the CLI:</p>
+<pre class="wp-block-code"><code>flue run hello-world --target node \
+  --payload '{"text": "Hello world", "language": "French"}'
+</code></pre>
+<p>Or start the dev server (<code>flue dev</code>, default port 3583 — "FLUE" on a phone keypad) and&nbsp;<code>curl</code>&nbsp;it.</p>
+<h2 id="step-2-give-the-agent-a-filesystem">Step 2: Give the agent a filesystem</h2>
+<p>The virtual sandbox isn't just for isolation — it's a workspace the agent can read and search. Here's a support agent that gets seeded with help articles, then uses its built-in&nbsp;<code>grep</code>,&nbsp;<code>glob</code>, and&nbsp;<code>read</code>&nbsp;tools to find relevant ones.</p>
+<pre class="wp-block-code"><code><em>// .flue/workflows/support.ts</em>
+import { createAgent, type FlueContext, type WorkflowRouteHandler } from '@flue/runtime';
+
+export const route: WorkflowRouteHandler = async (_c, next) =&gt; next();
+
+const support = createAgent(() =&gt; ({ model: 'openrouter/moonshotai/kimi-k2.6' }));
+
+export async function run({ init, payload }: FlueContext) {
+  const harness = await init(support);
+  const session = await harness.session();
+
+  await session.fs.mkdir('/workspace/articles', { recursive: true });
+  await session.fs.writeFile(
+    '/workspace/articles/reset-password.md',
+    '# Reset your password\n\nUse the account settings page to request a password reset email.',
+  );
+
+  return await session.prompt(
+    `You are a support agent. Search the workspace for articles relevant
+    to this request, then write a helpful response.\n\nCustomer: ${payload.message}`,
+  );
+}
+</code></pre>
+<p>The pattern (populate a filesystem, let the agent search it) is a clean alternative to stuffing everything into the prompt or wiring up a vector database. For a bounded corpus (a help center, a set of docs, a repo's worth of code), giving the agent&nbsp;<code>grep</code>&nbsp;over real files is often simpler and more transparent than retrieval-augmented generation, because you can see exactly what the agent looked at. It is&nbsp;<em>not</em>&nbsp;a replacement for semantic search over millions of documents —&nbsp;<code>grep</code>&nbsp;matches strings, not meaning. Pick this when your corpus is small enough that keyword search finds what's relevant.</p>
+<p>Note the model string too:&nbsp;<code>openrouter/moonshotai/kimi-k2.6</code>. Models are namespaced&nbsp;<code>provider/model</code>, and the same agent code runs against Anthropic, OpenAI, OpenRouter, and others by changing that one string.</p>
+<h2 id="step-3-a-real-linux-box-for-a-coding-agent">Step 3: A real Linux box for a coding agent</h2>
+<p>The virtual sandbox covers a lot, but a coding agent needs the real thing:&nbsp;<code>git</code>,&nbsp;<code>npm</code>, a browser, an actual repo on disk. Flue handles this with&nbsp;<strong>connectors</strong>&nbsp;— adapters for sandbox providers like Daytona or E2B.</p>
+<p>Connectors are an unusual design choice worth flagging. They aren't npm packages. They're Markdown installation instructions hosted by the project, and you install one by piping it to your AI coding agent:</p>
+<pre class="wp-block-code"><code>flue add daytona | claude    <em># or | codex, | opencode, | cursor-agent</em>
+</code></pre>
+<p>Your coding agent reads the Markdown and writes a small TypeScript adapter (<code>connectors/daytona.ts</code>) into your project, which you then import. You can point&nbsp;<code>flue add</code>&nbsp;at any provider's docs URL and get an adapter scaffolded in seconds. The catch: your dependency setup now runs through an LLM rather than a lockfile. If reproducible, audited builds matter to you, that's worth thinking through.</p>
+<pre class="wp-block-code"><code><em>// .flue/workflows/code.ts</em>
+import { createAgent, type FlueContext, type WorkflowRouteHandler } from '@flue/runtime';
+import { Daytona } from '@daytona/sdk';
+import { daytona } from '../connectors/daytona';
+
+export const route: WorkflowRouteHandler = async (_c, next) =&gt; next();
+
+export async function run({ init, payload, env }: FlueContext) {
+  const client = new Daytona({ apiKey: env.DAYTONA_API_KEY });
+  const sandbox = await client.create();
+
+  const agent = createAgent(() =&gt; ({
+    sandbox: daytona(sandbox),
+    cwd: '/workspace/project',
+    model: 'openai/gpt-5.5',
+  }));
+  const harness = await init(agent);
+  const session = await harness.session();
+
+  await session.shell(`git clone ${payload.repo} /workspace/project`);
+  await session.shell('npm install', { cwd: '/workspace/project' });
+
+  return await session.prompt(payload.prompt);
+}
+</code></pre>
+<p>There's a third sandbox option,&nbsp;<code>local()</code>&nbsp;(Node target only), which gives the agent direct access to the host filesystem and shell. The README is explicit about when that's appropriate: CI runners, where&nbsp;<code>gh</code>,&nbsp;<code>git</code>, and&nbsp;<code>npm</code>&nbsp;are already on&nbsp;<code>$PATH</code>&nbsp;and&nbsp;<strong>the runner itself is your isolation boundary</strong>. By default&nbsp;<code>local()</code>&nbsp;inherits only a small allowlist of env vars; you opt extras in explicitly. Do not point&nbsp;<code>local()</code>&nbsp;at a machine you care about and then hand the agent untrusted input — that's the failure mode to recognize.</p>
+<h2 id="skills-tasks-and-tools">Skills, tasks, and tools</h2>
+<p>Skills are Markdown files (<code>.agents/skills/&lt;name&gt;/SKILL.md</code>) discovered at runtime and activated by name:&nbsp;<code>session.skill('triage')</code>. This is the same skills concept as Claude Code — most of an agent's logic lives in Markdown (skills, context,&nbsp;<code>AGENTS.md</code>) rather than in TypeScript. That keeps agent behavior editable by people who don't write code, which matters a lot on mixed teams.</p>
+<p><code>session.task(...)</code>&nbsp;spins up a focused, one-shot child agent in a detached session, useful for parallel research or delegation. The child shares the sandbox but gets its own history.</p>
+<p>Remote MCP servers connect via&nbsp;<code>connectMcpServer(...)</code>. Connect in trusted code, pass&nbsp;<code>github.tools</code>&nbsp;to your agent, keep secrets in&nbsp;<code>env</code>. As of this version, Flue defaults to streamable HTTP, doesn't auto-detect transports, and doesn't handle OAuth callbacks, so plan to manage tokens yourself.</p>
+<h2 id="trade-offs-when-flue-fits-and-when-it-doesnt">Trade-offs: when Flue fits, and when it doesn't</h2>
+<p>Flue is experimental and has the trade-offs to match.</p>
+<p>The virtual sandbox is a simulation, not Linux. just-bash is fast and cheap, but it implements a subset of a real shell. Anything that needs genuine system calls, real binaries, or a network namespace needs a container (Daytona, E2B) or&nbsp;<code>local()</code>. Don't assume a script that runs in bash will run identically in the virtual sandbox. Test it.</p>
+<p>The API is unstable. You'll be an early adopter debugging things the docs haven't covered yet. For a side project or an internal tool, that's probably fine. For a system with uptime commitments, weigh that seriously.</p>
+<p>The connector model is a genuine trade-off. LLM-scaffolded adapters are convenient, but they're not the same as a versioned, audited dependency. If your org requires deterministic builds, you'll want to review and pin whatever the agent writes.</p>
+<p>On alternatives: if you want a thinner building block and don't need the harness, the <a href="https://sdk.vercel.ai/" target="_blank" rel="noopener nofollow" title="">Vercel AI SDK</a> or a provider SDK directly is less opinionated and less to learn. If you want a hosted platform rather than a framework you deploy yourself, managed offerings will move faster. And if your "agent" is really a single LLM call with a tool or two, this is overkill. Reach for it when you genuinely need the sandbox, sessions, and multi-target deployment.</p>
+<p>Choose Flue if you're building autonomous, server-side agents in TypeScript, want the Claude Code harness without the TUI, and can live with an evolving API. Skip it if you need a stable, long-term-supported API today, your use case is a simple chat completion, or your team can't accept dependencies scaffolded by an LLM.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<p>Start with the quickstart translator agent above on&nbsp;<code>flue dev</code>&nbsp;— it needs nothing but a model API key, and it'll show you the prompt-and-typed-result loop in under five minutes. Once that clicks, try seeding a filesystem for the support agent, since that pattern generalizes to most real work. Save the container and&nbsp;<code>local()</code>&nbsp;sandboxes for when you actually hit the limits of the virtual one.</p>
+<p>The sandbox choice drives everything else: virtual for fast, scalable, bounded agents; a container connector when you need real Linux;&nbsp;<code>local()</code>&nbsp;only where the environment is already your isolation boundary. Get that right and the rest of Flue's model — agents, harnesses, sessions — falls into place.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Frameworks emerge from the need to execute meaningfully, consistently, and fast."-Rushi</div>

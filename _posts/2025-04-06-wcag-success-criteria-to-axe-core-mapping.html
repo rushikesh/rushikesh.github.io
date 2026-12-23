@@ -1,0 +1,272 @@
+---
+title: "WCAG Success Criteria to Axe-Core Mapping"
+date: 2025-04-06 09:32:00 -0800
+categories: ["tech"]
+tags: ["accessibility analysis", "accessibility audit", "accessibility compliance", "accessibility standards", "accessibility testing", "accessibility tools", "ACT implementations", "ARIA", "automated testing", "axe-core", "color contrast", "conformance levels", "text alternatives", "WCAG 2.2", "WCAG mapping", "WCAG principles"]
+wp_id: 3565
+render_with_liquid: false
+---
+<p>This document provides a comprehensive analysis of how axe-core implements the 80 WCAG 2.2 success criteria, revealing that 29.5% are fully automated, 10.3% have partial coverage, and 60.2% require manual testing. While axe-core excels at technical accessibility checks like ARIA implementation, text alternatives, and color contrast, it has significant gaps in areas requiring human judgment such as error handling, context changes, and content quality. Coverage varies substantially by conformance level—50-55% for Levels A and AA, but only 17.9% for Level AAA—reflecting the tool's focus on automatically testable criteria rather than subjective quality assessments.</p>
+<nav>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#mapping-table">Complete Mapping Table</a></li>
+<li><a href="#summary-statistics">Summary Statistics</a></li>
+<li><a href="#key-findings">Key Findings</a></li>
+<li><a href="#implementation-notes">Implementation Notes</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<section id="mapping-table">
+<h2>Complete Mapping Table</h2>
+<p>This table maps <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">WCAG 2.2 Success Criteria</a> to their implementation status in axe-core, based on analysis of <a href="https://www.w3.org/WAI/standards-guidelines/act/implementations/axe-core/" target="_blank" rel="noopener">axe-core's ACT implementations</a>.</p>
+<div style="overflow-x: auto;transform: rotateX(180deg);">
+<table style="transform: rotateX(180deg);" aria-label="WCAG 2.2 Success Criteria to Axe-Core Implementation Mapping">
+<thead>
+<tr>
+<th>WCAG SC</th>
+<th>Success Criteria Name</th>
+<th>Level</th>
+<th>Principle</th>
+<th>Description</th>
+<th>Axe-Core Implemented</th>
+<th>Primary Axe Rule</th>
+<th>Additional Axe Rules</th>
+<th>Implementation Status</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><strong>1.1.1</strong></td><td>Non-text Content</td><td>A</td><td>Perceivable</td><td>Provide text alternatives for non-text content</td><td><strong>Yes</strong></td><td><code>image-alt</code></td><td><code>area-alt</code>, <code>input-image-alt</code>, <code>object-alt</code>, <code>role-img-alt</code>, <code>svg-img-alt</code></td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>1.2.1</strong></td><td>Audio-only and Video-only (Prerecorded)</td><td>A</td><td>Perceivable</td><td>Provide alternatives for time-based media</td><td><strong>Partial</strong></td><td>*</td><td>*</td><td>⚠️ Manual Review Required</td></tr>
+      <tr><td><strong>1.2.2</strong></td><td>Captions (Prerecorded)</td><td>A</td><td>Perceivable</td><td>Provide captions for videos</td><td><strong>Partial</strong></td><td><code>video-caption</code></td><td>*</td><td>⚠️ Manual Review Required</td></tr>
+      <tr><td><strong>1.2.3</strong></td><td>Audio Description or Media Alternative (Prerecorded)</td><td>A</td><td>Perceivable</td><td>Provide audio descriptions or media alternative</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.2.4</strong></td><td>Captions (Live)</td><td>AA</td><td>Perceivable</td><td>Provide captions for live audio content</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.2.5</strong></td><td>Audio Description (Prerecorded)</td><td>AA</td><td>Perceivable</td><td>Provide audio descriptions for videos</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.2.6</strong></td><td>Sign Language (Prerecorded)</td><td>AAA</td><td>Perceivable</td><td>Provide sign language interpretation</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.2.7</strong></td><td>Extended Audio Description (Prerecorded)</td><td>AAA</td><td>Perceivable</td><td>Provide extended audio descriptions</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.2.8</strong></td><td>Media Alternative (Prerecorded)</td><td>AAA</td><td>Perceivable</td><td>Provide full text alternative for synchronized media</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.2.9</strong></td><td>Audio-only (Live)</td><td>AAA</td><td>Perceivable</td><td>Provide alternative for live audio-only content</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.3.1</strong></td><td>Info and Relationships</td><td>A</td><td>Perceivable</td><td>Information and relationships can be programmatically determined</td><td><strong>Yes</strong></td><td><code>definition-list</code>, <code>dlitem</code></td><td><code>list</code>, <code>listitem</code>, <code>aria-required-children</code>, <code>aria-required-parent</code></td><td>✅ Good Coverage</td></tr>
+      <tr><td><strong>1.3.2</strong></td><td>Meaningful Sequence</td><td>A</td><td>Perceivable</td><td>Content can be presented in a meaningful sequence</td><td><strong>Partial</strong></td><td>*</td><td>*</td><td>⚠️ Limited Coverage</td></tr>
+      <tr><td><strong>1.3.3</strong></td><td>Sensory Characteristics</td><td>A</td><td>Perceivable</td><td>Instructions don't rely solely on sensory characteristics</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.3.4</strong></td><td>Orientation</td><td>AA</td><td>Perceivable</td><td>Content doesn't restrict its view to single display orientation</td><td><strong>Yes</strong></td><td><code>css-orientation-lock</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>1.3.5</strong></td><td>Identify Input Purpose</td><td>AA</td><td>Perceivable</td><td>Purpose of input fields can be programmatically determined</td><td><strong>Yes</strong></td><td><code>autocomplete-valid</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>1.3.6</strong></td><td>Identify Purpose</td><td>AAA</td><td>Perceivable</td><td>Purpose of UI components can be programmatically determined</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.4.1</strong></td><td>Use of Color</td><td>A</td><td>Perceivable</td><td>Color is not the only means of conveying information</td><td><strong>Yes</strong></td><td><code>link-in-text-block</code></td><td>*</td><td>✅ Partial Coverage</td></tr>
+      <tr><td><strong>1.4.2</strong></td><td>Audio Control</td><td>A</td><td>Perceivable</td><td>Provide control for audio that plays automatically</td><td><strong>Yes</strong></td><td><code>no-autoplay-audio</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>1.4.3</strong></td><td>Contrast (Minimum)</td><td>AA</td><td>Perceivable</td><td>Text has sufficient contrast ratio (4.5:1)</td><td><strong>Yes</strong></td><td><code>color-contrast</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>1.4.4</strong></td><td>Resize Text</td><td>AA</td><td>Perceivable</td><td>Text can be resized up to 200% without assistive technology</td><td><strong>Yes</strong></td><td><code>meta-viewport</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>1.4.5</strong></td><td>Images of Text</td><td>AA</td><td>Perceivable</td><td>Use text rather than images of text</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.4.6</strong></td><td>Contrast (Enhanced)</td><td>AAA</td><td>Perceivable</td><td>Text has sufficient contrast ratio (7:1)</td><td><strong>Yes</strong></td><td><code>color-contrast-enhanced</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>1.4.7</strong></td><td>Low or No Background Audio</td><td>AAA</td><td>Perceivable</td><td>Audio content has minimal background noise</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.4.8</strong></td><td>Visual Presentation</td><td>AAA</td><td>Perceivable</td><td>Visual presentation of text blocks</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.4.9</strong></td><td>Images of Text (No Exception)</td><td>AAA</td><td>Perceivable</td><td>Use text rather than images of text (no exceptions)</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>1.4.10</strong></td><td>Reflow</td><td>AA</td><td>Perceivable</td><td>Content reflows to single column without horizontal scrolling</td><td><strong>Partial</strong></td><td>*</td><td>*</td><td>⚠️ Limited Coverage</td></tr>
+      <tr><td><strong>1.4.11</strong></td><td>Non-text Contrast</td><td>AA</td><td>Perceivable</td><td>Sufficient contrast for UI components and graphics</td><td><strong>Partial</strong></td><td>*</td><td>*</td><td>⚠️ Limited Coverage</td></tr>
+      <tr><td><strong>1.4.12</strong></td><td>Text Spacing</td><td>AA</td><td>Perceivable</td><td>Content doesn't lose information when text spacing is increased</td><td><strong>Yes</strong></td><td><code>avoid-inline-spacing</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>1.4.13</strong></td><td>Content on Hover or Focus</td><td>AA</td><td>Perceivable</td><td>Additional content on hover/focus is dismissible, hoverable, persistent</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.1.1</strong></td><td>Keyboard</td><td>A</td><td>Operable</td><td>All functionality available from keyboard</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.1.2</strong></td><td>No Keyboard Trap</td><td>A</td><td>Operable</td><td>Keyboard focus is never trapped</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.1.3</strong></td><td>Keyboard (No Exception)</td><td>AAA</td><td>Operable</td><td>All functionality available from keyboard (no exceptions)</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.1.4</strong></td><td>Character Key Shortcuts</td><td>A</td><td>Operable</td><td>Character key shortcuts can be turned off or remapped</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.2.1</strong></td><td>Timing Adjustable</td><td>A</td><td>Operable</td><td>Time limits can be adjusted by the user</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.2.2</strong></td><td>Pause, Stop, Hide</td><td>A</td><td>Operable</td><td>Moving, blinking, scrolling content can be paused</td><td><strong>Yes</strong></td><td><code>blink</code>, <code>marquee</code></td><td>*</td><td>✅ Partial Coverage</td></tr>
+      <tr><td><strong>2.2.3</strong></td><td>No Timing</td><td>AAA</td><td>Operable</td><td>No time limits on content</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.2.4</strong></td><td>Interruptions</td><td>AAA</td><td>Operable</td><td>Interruptions can be postponed or suppressed</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.2.5</strong></td><td>Re-authenticating</td><td>AAA</td><td>Operable</td><td>Data is preserved when re-authenticating</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.2.6</strong></td><td>Timeouts</td><td>AAA</td><td>Operable</td><td>Users are warned of the duration of inactivity</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.3.1</strong></td><td>Three Flashes or Below Threshold</td><td>A</td><td>Operable</td><td>No content flashes more than 3 times per second</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.3.2</strong></td><td>Three Flashes</td><td>AAA</td><td>Operable</td><td>No content flashes more than 3 times per second (strict)</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.3.3</strong></td><td>Animation from Interactions</td><td>AAA</td><td>Operable</td><td>Motion animation can be disabled</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.4.1</strong></td><td>Bypass Blocks</td><td>A</td><td>Operable</td><td>Skip navigation mechanisms are available</td><td><strong>Yes</strong></td><td><code>bypass</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>2.4.2</strong></td><td>Page Titled</td><td>A</td><td>Operable</td><td>Web pages have descriptive titles</td><td><strong>Yes</strong></td><td><code>document-title</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>2.4.3</strong></td><td>Focus Order</td><td>A</td><td>Operable</td><td>Focus order is logical and intuitive</td><td><strong>Partial</strong></td><td><code>tabindex</code></td><td>*</td><td>⚠️ Limited Coverage</td></tr>
+      <tr><td><strong>2.4.4</strong></td><td>Link Purpose (In Context)</td><td>A</td><td>Operable</td><td>Purpose of links can be determined from link text or context</td><td><strong>Yes</strong></td><td><code>link-name</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>2.4.5</strong></td><td>Multiple Ways</td><td>AA</td><td>Operable</td><td>Multiple ways are available to locate web pages</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.4.6</strong></td><td>Headings and Labels</td><td>AA</td><td>Operable</td><td>Headings and labels describe topic or purpose</td><td><strong>Yes</strong></td><td><code>empty-heading</code></td><td><code>summary-name</code></td><td>✅ Partial Coverage</td></tr>
+      <tr><td><strong>2.4.7</strong></td><td>Focus Visible</td><td>AA</td><td>Operable</td><td>Keyboard focus indicator is visible</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.4.8</strong></td><td>Location</td><td>AAA</td><td>Operable</td><td>Information about location within site is available</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.4.9</strong></td><td>Link Purpose (Link Only)</td><td>AAA</td><td>Operable</td><td>Purpose of links can be identified from link text alone</td><td><strong>Yes</strong></td><td><code>link-name</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>2.4.10</strong></td><td>Section Headings</td><td>AAA</td><td>Operable</td><td>Section headings are used to organize content</td><td><strong>Yes</strong></td><td><code>heading-order</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>2.4.11</strong></td><td>Focus Not Obscured (Minimum)</td><td>AA</td><td>Operable</td><td>Focused element is at least partially visible</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.4.12</strong></td><td>Focus Not Obscured (Enhanced)</td><td>AAA</td><td>Operable</td><td>Focused element is fully visible</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.4.13</strong></td><td>Focus Appearance</td><td>AAA</td><td>Operable</td><td>Focus indicators meet minimum area and contrast</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.5.1</strong></td><td>Pointer Gestures</td><td>A</td><td>Operable</td><td>Functionality that uses multipoint or path-based gestures has alternatives</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.5.2</strong></td><td>Pointer Cancellation</td><td>A</td><td>Operable</td><td>Functions triggered by single pointers can be cancelled</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.5.3</strong></td><td>Label in Name</td><td>A</td><td>Operable</td><td>Accessible name contains the visible label text</td><td><strong>Yes</strong></td><td><code>label-content-name-mismatch</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>2.5.4</strong></td><td>Motion Actuation</td><td>A</td><td>Operable</td><td>Functionality triggered by motion can be disabled</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.5.5</strong></td><td>Target Size (Enhanced)</td><td>AAA</td><td>Operable</td><td>Click targets are at least 44×44 CSS pixels</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.5.6</strong></td><td>Concurrent Input Mechanisms</td><td>AAA</td><td>Operable</td><td>Content does not restrict use of input modalities</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.5.7</strong></td><td>Dragging Movements</td><td>AA</td><td>Operable</td><td>Dragging movements have single pointer alternative</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>2.5.8</strong></td><td>Target Size (Minimum)</td><td>AA</td><td>Operable</td><td>Click targets are at least 24×24 CSS pixels</td><td><strong>Yes</strong></td><td><code>target-size</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>3.1.1</strong></td><td>Language of Page</td><td>A</td><td>Understandable</td><td>Primary language of page is programmatically determined</td><td><strong>Yes</strong></td><td><code>html-has-lang</code>, <code>html-lang-valid</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>3.1.2</strong></td><td>Language of Parts</td><td>AA</td><td>Understandable</td><td>Language of passages is programmatically determined</td><td><strong>Yes</strong></td><td><code>valid-lang</code></td><td>*</td><td>✅ Full Coverage</td></tr>
+      <tr><td><strong>3.1.3</strong></td><td>Unusual Words</td><td>AAA</td><td>Understandable</td><td>Definitions are available for unusual words</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.1.4</strong></td><td>Abbreviations</td><td>AAA</td><td>Understandable</td><td>Definitions or expanded forms are available for abbreviations</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.1.5</strong></td><td>Reading Level</td><td>AAA</td><td>Understandable</td><td>Supplemental content is available when text requires advanced reading ability</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.1.6</strong></td><td>Pronunciation</td><td>AAA</td><td>Understandable</td><td>Pronunciation is available for words where meaning is ambiguous</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.2.1</strong></td><td>On Focus</td><td>A</td><td>Understandable</td><td>Receiving focus does not initiate change of context</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.2.2</strong></td><td>On Input</td><td>A</td><td>Understandable</td><td>Changing settings does not automatically cause change of context</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.2.3</strong></td><td>Consistent Navigation</td><td>AA</td><td>Understandable</td><td>Navigational mechanisms are consistent</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.2.4</strong></td><td>Consistent Identification</td><td>AA</td><td>Understandable</td><td>Components with same functionality are consistently identified</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.2.5</strong></td><td>Change on Request</td><td>AAA</td><td>Understandable</td><td>Changes of context are initiated only by user request</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.2.6</strong></td><td>Consistent Help</td><td>A</td><td>Understandable</td><td>Access to help is consistent</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.3.1</strong></td><td>Error Identification</td><td>A</td><td>Understandable</td><td>Input errors are identified and described to user</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.3.2</strong></td><td>Labels or Instructions</td><td>A</td><td>Understandable</td><td>Labels or instructions are provided for user input</td><td><strong>Yes</strong></td><td><code>label</code>, <code>select-name</code></td><td><code>input-button-name</code>, <code>aria-input-field-name</code></td><td>✅ Good Coverage</td></tr>
+      <tr><td><strong>3.3.3</strong></td><td>Error Suggestion</td><td>AA</td><td>Understandable</td><td>Error suggestions are provided when input errors are detected</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.3.4</strong></td><td>Error Prevention (Legal, Financial, Data)</td><td>AA</td><td>Understandable</td><td>Submissions are reversible, checked, or confirmed</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.3.5</strong></td><td>Help</td><td>AAA</td><td>Understandable</td><td>Context-sensitive help is available</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.3.6</strong></td><td>Error Prevention (All)</td><td>AAA</td><td>Understandable</td><td>Submissions are reversible, checked, or confirmed (all)</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.3.7</strong></td><td>Redundant Entry</td><td>A</td><td>Understandable</td><td>Information required that was previously entered is auto-populated</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.3.8</strong></td><td>Accessible Authentication (Minimum)</td><td>AA</td><td>Understandable</td><td>Authentication does not rely on cognitive function test</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>3.3.9</strong></td><td>Accessible Authentication (Enhanced)</td><td>AAA</td><td>Understandable</td><td>Authentication does not rely on cognitive function test (enhanced)</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+      <tr><td><strong>4.1.1</strong></td><td>Parsing</td><td>A</td><td>Robust</td><td>Markup has complete start/end tags and proper nesting</td><td><strong>Yes</strong></td><td><code>duplicate-id-aria</code></td><td>*</td><td>✅ Partial Coverage</td></tr>
+      <tr><td><strong>4.1.2</strong></td><td>Name, Role, Value</td><td>A</td><td>Robust</td><td>Name and role can be programmatically determined</td><td><strong>Yes</strong></td><td><code>button-name</code>, <code>aria-*</code> rules</td><td>Multiple ARIA rules</td><td>✅ Excellent Coverage</td></tr>
+      <tr><td><strong>4.1.3</strong></td><td>Status Messages</td><td>AA</td><td>Robust</td><td>Status messages can be programmatically determined</td><td><strong>No</strong></td><td>*</td><td>*</td><td>❌ Not Implemented</td></tr>
+    </tbody>
+</table>
+</div>
+</section>
+<section id="summary-statistics">
+<h2>Summary Statistics</h2>
+<h3>Overall Implementation Coverage</h3>
+<ul>
+<li><strong>Total WCAG 2.2 Success Criteria:</strong> 80</li>
+<li><strong>Fully Implemented:</strong> 23 (29.5%)</li>
+<li><strong>Partially Implemented:</strong> 8 (10.3%)</li>
+<li><strong>Not Implemented:</strong> 47 (60.2%)</li>
+</ul>
+<h3>By Conformance Level</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Total</th>
+<th>Implemented</th>
+<th>Partial</th>
+<th>Not Implemented</th>
+<th>Coverage Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A</strong></td>
+<td>30</td>
+<td>11</td>
+<td>4</td>
+<td>15</td>
+<td>50.0%</td>
+</tr>
+<tr>
+<td><strong>AA</strong></td>
+<td>20</td>
+<td>9</td>
+<td>2</td>
+<td>9</td>
+<td>55.0%</td>
+</tr>
+<tr>
+<td><strong>AAA</strong></td>
+<td>28</td>
+<td>3</td>
+<td>2</td>
+<td>23</td>
+<td>17.9%</td>
+</tr>
+</tbody>
+</table>
+<h3>By Principle</h3>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Total</th>
+<th>Implemented</th>
+<th>Partial</th>
+<th>Not Implemented</th>
+<th>Coverage Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Perceivable</strong></td>
+<td>31</td>
+<td>8</td>
+<td>4</td>
+<td>19</td>
+<td>38.7%</td>
+</tr>
+<tr>
+<td><strong>2. Operable</strong></td>
+<td>29</td>
+<td>8</td>
+<td>2</td>
+<td>19</td>
+<td>34.5%</td>
+</tr>
+<tr>
+<td><strong>3. Understandable</strong></td>
+<td>17</td>
+<td>2</td>
+<td>1</td>
+<td>14</td>
+<td>17.6%</td>
+</tr>
+<tr>
+<td><strong>4. Robust</strong></td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>100.0%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="key-findings">
+<h2>Key Findings</h2>
+<h3><span class="emoji">✅</span> Strong Coverage Areas</h3>
+<ol>
+<li><strong>Text Alternatives (1.1.1)</strong> - Comprehensive coverage with multiple axe rules</li>
+<li><strong>ARIA Implementation (4.1.2)</strong> - Excellent coverage with 20+ dedicated ARIA rules</li>
+<li><strong>Language Identification (3.1.1, 3.1.2)</strong> - Full coverage</li>
+<li><strong>Form Labels (3.3.2)</strong> - Good coverage for basic labeling</li>
+<li><strong>Bypass Mechanisms (2.4.1)</strong> - Full coverage</li>
+<li><strong>Color Contrast (1.4.3, 1.4.6)</strong> - Full coverage for automated testing</li>
+</ol>
+<h3><span class="emoji">⚠️</span> Partial Coverage Areas</h3>
+<ol>
+<li><strong>Media Accessibility (1.2.x)</strong> - Limited to basic video captions</li>
+<li><strong>Focus Management (2.4.3, 2.4.7)</strong> - Basic tabindex checking only</li>
+<li><strong>Content Structure (1.3.1)</strong> - Good but not comprehensive</li>
+<li><strong>Navigation Consistency (3.2.x)</strong> - No automated coverage</li>
+</ol>
+<h3><span class="emoji">❌</span> Major Gap Areas</h3>
+<ol>
+<li><strong>Context Changes (3.2.1, 3.2.2)</strong> - No automated coverage</li>
+<li><strong>Error Handling (3.3.1, 3.3.3, 3.3.4)</strong> - No automated coverage</li>
+<li><strong>Timing and Motion (2.1.x, 2.2.x, 2.5.x)</strong> - Very limited coverage</li>
+<li><strong>Complex Interactions</strong> - Most pointer gesture and motion requirements</li>
+<li><strong>Content Quality</strong> - Reading level, abbreviations, pronunciation</li>
+</ol>
+</section>
+<section id="implementation-notes">
+<h2>Implementation Notes</h2>
+<ul>
+<li>Axe-core focuses on <strong>automatically testable criteria</strong></li>
+<li>Many WCAG success criteria require <strong>manual testing</strong> or <strong>human judgment</strong></li>
+<li><strong>Level AAA</strong> has significantly lower automated coverage due to complexity</li>
+<li><strong>Robust principle</strong> has best coverage due to technical nature of requirements</li>
+</ul>
+</section>
+<section id="references">
+<h2>References</h2>
+<ul>
+<li><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">WCAG 2.2 Specification</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/quickref/#info-and-relationships" target="_blank" rel="noopener">How to Meet WCAG (Quick Reference)</a></li>
+<li><a href="https://www.w3.org/WAI/standards-guidelines/act/implementations/axe-core/" target="_blank" rel="noopener">Axe-core ACT Implementations</a></li>
+<li><a href="https://dequeuniversity.com/rules/axe/" target="_blank" rel="noopener">Axe-core Rules Documentation</a></li>
+</ul>
+<p><em>This mapping reflects axe-core version 4.11 capabilities and WCAG 2.2 success criteria as of December 2024.</em></p>
+</section>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Pick a decent enough tool and run with it."-Rushi</div>

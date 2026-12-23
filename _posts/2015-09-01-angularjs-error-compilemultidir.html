@@ -1,0 +1,57 @@
+---
+title: "Angularjs error [$compile:multidir]"
+date: 2015-09-01 02:19:50 -0800
+categories: ["tech"]
+tags: ["$compile:multidir", "$scope", "angularjs", "directives", "isolated scope", "javascript"]
+wp_id: 2521
+render_with_liquid: false
+---
+<p>In an angularjs application if you have encountered <strong>[$compile:multidir]</strong> error then you must be having  multiple directives applied to the same DOM element, and processing them would result in a collision or an unsupported configuration.<br />
+To resolve this issue remove one of the directives which is causing the collision. Example scenarios of multiple incompatible directives applied to the same element include:</p>
+<ul>
+<li>Multiple directives requesting isolated scope.</li>
+<li>Multiple directives publishing a controller under the same name.</li>
+<li>Multiple directives declared with the transclusion option.</li>
+<li>Multiple directives attempting to define a template or templateURL.</li>
+</ul>
+<p><strong>Example:</strong><br />
+<a href="http://codepen.io/anon/pen/OyJOYZ" target="_blank"><strong>Codepen link</strong></a></p>
+<pre><code class="language-javascript">&lt;!DOCTYPE html&gt;
+&lt;html lang="en" ng-app="myApp"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;more than one directive on same element creates Error: $compile:multidir https://docs.angularjs.org/error/$compile/multidir&lt;/title&gt;
+    &lt;script src="js/angular.min.js"&gt;&lt;/script&gt;
+    &lt;script&gt;
+        var app = angular.module('myApp', []);
+        app.directive('firstDirective', function () {
+            return {
+                restrict: 'A',
+                scope: {
+                    fd: '@placeholder'
+                },
+                link: function (scope, element, attr, ctr) {
+                    attr.$set('placeholder', scope.fd + ' changed by first')
+                }
+            }
+        });
+        app.directive('secDirective', function () {
+            return {
+                restrict: 'A',
+                //replace the following line and everything works
+                scope: true,
+                link: function (scope, element, attr, ctr) {
+                    console.dir(scope);
+                    attr.$set('placeholder', element.attr('placeholder') + ' changed by second')
+                }
+            }
+        });
+    &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;input type="text" name="fname" size="200" first-directive sec-directive placeholder="rushi" /&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“No fun in coding if there were no bugs”<br />
+-Rushi
+</div>

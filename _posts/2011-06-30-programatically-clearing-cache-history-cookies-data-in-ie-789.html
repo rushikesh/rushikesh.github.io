@@ -1,0 +1,40 @@
+---
+title: "Programatically Clearing Cache, History, Cookies, Data in IE 7,8,9 "
+date: 2011-06-30 19:36:27 -0800
+categories: ["tech"]
+tags: ["batch", "cache", "command line", "cookies", "delete", "dos", "history", "IE", "ie7", "ie8", "ie9", "internet explorer", "programatically", "temporary internet files", "Windows"]
+wp_id: 1016
+render_with_liquid: false
+---
+<p>A lot many times it becomes imperative for users to clear browser cache, history and other data. Here are the contents of a windows batch file which eases some pain doing that drudgery in Internet Explorer version 7, 8 and 9.</p>
+<pre><code class="language-batchfile">@ECHO off
+
+:SelectOptions
+CLS
+ECHO Howdy %username% :
+ECHO  1. Delete Non-trusted web History(low level hidden clean up)
+ECHO  2. Delete History
+ECHO  3. Delete Cookies
+ECHO  4. Delete Temporary Internet Files
+ECHO  5. Delete Form Data
+ECHO  6. Delete Stored Passwords
+ECHO  7. Delete All
+ECHO  8. Delete All "Also delete files and settings stored by add-ons"
+ECHO  9. EXIT
+:ExecSelectedOption
+ECHO Hit a number [1-9] and press enter.
+SET /P CHOICE=[1-9]
+
+IF "%CHOICE%"=="1" SET x=del /s /q C:\Users\%username%\AppData\Local\Microsoft\Windows\History\low\* /ah
+IF "%CHOICE%"=="2" SET x=RunDll32.exe InetCpl.cpl,ClearMyTracksByProcess 1
+IF "%CHOICE%"=="3" SET x=RunDll32.exe InetCpl.cpl,ClearMyTracksByProcess 2
+IF "%CHOICE%"=="4" SET x=RunDll32.exe InetCpl.cpl,ClearMyTracksByProcess 8
+IF "%CHOICE%"=="5" SET x=RunDll32.exe InetCpl.cpl,ClearMyTracksByProcess 16
+IF "%CHOICE%"=="6" SET x=RunDll32.exe InetCpl.cpl,ClearMyTracksByProcess 32
+IF "%CHOICE%"=="7" SET x=RunDll32.exe InetCpl.cpl,ClearMyTracksByProcess 255
+IF "%CHOICE%"=="8" SET x=RunDll32.exe InetCpl.cpl,ClearMyTracksByProcess 4351
+IF "%CHOICE%"=="9" GOTO quit
+
+%x%
+
+GOTO SelectOptions</code></pre>

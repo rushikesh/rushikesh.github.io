@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Feelings & Their Color Palettes">
+    <title>Feelings & Their Color Palettes</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #e5e7eb;
+            margin: 20px;
+
+        }
+
+        .button-container {
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            /* Added gap for spacing */
+        }
+
+        button {
+            padding: 10px !important;
+            border: none;
+            border-radius: 4px;
+            background-color: #5e7893;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-size: 16px;
+            /* Slightly larger font */
+            appearance: none;
+            /* remove default select styles */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            padding: 10px 30px 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        select {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            background-color: #5e7893;
+            color: black;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-size: 16px;
+            /* Slightly larger font */
+            appearance: none;
+            /* remove default select styles */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            padding: 10px 30px 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: url("data:image/svg+xml;utf8,<svg fill='black' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>") no-repeat scroll 95% 50%;
+        }
+
+        button:hover {
+            background-color: #5e78fd;
+        }
+
+        select:hover {
+            background-color: #5e7893;
+        }
+
+        select option {
+            color: black;
+        }
+
+        select::-ms-expand {
+            display: none;
+        }
+
+        @media (max-width: 500px) {
+            .button-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            button,
+            select {
+                width: 90%;
+                margin: 5px 0;
+            }
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: lighter;
+            /* Center the h1 */
+        }
+
+        p {
+            text-align: center;
+            /* Center the p tag */
+            margin-bottom: 20px;
+            font-weight: lighter;
+            line-height: 1.5;
+        }
+
+        #filter {
+            margin: 10px auto;
+            display: block;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            width: 200px;
+        }
+
+        #palettes-container {
+            width: 95%;
+            max-width: 1200px;
+            /* Added max-width for larger screens */
+            margin: 20px auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .emotion-container {
+            margin: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            background-color: white;
+            /* Responsive width using calc and media queries */
+            width: calc(33% - 20px);
+            /* Default for larger screens */
+            box-sizing: border-box;
+            /* Include padding and border in element's total width and height */
+        }
+
+        @media (max-width: 992px) {
+
+            /* Medium screens and below */
+            .emotion-container {
+                width: calc(50% - 20px);
+            }
+        }
+
+        @media (max-width: 768px) {
+
+            /* Small screens and below */
+            .emotion-container {
+                width: calc(100% - 20px);
+            }
+        }
+
+        .emotion-name {
+            font-weight: bold;
+            text-align: center;
+            padding: 10px 0;
+            display: flex;
+            /* Use flexbox for alignment */
+            align-items: center;
+            /* Vertically center content */
+            justify-content: center;
+            /* Horizontally center content */
+            position: relative;
+            /* Needed for absolute positioning of icon */
+        }
+
+        .color-row {
+            display: flex;
+            height: 150px;
+            /* Fixed height for color bars */
+        }
+
+        .color-box {
+            flex-grow: 1;
+            /* Distribute space evenly */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            color: #333;
+            word-break: break-all;
+            text-align: center;
+            /* opacity: 0.7; */
+            /* Slightly transparent by default */
+            /* transition: opacity 0.3s; */
+            /* Smooth transition for opacity */
+        }
+
+        .color-box .hex-value {
+            opacity: 0;
+            /* Hide hex value by default */
+            transition: opacity 0.3s;
+        }
+
+        .color-box:hover .hex-value {
+            opacity: 1;
+            /* Show hex value on hover */
+        }
+
+        .color-box.dark-text {
+            color: white;
+        }
+
+        .copy-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            /* Vertically center icon */
+            right: 10px;
+            /* Adjust spacing from right */
+            font-size: 18px;
+            cursor: pointer;
+            color: slategray;
+            transition: color 0.3s;
+            user-select: none;
+        }
+
+        .copy-icon:hover {
+            color: #333;
+        }
+
+        #popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            border: 1px solid #ccc;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            border-radius: 8px;
+            width: 70%;
+            height: 60%;
+            overflow-y: auto;
+            padding: 20px;
+            /* Keep padding for content spacing */
+            box-sizing: border-box;
+            /* Include padding in width/height calculation*/
+        }
+
+        #close-popup {
+            position: sticky !important;
+            top: 5px;
+            left: 1000px;
+            font-size: 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: #777;
+            z-index: 1002;
+            padding: 20px;
+            display: none;
+            /* Ensure it's above the content */
+        }
+
+        #close-popup:hover {
+            color: #333;
+        }
+
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        #popup-content {
+            text-align: left;
+            /* Remove padding-bottom that was a workaround */
+        }
+
+        /* if you have h3, h4, p, ul elements inside the popup you can style them directly like this*/
+        #popup-content h3 {
+            text-align: left;
+        }
+
+        #popup-content h4 {
+            text-align: left;
+        }
+
+        #popup-content p {
+            text-align: left;
+        }
+
+        #popup-content ul {
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Feelings & Their Color Palettes</h1>
+    <p>Explore the fascinating connection between Feelings and color. This collection showcases color palettes generated
+        by
+        Gemini AI, designed to evoke a range of human feelings. Click the copy icon to quickly grab the hex codes for
+        your design projects. <a href="#" id="more-info">Click Here</a> to know the rationale behind the colors
+        generated for each feeling.
+    </p>
+
+    <div id="popup">
+        <button id="close-popup">&times;</button>
+        <div id="popup-content">
+
+
+            <div>
+                <p>Here's a rationale for generating color palettes for each emotion category, considering the
+                    psychological
+                    associations of colors:</p>
+
+                <h3>General Principles:</h3>
+                <ul>
+                    <li><b>Hue:</b> The base color (e.g., red, blue, green). This is the most significant factor in
+                        conveying
+                        emotion.</li>
+                    <li><b>Saturation:</b> The intensity or purity of the color. High saturation is vibrant and
+                        energetic, while
+                        low saturation is muted and subdued.</li>
+                    <li><b>Brightness (Value):</b> How light or dark the color is. High brightness is light and airy,
+                        while low
+                        brightness is dark and heavy.</li>
+                </ul>
+
+                <h3>Color Palette Rationale by Emotion Category:</h3>
+
+                <div>
+                    <h4>Accepting / Open:</h4>
+                    <ul>
+                        <li><b>Rationale:</b> These emotions suggest tranquility, peace, and openness.</li>
+                        <li><b>Colors:</b> Soft blues and greens (representing calmness and nature), muted yellows
+                            (representing
+                            gentle warmth), light purples (representing spirituality and peace). Low to medium
+                            saturation and
+                            medium to high brightness.</li>
+                        <li><b>Example:</b> Pastel blues, soft greens, pale yellows, lavender.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Aliveness / Joy:</h4>
+                    <ul>
+                        <li><b>Rationale:</b> These emotions are energetic, positive, and vibrant.</li>
+                        <li><b>Colors:</b> Bright yellows and oranges (representing energy and happiness), vibrant reds
+                            and pinks
+                            (representing passion and excitement), bright greens (representing vitality and growth).
+                            High
+                            saturation and medium to high brightness.</li>
+                        <li><b>Example:</b> Sunny yellow, bright orange, vibrant pink, lime green.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Angry / Annoyed:</h4>
+                    <ul>
+                        <li><b>Rationale:</b> These emotions are associated with heat, tension, and aggression.</li>
+                        <li><b>Colors:</b> Deep reds (representing anger and rage), dark oranges (representing
+                            frustration), dark
+                            grays and blacks (representing negativity and hostility). High saturation for intense anger,
+                            lower
+                            saturation for annoyance. Low to medium brightness.</li>
+                        <li><b>Example:</b> Deep red, dark orange, charcoal gray, black.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Courageous / Powerful:</h4>
+                    <ul>
+                        <li><b>Rationale:</b> These emotions convey strength, confidence, and boldness.</li>
+                        <li><b>Colors:</b> Deep blues (representing stability and authority), strong reds (representing
+                            courage and
+                            power), metallic grays and golds (representing strength and prestige). Medium to high
+                            saturation and
+                            medium brightness.</li>
+                        <li><b>Example:</b> Navy blue, crimson red, gold, steel gray.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Connected / Loving:</h4>
+                    <ul>
+                        <li><b>Rationale:</b> These emotions are associated with warmth, intimacy, and connection.</li>
+                        <li><b>Colors:</b> Warm pinks (representing love and affection), soft oranges (representing
+                            warmth and
+                            comfort), light yellows (representing happiness and friendship). Medium saturation and
+                            medium to high
+                            brightness.</li>
+                        <li><b>Example:</b> Rose pink, peach, light yellow, coral.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Despair / Sad:</h4>
+                    <ul>
+                        <li><b>Rationale:</b> These emotions are associated with low energy, sadness, and loss.</li>
+                        <li><b>Colors:</b> Dark blues and grays (representing sadness and depression), muted purples
+                            (representing
+                            grief), desaturated greens (representing decay). Low saturation and low brightness.</li>
+                        <li><b>Example:</b> Deep blue-gray, dark gray, muted lavender, olive green.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Disconnected / Numb:</h4>
+                    <ul>
+                        <li><b>Rationale:</b> These emotions represent a lack of feeling and detachment.</li>
+                        <li><b>Colors:</b> Light grays and whites (representing emptiness and detachment), muted blues
+                            (representing coldness and distance). Very low saturation and medium to high brightness.
+                        </li>
+                        <li><b>Example:</b> Light gray, off-white, pale blue.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Embarrassed / Shame:</h4>
+                    <ul>
+                        <li><b>Rationale:</b> These emotions are associated with feeling exposed, vulnerable, and
+                            uncomfortable.
+                        </li>
+                        <li><b>Colors:</b> Muted purples and blues (representing shame and humiliation), desaturated
+                            reds
+                            (representing blushing), dark grays (representing self-consciousness). Low to medium
+                            saturation and
+                            low to medium brightness.</li>
+                        <li><b>Example:</b> Dusty purple, muted burgundy, dark gray.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Stressed / Tense:</h4>
+                    <ul>
+                        <li><b>Rationale:</b> These emotions are associated with anxiety, pressure, and restlessness.
+                        </li>
+                        <li><b>Colors:</b> Dark yellows and oranges (representing anxiety and stress), muted greens
+                            (representing unease), dark grays (representing pressure). Medium saturation and low to
+                            medium
+                            brightness.</li>
+                        <li><b>Example:</b> Mustard yellow, olive green, dark gray.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Unsettled / Doubt:</h4>
+                    <ul>
+                        <li><b>Rationale:</b> These emotions represent uncertainty, confusion, and apprehension.</li>
+                        <li><b>Colors:</b> Muted yellows and greens (representing uncertainty), light grays
+                            (representing doubt),
+                            desaturated blues (representing apprehension). Low to medium saturation and medium
+                            brightness.</li>
+                        <li><b>Example:</b> Pale yellow-green, light gray, pale blue.</li>
+                    </ul>
+                </div>
+
+                <p>By applying these principles, you can create cohesive and emotionally resonant color palettes for
+                    each
+                    emotion category. Remember that these are general guidelines, and the specific colors chosen can be
+                    adjusted based on the specific context and desired effect.</p>
+            </div>
+
+
+        </div>
+    </div>
+    <div id="overlay"></div>
+    <div class="button-container">
+        <button id="show-all">Show All</button>
+        <!-- <button id="show-random-5">Random 5</button>
+        <button id="show-random-10">Random 10</button>
+        <button id="show-random-20">Random 20</button> -->
+        <select id="random-count-dropdown">
+            <option value="">Random</option>
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+        </select>
+        <select id="color-category-dropdown">
+            <option value="all">All Categories</option>
+        </select>
+    </div>
+    <div id="palettes-container"></div>
+
+    <script>
+        const moreInfoLink = document.getElementById('more-info');
+        const popup = document.getElementById('popup');
+        const closePopupBtn = document.getElementById('close-popup');
+        const overlay = document.getElementById('overlay');
+
+        moreInfoLink.addEventListener('click', function (event) {
+            event.preventDefault(); // Prevent the link from navigating
+            popup.style.display = 'block';
+            overlay.style.display = 'block';
+        });
+
+        closePopupBtn.addEventListener('click', function () {
+            popup.style.display = 'none';
+            overlay.style.display = 'none';
+
+        });
+        overlay.addEventListener('click', function () {
+            popup.style.display = 'none';
+            overlay.style.display = 'none';
+
+        });
+        const colorData = {
+            "Accepting": { "primary": ["#A7C4BC", "#90A4AE"], "secondary": ["#D0E8E2", "#B0BEC5"], "accent": ["#76A9A8", "#607D8B"] },
+            "Open": { "primary": ["#E0F2F7", "#B3E5FC"], "secondary": ["#B0E0E6", "#81D4FA"], "accent": ["#87CEEB", "#4FC3F7"] },
+            "Calm": { "primary": ["#E6F4EA", "#C8E6C9"], "secondary": ["#C8E6C9", "#A5D6A7"], "accent": ["#A5D6A7", "#81C784"] },
+            "Centered": { "primary": ["#D7CCC8", "#BCAAA4"], "secondary": ["#BCAAA4", "#A1887F"], "accent": ["#A1887F", "#8D6E63"] },
+            "Content": { "primary": ["#FFF3E0", "#FFE0B2"], "secondary": ["#FFE0B2", "#FFCC80"], "accent": ["#FFCC80", "#FFB74D"] },
+            "Fulfilled": { "primary": ["#FFF9C4", "#FFF59D"], "secondary": ["#FFF59D", "#FFF176"], "accent": ["#FFF176", "#FFEE58"] },
+            "Patient": { "primary": ["#E1BEE7", "#CE93D8"], "secondary": ["#CE93D8", "#BA68C8"], "accent": ["#BA68C8", "#9C27B0"] },
+            "Peaceful": { "primary": ["#BBDEFB", "#90CAF9"], "secondary": ["#90CAF9", "#64B5F6"], "accent": ["#64B5F6", "#2196F3"] },
+            "Present": { "primary": ["#DCEDC8", "#C5E1A5"], "secondary": ["#C5E1A5", "#AED581"], "accent": ["#AED581", "#9CCC65"] },
+            "Relaxed": { "primary": ["#CFD8DC", "#B0BEC5"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#90A4AE", "#78909C"] },
+            "Serene": { "primary": ["#B2DFDB", "#80CBC4"], "secondary": ["#80CBC4", "#4DB6AC"], "accent": ["#4DB6AC", "#26A69A"] },
+            "Trusting": { "primary": ["#D1C4E9", "#B39DDB"], "secondary": ["#B39DDB", "#9575CD"], "accent": ["#9575CD", "#673AB7"] },
+            "Aliveness": { "primary": ["#FFEB3B", "#FDD835"], "secondary": ["#FDD835", "#FBC02D"], "accent": ["#FBC02D", "#FFA000"] },
+            "Joy": { "primary": ["#FFCA28", "#FFB300"], "secondary": ["#FFB300", "#FFA000"], "accent": ["#FFA000", "#FF8F00"] },
+            "Amazed": { "primary": ["#81D4FA", "#4FC3F7"], "secondary": ["#4FC3F7", "#29B6F6"], "accent": ["#29B6F6", "#03A9F4"], },
+            "Apprehensive": { "primary": ["#B0BEC5", "#90A4AE"], "secondary": ["#CFD8DC", "#ECEFF1"], "accent": ["#78909C", "#607D8B"] },
+            "Concerned": { "primary": ["#9E9E9E", "#757575"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#616161", "#424242"] },
+            "Dissatisfied": { "primary": ["#607D8B", "#455A64"], "secondary": ["#ECEFF1", "#CFD8DC"], "accent": ["#37474F", "#263238"] },
+            "Disturbed": { "primary": ["#37474F", "#263238"], "secondary": ["#607D8B", "#455A64"], "accent": ["#212121", "#000000"] },
+            "Grouchy": { "primary": ["#795548", "#5D4037"], "secondary": ["#A1887F", "#8D6E63"], "accent": ["#4E342E", "#3E2723"] },
+            "Hesitant": { "primary": ["#BDBDBD", "#9E9E9E"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#757575", "#616161"] },
+            "Inhibited": { "primary": ["#616161", "#424242"], "secondary": ["#9E9E9E", "#757575"], "accent": ["#212121", "#000000"] },
+            "Perplexed": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#455A64", "#37474F"] },
+            "Questioning": { "primary": ["#90A4AE", "#78909C"], "secondary": ["#B0BEC5", "#CFD8DC"], "accent": ["#607D8B", "#455A64"] },
+            "Rejecting": { "primary": ["#D32F2F", "#C62828"], "secondary": ["#EF9A9A", "#E57373"], "accent": ["#B71C1C", "#AD1457"] },
+            "Reluctant": { "primary": ["#A1887F", "#8D6E63"], "secondary": ["#D7CCC8", "#BCAAA4"], "accent": ["#795548", "#6D4C41"] },
+            "Shocked": { "primary": ["#000000", "#212121"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#BDBDBD", "#9E9E9E"] },
+            "Skeptical": { "primary": ["#818181", "#616161"], "secondary": ["#A1A1A1", "#919191"], "accent": ["#515151", "#414141"] },
+            "Suspicious": { "primary": ["#424242", "#212121"], "secondary": ["#616161", "#424242"], "accent": ["#303030", "#121212"] },
+            "Ungrounded": { "primary": ["#A1887F", "#795548"], "secondary": ["#BCAAA4", "#A1887F"], "accent": ["#8D6E63", "#6D4C41"] },
+            "Unsure": { "primary": ["#9E9E9E", "#757575"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#BDBDBD", "#9E9E9E"] },
+            "Worried": { "primary": ["#607D8B", "#455A64"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#37474F", "#263238"] },
+            "Annoyed": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#455A64", "#37474F"] },
+            "Agitated": { "primary": ["#EF5350", "#E53935"], "secondary": ["#FFCDD2", "#EF9A9A"], "accent": ["#D32F2F", "#C62828"] },
+            "Aggravated": { "primary": ["#D32F2F", "#C62828"], "secondary": ["#EF9A9A", "#E57373"], "accent": ["#B71C1C", "#AD1457"] },
+            "Bitter": { "primary": ["#4E342E", "#3E2723"], "secondary": ["#795548", "#5D4037"], "accent": ["#212121", "#000000"] },
+            "Contempt": { "primary": ["#616161", "#424242"], "secondary": ["#9E9E9E", "#757575"], "accent": ["#212121", "#000000"] },
+            "Cynical": { "primary": ["#818181", "#616161"], "secondary": ["#A1A1A1", "#919191"], "accent": ["#515151", "#414141"] },
+            "Disdain": { "primary": ["#37474F", "#263238"], "secondary": ["#607D8B", "#455A64"], "accent": ["#212121", "#000000"] },
+            "Disgruntled": { "primary": ["#546E7A", "#455A64"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#37474F", "#263238"] },
+            "Disturbed": { "primary": ["#37474F", "#263238"], "secondary": ["#607D8B", "#455A64"], "accent": ["#212121", "#000000"] },
+            "Edgy": { "primary": ["#212121", "#424242"], "secondary": ["#616161", "#757575"], "accent": ["#9E9E9E", "#BDBDBD"] },
+            "Exasperated": { "primary": ["#FF5722", "#F4511E"], "secondary": ["#FFCCBC", "#FFB74D"], "accent": ["#E64A19", "#BF360C"] },
+            "Frustrated": { "primary": ["#FF7043", "#FF5722"], "secondary": ["#FFCCBC", "#FFB74D"], "accent": ["#E64A19", "#D84315"] },
+            "Furious": { "primary": ["#B71C1C", "#AD1457"], "secondary": ["#E53935", "#D32F2F"], "accent": ["#880E4F", "#6A1B9A"] },
+            "Grouchy": { "primary": ["#795548", "#5D4037"], "secondary": ["#A1887F", "#8D6E63"], "accent": ["#4E342E", "#3E2723"] },
+            "Hostile": { "primary": ["#424242", "#212121"], "secondary": ["#616161", "#424242"], "accent": ["#303030", "#121212"] },
+            "Impatient": { "primary": ["#FF9800", "#FB8C00"], "secondary": ["#FFCC80", "#FFB74D"], "accent": ["#F57F17", "#EF6C00"] },
+            "Irritated": { "primary": ["#FFB300", "#FFA000"], "secondary": ["#FFD54F", "#FFC107"], "accent": ["#F57F17", "#EF6C00"] },
+            "Irate": { "primary": ["#D32F2F", "#C62828"], "secondary": ["#EF9A9A", "#E57373"], "accent": ["#B71C1C", "#AD1457"] },
+            "Moody": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#37474F", "#263238"] },
+            "Powerful": { "primary": ["#2196F3", "#1976D2"], "secondary": ["#BBDEFB", "#90CAF9"], "accent": ["#0D47A1", "#0D47A1"] },
+            "Adventurous": { "primary": ["#FF9800", "#FB8C00"], "secondary": ["#FFE0B2", "#FFCC80"], "accent": ["#F57F17", "#EF6C00"] },
+            "Brave": { "primary": ["#D32F2F", "#C62828"], "secondary": ["#EF9A9A", "#E57373"], "accent": ["#B71C1C", "#AD1457"] },
+            "Capable": { "primary": ["#4CAF50", "#43A047"], "secondary": ["#C8E6C9", "#A5D6A7"], "accent": ["#388E3C", "#2E7D32"] },
+            "Confident": { "primary": ["#00BCD4", "#00ACC1"], "secondary": ["#B2EBF2", "#80DEEA"], "accent": ["#0097A7", "#00838F"] },
+            "Daring": { "primary": ["#FF5722", "#F4511E"], "secondary": ["#FFCCBC", "#FFB74D"], "accent": ["#E64A19", "#D84315"] },
+            "Determined": { "primary": ["#303F9F", "#283593"], "secondary": ["#C5CAE9", "#9FA8DA"], "accent": ["#1A237E", "#1A237E"] },
+            "Free": { "primary": ["#009688", "#00796B"], "secondary": ["#B2DFDB", "#80CBC4"], "accent": ["#00695C", "#004D40"] },
+            "Grounded": { "primary": ["#795548", "#5D4037"], "secondary": ["#D7CCC8", "#BCAAA4"], "accent": ["#4E342E", "#3E2723"] },
+            "Proud": { "primary": ["#673AB7", "#512DA8"], "secondary": ["#D1C4E9", "#B39DDB"], "accent": ["#4527A0", "#311B92"] },
+            "Strong": { "primary": ["#689F38", "#558B2F"], "secondary": ["#DCEDC8", "#C5E1A5"], "accent": ["#33691E", "#1B5E20"] },
+            "Worthy": { "primary": ["#FFEB3B", "#FDD835"], "secondary": ["#FFF9C4", "#FFF59D"], "accent": ["#FBC02D", "#FFA000"] },
+            "Valiant": { "primary": ["#AD1457", "#880E4F"], "secondary": ["#F48FB1", "#F06292"], "accent": ["#6A1B9A", "#4A148C"] },
+            "Affectionate": { "primary": ["#F48FB1", "#F06292"], "secondary": ["#FCE4EC", "#F8BBD0"], "accent": ["#EC407A", "#D81B60"] },
+            "Caring": { "primary": ["#81D4FA", "#4FC3F7"], "secondary": ["#E1F5FE", "#B3E5FC"], "accent": ["#29B6F6", "#03A9F4"] },
+            "Compassion": { "primary": ["#CE93D8", "#BA68C8"], "secondary": ["#F3E5F5", "#E1BEE7"], "accent": ["#AB47BC", "#9C27B0"] },
+            "Empathy": { "primary": ["#A7FFEB", "#64FFDA"], "secondary": ["#E8F5E9", "#C8E6C9"], "accent": ["#1DE9B6", "#00E676"] },
+            "Fulfilled": { "primary": ["#FFF9C4", "#FFF59D"], "secondary": ["#FFFDE7", "#FFF8E1"], "accent": ["#FFF176", "#FFEE58"] },
+            "Present": { "primary": ["#AED581", "#9CCC65"], "secondary": ["#DCEDC8", "#C5E1A5"], "accent": ["#8BC34A", "#7CB342"] },
+            "Safe": { "primary": ["#66BB6A", "#4CAF50"], "secondary": ["#E8F5E9", "#C8E6C9"], "accent": ["#43A047", "#388E3C"] },
+            "Warm": { "primary": ["#FFB74D", "#FFA726"], "secondary": ["#FFF3E0", "#FFE0B2"], "accent": ["#FF9800", "#FB8C00"] },
+            "Worthy": { "primary": ["#FFEB3B", "#FDD835"], "secondary": ["#FFF9C4", "#FFF59D"], "accent": ["#FBC02D", "#FFA000"] },
+            "Curious": { "primary": ["#64B5F6", "#42A5F5"], "secondary": ["#E3F2FD", "#BBDEFB"], "accent": ["#2196F3", "#1976D2"] },
+            "Engaged": { "primary": ["#4CAF50", "#43A047"], "secondary": ["#C8E6C9", "#A5D6A7"], "accent": ["#388E3C", "#2E7D32"] },
+            "Exploring": { "primary": ["#FF9800", "#FB8C00"], "secondary": ["#FFE0B2", "#FFCC80"], "accent": ["#F57F17", "#EF6C00"] },
+            "Fascinated": { "primary": ["#9C27B0", "#8E24AA"], "secondary": ["#E1BEE7", "#CE93D8"], "accent": ["#7B1FA2", "#6A1B9A"] },
+            "Interested": { "primary": ["#00BCD4", "#00ACC1"], "secondary": ["#B2EBF2", "#80DEEA"], "accent": ["#0097A7", "#00838F"] },
+            "Intrigued": { "primary": ["#673AB7", "#512DA8"], "secondary": ["#D1C4E9", "#B39DDB"], "accent": ["#4527A0", "#311B92"] },
+            "Anguish": { "primary": ["#212121", "#000000"], "secondary": ["#424242", "#616161"], "accent": ["#37474F", "#263238"] },
+            "Depressed": { "primary": ["#455A64", "#37474F"], "secondary": ["#607D8B", "#546E7A"], "accent": ["#263238", "#212121"] },
+            "Despondent": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#37474F", "#263238"] },
+            "Disappointed": { "primary": ["#607D8B", "#546E7A"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Discouraged": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#546E7A", "#455A64"] },
+            "Forlorn": { "primary": ["#4E342E", "#3E2723"], "secondary": ["#795548", "#5D4037"], "accent": ["#212121", "#000000"] },
+            "Gloomy": { "primary": ["#37474F", "#263238"], "secondary": ["#607D8B", "#455A64"], "accent": ["#212121", "#000000"] },
+            "Grief": { "primary": ["#212121", "#303030"], "secondary": ["#424242", "#616161"], "accent": ["#000000", "#121212"] },
+            "Heartbroken": { "primary": ["#880E4F", "#6A1B9A"], "secondary": ["#D32F2F", "#C62828"], "accent": ["#AD1457", "#B71C1C"] },
+            "Hopeless": { "primary": ["#424242", "#303030"], "secondary": ["#616161", "#424242"], "accent": ["#212121", "#000000"] },
+            "Lonely": { "primary": ["#607D8B", "#546E7A"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Longing": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#37474F", "#263238"] },
+            "Melancholy": { "primary": ["#78909C", "#607D8B"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Sorrow": { "primary": ["#303030", "#212121"], "secondary": ["#424242", "#616161"], "accent": ["#000000", "#121212"] },
+            "Teary": { "primary": ["#90A4AE", "#78909C"], "secondary": ["#CFD8DC", "#B0BEC5"], "accent": ["#607D8B", "#455A64"] },
+            "Aloof": { "primary": ["#B0BEC5", "#90A4AE"], "secondary": ["#ECEFF1", "#CFD8DC"], "accent": ["#78909C", "#607D8B"] },
+            "Bored": { "primary": ["#9E9E9E", "#757575"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#616161", "#424242"] },
+            "Confused": { "primary": ["#90A4AE", "#78909C"], "secondary": ["#CFD8DC", "#B0BEC5"], "accent": ["#607D8B", "#455A64"] },
+            "Distant": { "primary": ["#607D8B", "#546E7A"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Empty": { "primary": ["#EEEEEE", "#F5F5F5"], "secondary": ["#BDBDBD", "#9E9E9E"], "accent": ["#757575", "#616161"] },
+            "Indifferent": { "primary": ["#757575", "#616161"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#9E9E9E", "#BDBDBD"] },
+            "Isolated": { "primary": ["#455A64", "#37474F"], "secondary": ["#607D8B", "#546E7A"], "accent": ["#263238", "#212121"] },
+            "Lethargic": { "primary": ["#A1887F", "#8D6E63"], "secondary": ["#D7CCC8", "#BCAAA4"], "accent": ["#795548", "#6D4C41"] },
+            "Listless": { "primary": ["#BDBDBD", "#9E9E9E"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#757575", "#616161"] },
+            "Removed": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#455A64", "#37474F"] },
+            "Resistant": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#37474F", "#263238"] },
+            "Shut Down": { "primary": ["#212121", "#000000"], "secondary": ["#424242", "#616161"], "accent": ["#303030", "#121212"] },
+            "Uneasy": { "primary": ["#607D8B", "#546E7A"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Withdrawn": { "primary": ["#455A64", "#37474F"], "secondary": ["#607D8B", "#546E7A"], "accent": ["#263238", "#212121"] },
+            "Shame": { "primary": ["#795548", "#5D4037"], "secondary": ["#A1887F", "#8D6E63"], "accent": ["#4E342E", "#3E2723"] },
+            "Ashamed": { "primary": ["#6D4C41", "#543830"], "secondary": ["#8D6E63", "#795548"], "accent": ["#4E342E", "#3E2723"] },
+            "Humiliated": { "primary": ["#424242", "#303030"], "secondary": ["#616161", "#424242"], "accent": ["#212121", "#000000"] },
+            "Inhibited": { "primary": ["#616161", "#424242"], "secondary": ["#9E9E9E", "#757575"], "accent": ["#212121", "#000000"] },
+            "Mortified": { "primary": ["#212121", "#000000"], "secondary": ["#424242", "#616161"], "accent": ["#303030", "#121212"] },
+            "Self-conscious": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#455A64", "#37474F"] },
+            "Useless": { "primary": ["#8D6E63", "#795548"], "secondary": ["#A1887F", "#8D6E63"], "accent": ["#6D4C41", "#543830"] },
+            "Weak": { "primary": ["#BDBDBD", "#9E9E9E"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#757575", "#616161"] },
+            "Worthless": { "primary": ["#616161", "#424242"], "secondary": ["#9E9E9E", "#757575"], "accent": ["#212121", "#000000"] },
+            "Fear": { "primary": ["#37474F", "#263238"], "secondary": ["#607D8B", "#455A64"], "accent": ["#212121", "#000000"] },
+            "Afraid": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#37474F", "#263238"] },
+            "Anxious": { "primary": ["#607D8B", "#546E7A"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Apprehensive": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#455A64", "#37474F"] },
+            "Frightened": { "primary": ["#263238", "#212121"], "secondary": ["#455A64", "#37474F"], "accent": ["#000000", "#121212"] },
+            "Hesitant": { "primary": ["#9E9E9E", "#757575"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#BDBDBD", "#9E9E9E"] },
+            "Nervous": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#455A64", "#37474F"] },
+            "Tense": { "primary": ["#607D8B", "#546E7A"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Anxious": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#455A64", "#37474F"] },
+            "Burned out": { "primary": ["#A1887F", "#8D6E63"], "secondary": ["#D7CCC8", "#BCAAA4"], "accent": ["#795548", "#6D4C41"] },
+            "Cranky": { "primary": ["#795548", "#5D4037"], "secondary": ["#A1887F", "#8D6E63"], "accent": ["#4E342E", "#3E2723"] },
+            "Depleted": { "primary": ["#BDBDBD", "#9E9E9E"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#757575", "#616161"] },
+            "Edgy": { "primary": ["#424242", "#303030"], "secondary": ["#616161", "#424242"], "accent": ["#212121", "#000000"] },
+            "Exhausted": { "primary": ["#616161", "#424242"], "secondary": ["#9E9E9E", "#757575"], "accent": ["#212121", "#000000"] },
+            "Frazzled": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#455A64", "#37474F"] },
+            "Overwhelm": { "primary": ["#37474F", "#263238"], "secondary": ["#607D8B", "#455A64"], "accent": ["#212121", "#000000"] },
+            "Rattled": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#37474F", "#263238"] },
+            "Rejecting": { "primary": ["#D32F2F", "#C62828"], "secondary": ["#EF9A9A", "#E57373"], "accent": ["#B71C1C", "#AD1457"] },
+            "Restless": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#455A64", "#37474F"] },
+            "Shaken": { "primary": ["#455A64", "#37474F"], "secondary": ["#607D8B", "#546E7A"], "accent": ["#263238", "#212121"] },
+            "Tight": { "primary": ["#607D8B", "#546E7A"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Weary": { "primary": ["#9E9E9E", "#757575"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#616161", "#424242"] },
+            "Awe": { "primary": ["#673AB7", "#512DA8"], "secondary": ["#D1C4E9", "#B39DDB"], "accent": ["#4527A0", "#311B92"] },
+            "Bliss": { "primary": ["#FFF176", "#FFEE58"], "secondary": ["#FFF9C4", "#FFF59D"], "accent": ["#FBC02D", "#FFA000"] },
+            "Delighted": { "primary": ["#FFB300", "#FFA000"], "secondary": ["#FFD54F", "#FFC107"], "accent": ["#F57F17", "#EF6C00"] },
+            "Eager": { "primary": ["#FF9800", "#FB8C00"], "secondary": ["#FFE0B2", "#FFCC80"], "accent": ["#F57F17", "#EF6C00"] },
+            "Ecstatic": { "primary": ["#FFEB3B", "#FDD835"], "secondary": ["#FFF9C4", "#FFF59D"], "accent": ["#FBC02D", "#FFA000"] },
+            "Enchanted": { "primary": ["#CE93D8", "#BA68C8"], "secondary": ["#F3E5F5", "#E1BEE7"], "accent": ["#AB47BC", "#9C27B0"] },
+            "Energized": { "primary": ["#FFCA28", "#FFB300"], "secondary": ["#FFD54F", "#FFC107"], "accent": ["#F57F17", "#EF6C00"] },
+            "Enthusiastic": { "primary": ["#FF9800", "#FB8C00"], "secondary": ["#FFE0B2", "#FFCC80"], "accent": ["#F57F17", "#EF6C00"] },
+            "Excited": { "primary": ["#FF7043", "#FF5722"], "secondary": ["#FFCCBC", "#FFB74D"], "accent": ["#E64A19", "#D84315"] },
+            "Happy": { "primary": ["#FFEB3B", "#FDD835"], "secondary": ["#FFF9C4", "#FFF59D"], "accent": ["#FBC02D", "#FFA000"] },
+            "Inspired": { "primary": ["#00BCD4", "#00ACC1"], "secondary": ["#B2EBF2", "#80DEEA"], "accent": ["#0097A7", "#00838F"] },
+            "Invigorated": { "primary": ["#009688", "#00796B"], "secondary": ["#B2DFDB", "#80CBC4"], "accent": ["#00695C", "#004D40"] },
+            "Lively": { "primary": ["#FFEB3B", "#FDD835"], "secondary": ["#FFF9C4", "#FFF59D"], "accent": ["#FBC02D", "#FFA000"] },
+            "Passionate": { "primary": ["#E91E63", "#D81B60"], "secondary": ["#F48FB1", "#F06292"], "accent": ["#C2185B", "#AD1457"] },
+            "Playful": { "primary": ["#FF9800", "#FB8C00"], "secondary": ["#FFE0B2", "#FFCC80"], "accent": ["#F57F17", "#EF6C00"] },
+            "Radiant": { "primary": ["#FFC107", "#FFB300"], "secondary": ["#FFECB3", "#FFE082"], "accent": ["#FFA000", "#FF8F00"] },
+            "Refreshed": { "primary": ["#00BCD4", "#00ACC1"], "secondary": ["#B2EBF2", "#80DEEA"], "accent": ["#0097A7", "#00838F"] },
+            "Rejuvenated": { "primary": ["#4CAF50", "#43A047"], "secondary": ["#C8E6C9", "#A5D6A7"], "accent": ["#388E3C", "#2E7D32"] },
+            "Renewed": { "primary": ["#8BC34A", "#7CB342"], "secondary": ["#DCEDC8", "#C5E1A5"], "accent": ["#689F38", "#558B2F"] },
+            "Satisfied": { "primary": ["#FFEB3B", "#FDD835"], "secondary": ["#FFF9C4", "#FFF59D"], "accent": ["#FBC02D", "#FFA000"] },
+            "Thrilled": { "primary": ["#FF5722", "#F4511E"], "secondary": ["#FFCCBC", "#FFB74D"], "accent": ["#E64A19", "#D84315"] },
+            "Vibrant": { "primary": ["#9C27B0", "#8E24AA"], "secondary": ["#E1BEE7", "#CE93D8"], "accent": ["#7B1FA2", "#6A1B9A"] },
+            "Angry": { "primary": ["#D32F2F", "#C62828"], "secondary": ["#EF9A9A", "#E57373"], "accent": ["#B71C1C", "#AD1457"] },
+            "On edge": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#37474F", "#263238"] },
+            "Outraged": { "primary": ["#B71C1C", "#AD1457"], "secondary": ["#D32F2F", "#C62828"], "accent": ["#880E4F", "#6A1B9A"] },
+            "Pissed": { "primary": ["#D32F2F", "#C62828"], "secondary": ["#EF9A9A", "#E57373"], "accent": ["#B71C1C", "#AD1457"] },
+            "Resentful": { "primary": ["#4E342E", "#3E2723"], "secondary": ["#795548", "#5D4037"], "accent": ["#212121", "#000000"] },
+            "Upset": { "primary": ["#607D8B", "#546E7A"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Vindictive": { "primary": ["#303F9F", "#283593"], "secondary": ["#1A237E", "#1A237E"], "accent": ["#0D47A1", "#0D47A1"] },
+            "Courageous": { "primary": ["#FF5722", "#F4511E"], "secondary": ["#FFCCBC", "#FFB74D"], "accent": ["#E64A19", "#D84315"] },
+            "Connected": { "primary": ["#4CAF50", "#43A047"], "secondary": ["#C8E6C9", "#A5D6A7"], "accent": ["#388E3C", "#2E7D32"] },
+            "Loving": { "primary": ["#E91E63", "#D81B60"], "secondary": ["#F48FB1", "#F06292"], "accent": ["#C2185B", "#AD1457"] },
+            "Involved": { "primary": ["#00BCD4", "#00ACC1"], "secondary": ["#B2EBF2", "#80DEEA"], "accent": ["#0097A7", "#00838F"] },
+            "Stimulated": { "primary": ["#FF9800", "#FB8C00"], "secondary": ["#FFE0B2", "#FFCC80"], "accent": ["#F57F17", "#EF6C00"] },
+            "Despair": { "primary": ["#212121", "#000000"], "secondary": ["#424242", "#616161"], "accent": ["#37474F", "#263238"] },
+            "Sad": { "primary": ["#607D8B", "#546E7A"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Unhappy": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#546E7A", "#455A64"] },
+            "Upset": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#37474F", "#263238"] },
+            "Yearning": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#A1887F", "#8D6E63"] },
+            "Disconnected": { "primary": ["#BDBDBD", "#9E9E9E"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#757575", "#616161"] },
+            "Numb": { "primary": ["#EEEEEE", "#F5F5F5"], "secondary": ["#BDBDBD", "#9E9E9E"], "accent": ["#9E9E9E", "#757575"] },
+            "ShutDown": { "primary": ["#212121", "#000000"], "secondary": ["#303030", "#424242"], "accent": ["#121212", "#303030"] },
+            "Embarrassed": { "primary": ["#A1887F", "#8D6E63"], "secondary": ["#D7CCC8", "#BCAAA4"], "accent": ["#795548", "#6D4C41"] },
+            "Self-conscious": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#455A64", "#37474F"] },
+            "Panic": { "primary": ["#000000", "#121212"], "secondary": ["#212121", "#303030"], "accent": ["#37474F", "#263238"] },
+            "Paralyzed": { "primary": ["#424242", "#303030"], "secondary": ["#616161", "#424242"], "accent": ["#212121", "#000000"] },
+            "Scared": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#37474F", "#263238"] },
+            "Terrified": { "primary": ["#263238", "#212121"], "secondary": ["#455A64", "#37474F"], "accent": ["#000000", "#121212"] },
+            "Fragile": { "primary": ["#EEEEEE", "#F5F5F5"], "secondary": ["#BDBDBD", "#9E9E9E"], "accent": ["#CFD8DC", "#B0BEC5"] },
+            "Helpless": { "primary": ["#78909C", "#607D8B"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Sensitive": { "primary": ["#B0BEC5", "#90A4AE"], "secondary": ["#CFD8DC", "#B0BEC5"], "accent": ["#78909C", "#607D8B"] },
+            "Grateful": { "primary": ["#4CAF50", "#43A047"], "secondary": ["#C8E6C9", "#A5D6A7"], "accent": ["#388E3C", "#2E7D32"] },
+            "Appreciative": { "primary": ["#8BC34A", "#7CB342"], "secondary": ["#DCEDC8", "#C5E1A5"], "accent": ["#689F38", "#558B2F"] },
+            "Blessed": { "primary": ["#FFF9C4", "#FFF59D"], "secondary": ["#FFFDE7", "#FFF8E1"], "accent": ["#FFF176", "#FFEE58"] },
+            "Delighted": { "primary": ["#FFB300", "#FFA000"], "secondary": ["#FFD54F", "#FFC107"], "accent": ["#F57F17", "#EF6C00"] },
+            "Fortunate": { "primary": ["#8BC34A", "#7CB342"], "secondary": ["#DCEDC8", "#C5E1A5"], "accent": ["#689F38", "#558B2F"] },
+            "Grace": { "primary": ["#CE93D8", "#BA68C8"], "secondary": ["#F3E5F5", "#E1BEE7"], "accent": ["#AB47BC", "#9C27B0"] },
+            "Humbled": { "primary": ["#A1887F", "#8D6E63"], "secondary": ["#D7CCC8", "#BCAAA4"], "accent": ["#795548", "#6D4C41"] },
+            "Lucky": { "primary": ["#66BB6A", "#4CAF50"], "secondary": ["#E8F5E9", "#C8E6C9"], "accent": ["#43A047", "#388E3C"] },
+            "Moved": { "primary": ["#64B5F6", "#42A5F5"], "secondary": ["#E3F2FD", "#BBDEFB"], "accent": ["#2196F3", "#1976D2"] },
+            "Thankful": { "primary": ["#AFB42B", "#9E9D24"], "secondary": ["#F0F4C3", "#E6EE9C"], "accent": ["#827717", "#689F38"] },
+            "Touched": { "primary": ["#F48FB1", "#F06292"], "secondary": ["#FCE4EC", "#F8BBD0"], "accent": ["#EC407A", "#D81B60"] },
+            "Guilt": { "primary": ["#455A64", "#37474F"], "secondary": ["#607D8B", "#546E7A"], "accent": ["#263238", "#212121"] },
+            "Regret": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#37474F", "#263238"] },
+            "Remorseful": { "primary": ["#546E7A", "#455A64"], "secondary": ["#78909C", "#607D8B"], "accent": ["#37474F", "#263238"] },
+            "Sorry": { "primary": ["#78909C", "#607D8B"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#455A64", "#37474F"] },
+            "Hopeful": { "primary": ["#81D4FA", "#4FC3F7"], "secondary": ["#E1F5FE", "#B3E5FC"], "accent": ["#29B6F6", "#03A9F4"] },
+            "Encouraged": { "primary": ["#66BB6A", "#4CAF50"], "secondary": ["#E8F5E9", "#C8E6C9"], "accent": ["#43A047", "#388E3C"] },
+            "Expectant": { "primary": ["#FFF9C4", "#FFF59D"], "secondary": ["#FFFDE7", "#FFF8E1"], "accent": ["#FFF176", "#FFEE58"] },
+            "Optimistic": { "primary": ["#FFEB3B", "#FDD835"], "secondary": ["#FFF9C4", "#FFF59D"], "accent": ["#FBC02D", "#FFA000"] },
+            "Powerless": { "primary": ["#BDBDBD", "#9E9E9E"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#757575", "#616161"] },
+            "Impotent": { "primary": ["#757575", "#616161"], "secondary": ["#9E9E9E", "#757575"], "accent": ["#424242", "#303030"] },
+            "Incapable": { "primary": ["#616161", "#424242"], "secondary": ["#757575", "#616161"], "accent": ["#303030", "#212121"] },
+            "Resigned": { "primary": ["#78909C", "#607D8B"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Trapped": { "primary": ["#37474F", "#263238"], "secondary": ["#455A64", "#37474F"], "accent": ["#212121", "#000000"] },
+            "Victim": { "primary": ["#607D8B", "#546E7A"], "secondary": ["#78909C", "#607D8B"], "accent": ["#455A64", "#37474F"] },
+            "Tender": { "primary": ["#F48FB1", "#F06292"], "secondary": ["#FCE4EC", "#F8BBD0"], "accent": ["#EC407A", "#D81B60"] },
+            "Loving": { "primary": ["#E91E63", "#D81B60"], "secondary": ["#F48FB1", "#F06292"], "accent": ["#C2185B", "#AD1457"] },
+            "Reflective": { "primary": ["#90A4AE", "#78909C"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#607D8B", "#455A64"] },
+            "Self-loving": { "primary": ["#FFF176", "#FFEE58"], "secondary": ["#FFF9C4", "#FFF59D"], "accent": ["#FBC02D", "#FFA000"] },
+            "Vulnerable": { "primary": ["#B0BEC5", "#90A4AE"], "secondary": ["#CFD8DC", "#B0BEC5"], "accent": ["#78909C", "#607D8B"] },
+            "Stressed": { "primary": ["#78909C", "#607D8B"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Burned out": { "primary": ["#A1887F", "#8D6E63"], "secondary": ["#D7CCC8", "#BCAAA4"], "accent": ["#795548", "#6D4C41"] },
+            "Worn out": { "primary": ["#9E9E9E", "#757575"], "secondary": ["#EEEEEE", "#F5F5F5"], "accent": ["#616161", "#424242"] },
+            "Unsettled": { "primary": ["#607D8B", "#546E7A"], "secondary": ["#90A4AE", "#78909C"], "accent": ["#455A64", "#37474F"] },
+            "Doubt": { "primary": ["#90A4AE", "#78909C"], "secondary": ["#B0BEC5", "#90A4AE"], "accent": ["#607D8B", "#455A64"] }
+
+        }; //Make sure you have color data in this section
+
+        const colorCategories = {
+            "Accepting / Open": ["Accepting", "Open", "Calm", "Centered", "Content", "Fulfilled", "Patient", "Peaceful", "Present", "Relaxed", "Serene", "Trusting"],
+            "Aliveness / Joy": ["Aliveness", "Joy", "Amazed", "Awe", "Bliss", "Delighted", "Eager", "Ecstatic", "Enchanted", "Energized", "Engaged", "Enthusiastic", "Excited", "Free", "Happy", "Inspired", "Invigorated", "Lively", "Passionate", "Playful", "Radiant", "Refreshed", "Rejuvenated", "Renewed", "Satisfied", "Thrilled", "Vibrant"],
+            "Angry / Annoyed": ["Angry", "Annoyed", "Agitated", "Aggravated", "Bitter", "Contempt", "Cynical", "Disdain", "Disgruntled", "Disturbed", "Edgy", "Exasperated", "Frustrated", "Furious", "Grouchy", "Hostile", "Impatient", "Irritated", "Irate", "Moody", "On edge", "Outraged", "Pissed", "Resentful", "Upset", "Vindictive"],
+            "Courageous / Powerful": ["Courageous", "Powerful", "Adventurous", "Brave", "Capable", "Confident", "Daring", "Determined", "Free", "Grounded", "Proud", "Strong", "Worthy", "Valiant"],
+            "Connected / Loving": ["Connected", "Loving", "Accepting", "Affectionate", "Caring", "Compassion", "Empathy", "Fulfilled", "Present", "Safe", "Warm", "Worthy", "Curious", "Engaged", "Exploring", "Fascinated", "Interested", "Intrigued", "Involved", "Stimulated"],
+            "Despair / Sad": ["Despair", "Sad", "Anguish", "Depressed", "Despondent", "Disappointed", "Discouraged", "Forlorn", "Gloomy", "Grief", "Heartbroken", "Hopeless", "Lonely", "Longing", "Melancholy", "Sorrow", "Teary", "Unhappy", "Upset", "Weary", "Yearning"],
+            "Disconnected / Numb": ["Disconnected", "Numb", "Aloof", "Bored", "Confused", "Distant", "Empty", "Indifferent", "Isolated", "Lethargic", "Listless", "Removed", "Resistant", "Shut Down", "Uneasy", "Withdrawn"],
+            "Embarrassed / Shame": ["Embarrassed", "Shame", "Ashamed", "Humiliated", "Inhibited", "Mortified", "Self-conscious", "Useless", "Weak", "Worthless", "Fear", "Afraid", "Anxious", "Apprehensive", "Frightened", "Hesitant", "Nervous", "Panic", "Paralyzed", "Scared", "Terrified", "Worried", "Fragile", "Helpless", "Sensitive", "Grateful", "Appreciative", "Blessed", "Delighted", "Fortunate", "Grace", "Humbled", "Lucky", "Moved", "Thankful", "Touched", "Guilt", "Regret", "Remorseful", "Sorry", "Hopeful", "Encouraged", "Expectant", "Optimistic", "Trusting", "Powerless", "Impotent", "Incapable", "Resigned", "Trapped", "Victim", "Tender", "Calm", "Caring", "Loving", "Reflective", "Self-loving", "Serene", "Vulnerable", "Warm"],
+            "Stressed / Tense": ["Stressed", "Tense", "Anxious", "Burned out", "Cranky", "Depleted", "Edgy", "Exhausted", "Frazzled", "Overwhelm", "Rattled", "Rejecting", "Restless", "Shaken", "Tight", "Weary", "Worn out"],
+            "Unsettled / Doubt": ["Unsettled", "Doubt", "Apprehensive", "Concerned", "Dissatisfied", "Disturbed", "Grouchy", "Hesitant", "Inhibited", "Perplexed", "Questioning", "Rejecting", "Reluctant", "Shocked", "Skeptical", "Suspicious", "Ungrounded", "Unsure", "Worried"]
+        }
+
+        const palettesContainer = document.getElementById('palettes-container');
+
+        const showAllButton = document.getElementById('show-all');
+        const randomCountDropdown = document.getElementById('random-count-dropdown');
+        const colorCategoryDropdown = document.getElementById('color-category-dropdown');
+
+        function displayPalettes(emotionsToShow) {
+            palettesContainer.innerHTML = ''; // Clear existing palettes
+
+            emotionsToShow.forEach(emotion => {
+                const emotionData = colorData[emotion];
+                if (!emotionData) return;//check if emotion exists
+
+                const emotionDiv = document.createElement('div');
+                emotionDiv.className = 'emotion-container';
+
+                // ... (rest of the code to create emotionDiv, nameDiv, colorRow, etc. is the same as before)
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'emotion-name';
+                nameDiv.textContent = emotion;
+
+                const copyIcon = document.createElement('span');
+                copyIcon.className = 'copy-icon';
+                copyIcon.textContent = '\u2398';
+                copyIcon.title = "Copy Palette";
+
+                let isCopying = false;
+
+                copyIcon.addEventListener('click', (event) => {
+                    if (isCopying) return;
+                    isCopying = true;
+                    const colorBoxes = event.target.closest('.emotion-container').querySelectorAll('.color-box');
+                    let colorValues = [];
+                    colorBoxes.forEach(box => {
+                        colorValues.push(box.textContent.trim());
+                    });
+                    const textToCopy = colorValues.join(', ');
+
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        const originalIcon = copyIcon.textContent;
+                        copyIcon.textContent = '\u2713';
+                        setTimeout(() => {
+                            copyIcon.textContent = originalIcon;
+                            isCopying = false;
+                        }, 1500);
+                    }).catch(err => {
+                        console.error('Failed to copy: ', err);
+                        alert("Copy to clipboard failed. Please try again.")
+                        isCopying = false;
+                    });
+                });
+
+                nameDiv.appendChild(copyIcon);
+                emotionDiv.appendChild(nameDiv);
+
+                const colorRow = document.createElement('div');
+                colorRow.className = 'color-row';
+
+                for (const colorType in emotionData) {
+                    const colors = emotionData[colorType];
+                    colors.forEach(color => {
+                        const colorBox = document.createElement('div');
+                        colorBox.className = 'color-box hex-value';
+                        colorBox.style.backgroundColor = color;
+                        colorBox.textContent = color;
+
+                        const rgb = hexToRgb(color);
+                        if (rgb && (rgb.r * 0.299 + rgb.g * 0.587 + rgb.b * 0.114) < 186) {
+                            colorBox.classList.add('dark-text');
+                        }
+                        colorRow.appendChild(colorBox);
+                    });
+                }
+
+                emotionDiv.appendChild(colorRow);
+                palettesContainer.appendChild(emotionDiv);
+
+            });
+        }
+
+        function getRandomEmotions(num) {
+            const emotions = Object.keys(colorData);
+            const randomEmotions = [];
+            for (let i = 0; i < num && emotions.length > 0; i++) {
+                const randomIndex = Math.floor(Math.random() * emotions.length);
+                randomEmotions.push(emotions.splice(randomIndex, 1)[0]);
+            }
+            return randomEmotions;
+        }
+
+        function populateColorCategoryDropdown() {
+            const categories = Object.keys(colorCategories);
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                colorCategoryDropdown.appendChild(option);
+            });
+        }
+
+        function handleCategoryChange() {
+            const selectedCategory = colorCategoryDropdown.value;
+            let emotionsToShow;
+            if (selectedCategory === 'all') {
+                emotionsToShow = Object.keys(colorData);
+            } else {
+                emotionsToShow = colorCategories[selectedCategory];
+            }
+            displayPalettes(emotionsToShow);
+        }
+
+        function handleRandomCountChange() {
+            const selectedCount = randomCountDropdown.value;
+            if (selectedCount) {
+                displayPalettes(getRandomEmotions(parseInt(selectedCount, 10)));
+            }
+        }
+
+        populateColorCategoryDropdown();
+        colorCategoryDropdown.addEventListener('change', handleCategoryChange);
+        randomCountDropdown.addEventListener('change', handleRandomCountChange);
+
+        showAllButton.addEventListener('click', () => {
+            displayPalettes(Object.keys(colorData));
+        });
+
+        // Initial display (show all)
+        displayPalettes(Object.keys(colorData));
+
+        function hexToRgb(hex) {
+            hex = hex.replace("#", "");
+            const r = parseInt(hex.substring(0, 2), 16);
+            const g = parseInt(hex.substring(2, 4), 16);
+            const b = parseInt(hex.substring(4, 6), 16);
+            return { r, g, b };
+        }
+    </script>
+
+</body>
+
+</html>

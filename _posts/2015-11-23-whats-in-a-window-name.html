@@ -1,0 +1,22 @@
+---
+title: "Whats in a window.name"
+date: 2015-11-23 22:18:27 -0800
+categories: ["tech"]
+tags: ["angular", "angular.reloadWithDebugInfo", "browser", "cookies", "dom", "javascript", "js", "localstorage", "reloadWithDebugInfo", "sessionstorage", "window", "window.name"]
+wp_id: 2630
+render_with_liquid: false
+---
+<p>How many ways can we save some data on the browser(client) end and retrieve it back even after a refresh:</p>
+<ol>
+<li>We can use localstorage or sessionstorage</li>
+<li>Use cookies</li>
+<li>Rewrite URL(although not elegant, but still can get the job done)</li>
+<li>Appending/Prepending to the <strong>name attribute on the window object</strong></li>
+</ol>
+<p>You can try opening up any webpage and do a F12 to open up the console, then</p>
+<p><strong>window.name = window.name + "somedata";</strong></p>
+<p>Hit enter and refresh the page, now if you try to access <strong>window.name</strong> on the console, you can still retrieve the saved data.</p>
+<p>Using this cool trick <strong>angular</strong> folks have implemented the <strong><a href="https://docs.angularjs.org/api/ng/function/angular.reloadWithDebugInfo" target="_blank">reloadWithDebugInfo</a></strong> functionality.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey;width: 100%; font-style: italic; display: block;">“Keep Learning.”<br />
+-Rushi
+</div>

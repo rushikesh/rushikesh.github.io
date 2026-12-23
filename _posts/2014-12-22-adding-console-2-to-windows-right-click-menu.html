@@ -1,0 +1,25 @@
+---
+title: "Adding Console 2 To Windows Right Click Menu"
+date: 2014-12-22 20:58:21 -0800
+categories: ["tech"]
+tags: ["click", "Console 2", "HKEY", "menu", "regedit", "registry", "right", "Right Click Menu", "Windows"]
+wp_id: 2087
+render_with_liquid: false
+---
+<p>Although this post mentions about adding Console 2 utility to your windows Right Click Menu, the same steps can be followed to add any other program of your choice:<br />
+<strong style="color:red">ALERT: CHANGING SOMETHING ON REGISTRY IS A RISKY BUSINESS, IF YOU ARE NOT SURE ON WHAT YOU ARE DOING, YOU MIGHT MESS UP THE SYSTEM BIG TIME</strong></p>
+<p>Open regedit by searching for it in the windows program menu, now do the following:</p>
+<p>1. Navigate to <strong>HKEY_CLASSES_ROOT\Directory\shell</strong><br />
+2. Right Click and create a New Key, rename it to <strong>Console2</strong><br />
+3. On the right pane change the Default value to <strong>@="Open Console2 Here"</strong><br />
+4. Right Click on the newly created Console2 Key and create a new key, rename it to <strong>command</strong><br />
+5. On the right pane change the Default value to <strong>"C:\Console2\Console.exe"</strong><br />
+6. Navigate to <strong>HKEY_CLASSES_ROOT\Background\shell</strong><br />
+7. Right Click and create a New Key, rename it to <strong>Console2</strong><br />
+8. On the right pane change the Default value to <strong>@="Open Console2 Here"</strong><br />
+9. Right Click on the newly created Console2 Key and create a new key, rename it to <strong>command</strong><br />
+10. On the right pane change the Default value to <strong>"C:\Console2\Console.exe"</strong><br />
+11. You registry structure must now look like the following.<br />
+<img loading="lazy" src="/wp-content/uploads/2014/12/console2Regex.png" alt="" title="console2Regex" width="665" height="533" class="aligncenter size-full wp-image-2089" /><br />
+12.Close the registry, now you should see Console 2 on the right click menu.<br />
+<img loading="lazy" src="/wp-content/uploads/2014/12/rightClickMenu.png" alt="" title="rightClickMenu" width="516" height="541" class="aligncenter size-full wp-image-2092" /></p>

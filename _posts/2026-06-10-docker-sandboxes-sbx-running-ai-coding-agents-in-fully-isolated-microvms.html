@@ -1,0 +1,54 @@
+---
+title: "Docker Sandboxes (sbx): Running AI Coding Agents in Fully Isolated MicroVMs"
+date: 2026-06-10 04:44:58 -0800
+categories: ["tech"]
+tags: ["ai-agents", "claude-code", "CLI", "containers", "devtools", "Docker", "gemini", "github-copilot", "llm", "microVM", "sandboxing", "security"]
+wp_id: 3948
+render_with_liquid: false
+---
+<p>Docker Sandboxes (<code>sbx</code>) is Docker's dedicated security tool for running autonomous AI coding agents — Claude Code, Gemini CLI, GitHub Copilot, and others — inside fully isolated MicroVM environments. This post covers the core security architecture, essential CLI commands, and customization options, so you can evaluate whether&nbsp;<code>sbx</code>&nbsp;belongs in your AI-assisted development workflow.</p>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol><li><a href="#what-is-docker-sandboxes">What Is Docker Sandboxes?</a></li>
+
+<li><a href="#core-security-architecture">Core Security Architecture</a><ul><li><a href="#hardware-virtualization">Hardware Virtualization</a></li>
+
+<li><a href="#masked-credential-injection">Masked Credential Injection</a></li>
+
+<li><a href="#strict-network-policies">Strict Network Policies</a></li>
+
+<li><a href="#branch-mode-isolation">Branch Mode Isolation</a></li>
+</ul>
+</li>
+
+<li><a href="#essential-cli-commands">Essential CLI Commands</a></li>
+
+<li><a href="#customizing-sandboxes">Customizing Sandboxes</a><ul><li><a href="#templates">Templates</a></li>
+
+<li><a href="#kits">Kits</a></li>
+</ul>
+</li>
+</ol>
+<h2 id="what-is-docker-sandboxes">What Is Docker Sandboxes?</h2>
+<p>Docker Sandboxes (<code>sbx</code>) is a dedicated security tool built by Docker to run autonomous AI coding agents inside fully isolated environments. Instead of standard containers that share the host machine's kernel,&nbsp;<code>sbx</code>&nbsp;spins up an entirely independent lightweight MicroVM for each agent session. This guarantees that even if an AI agent runs a destructive command like&nbsp;<code>rm -rf /</code>, your host operating system and sensitive local data remain completely safe.</p>
+<p>You can download binaries directly from the official <a href="https://github.com/docker/sbx-releases" target="_blank" rel="noopener nofollow" title="">Docker sbx-releases GitHub Repository</a>.</p>
+<h2 id="core-security-architecture">Core Security Architecture</h2>
+<h3 id="hardware-virtualization">Hardware Virtualization</h3>
+<p>Each sandbox operates inside its own MicroVM with a dedicated Linux kernel and private Docker daemon. The agent can execute complex workflows — including&nbsp;<code>docker build</code>&nbsp;— without ever accessing your host's Docker socket.</p>
+<h3 id="masked-credential-injection">Masked Credential Injection</h3>
+<p>Your actual LLM API keys (e.g., Anthropic or OpenAI keys) are stored securely in your host machine's OS keychain via the built-in Docker Sandboxes Secrets Manager. A host-side proxy intercepts traffic and injects authorization headers on the fly, meaning the AI agent can never read, log, or exfiltrate your raw API keys.</p>
+<h3 id="strict-network-policies">Strict Network Policies</h3>
+<p>Network access is deny-by-default. When you first authenticate, you choose a configuration —&nbsp;<strong>Open</strong>,&nbsp;<strong>Balanced</strong>, or&nbsp;<strong>Locked Down</strong>&nbsp;— and outbound traffic is restricted via a host-side firewall, preventing unauthorized egress from inside the sandbox.</p>
+<h3 id="branch-mode-isolation">Branch Mode Isolation</h3>
+<p>Instead of letting an agent modify your active workspace files directly,&nbsp;<code>sbx</code>&nbsp;can automatically isolate code edits into hidden, dedicated Git branches. This shifts the AI into a strict "contributor" role, allowing you to review all changes before they reach your main repository.</p>
+<h2 id="essential-cli-commands">Essential CLI Commands</h2>
+<p>The&nbsp;<code>sbx</code>&nbsp;command-line utility lets you provision, execute, and govern your isolated workspaces:</p>
+<figure class="wp-block-table"><table><thead><tr><th>Command</th><th>Description</th></tr></thead><tbody><tr><td><code>sbx login</code></td><td>Authenticates your environment via Docker Auth and sets your default network security posture</td></tr><tr><td><code>sbx secret set &lt;provider&gt;</code></td><td>Stores API credentials securely in your local system keychain</td></tr><tr><td><code>sbx run &lt;agent-name&gt; .</code></td><td>Provisions a MicroVM, mounts the current working directory, and launches an interactive AI agent session</td></tr><tr><td><code>sbx policy allow network &lt;domain&gt;</code></td><td>Expressly whitelists a trusted domain or API endpoint through the firewall gateway</td></tr><tr><td><code>sbx ls</code></td><td>Displays a live list of all running sandboxes, along with their stable system IDs</td></tr><tr><td><code>sbx stop &lt;sandbox-id&gt;</code></td><td>Halts a running sandbox session while retaining its package states and directory changes</td></tr><tr><td><code>sbx rm &lt;sandbox-id&gt;</code></td><td>Permanently deletes the MicroVM workspace and tears down its associated work trees</td></tr><tr><td><code>sbx diagnose</code></td><td>Runs an automated diagnostics suite to check for version conflicts, daemon issues, or broken authentication paths</td></tr></tbody></table></figure>
+<h2 id="customizing-sandboxes">Customizing Sandboxes</h2>
+<p>For complex pipelines, you can tailor environments beyond the factory defaults using two declarative formats detailed in the <a href="https://docs.docker.com/sandboxes/customization/" target="_blank" rel="noopener nofollow" title="">Docker Sandboxes Customization Docs</a>.</p>
+<h3 id="templates">Templates</h3>
+<p>Write a standard&nbsp;<code>Dockerfile</code>&nbsp;to bake specialized binaries, system dependencies, or command-line utilities into a custom base image, then register it with:</p>
+<pre class="wp-block-code"><code>sbx template save .
+</code></pre>
+<h3 id="kits">Kits</h3>
+<p>Kits are declarative&nbsp;<code>spec.yaml</code>&nbsp;files used to package an agent's workflow. They define the exact runtime tools, environment configurations, and security parameter boundaries an agent receives the moment it boots — giving you reproducible, auditable agent environments.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Using an AI Agent? Minimize the blast radius."-Rushi</div>

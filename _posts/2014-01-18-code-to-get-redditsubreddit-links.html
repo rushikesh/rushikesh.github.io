@@ -1,0 +1,37 @@
+---
+title: "Code to get reddit(subreddit) links"
+date: 2014-01-18 07:28:12 -0800
+categories: ["tech"]
+tags: ["code", "links", "reddit", "Ruby", "subreddit", "utility"]
+wp_id: 1685
+render_with_liquid: false
+---
+<p>I am a huge fan of reddit. Sometimes I find the need to look at all the links in the hope of stumbling upon some absolute intellectual treasures. Here is the ruby script that I use to get all the links of a given subreddit.</p>
+<pre><code class="language-ruby">require 'nokogiri'
+require 'open-uri'
+require 'logger'
+
+$LOG = Logger.new("documentaries.log");
+$i=1;
+
+def get_links(url)
+  begin
+	doc = Nokogiri::HTML(open(url))
+	
+	doc.css('a.title').each do |link|
+	  $LOG.info ("#{$i} #{link.content} --- #{link['href']}")
+	  $i=$i+1
+	end
+
+	doc.css('a[rel="nofollow next"]').each do |link|
+	  $LOG.info ("NextPage: #{link['href']}")
+	  get_links(link['href'])
+
+	end	
+  rescue Exception =&gt; e  
+  	$LOG.error e.message
+        $LOG.error "OOps some issue in get_links method -- " + url
+  end
+end
+
+get_links('http://www.reddit.com/r/documentaries')</code></pre>

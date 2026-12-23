@@ -1,0 +1,57 @@
+---
+title: "Run Unit And Integration Tests Separately Using JUnit And Maven"
+date: 2015-01-27 03:25:55 -0800
+categories: ["tech"]
+tags: ["code", "integration", "java", "junit", "maven", "mvn", "pom", "pom.xml", "tests", "unit", "verify", "XML"]
+wp_id: 2141
+render_with_liquid: false
+---
+<p>As a Java developer there are many instances where you find yourself wanting to separate running unit and integration tests. Here is a simple solution to that problem. The following is a more clear writeup of what is given by <a href="https://github.com/junit-team/junit/wiki/Categories" target="_blank">JUnit Team</a>.<br />
+<strong>Step1:</strong><br />
+Create a JUnit category.</p>
+<pre><code class="language-java">package com.rushis.test;
+public interface IntegrationTest {
+}</code></pre>
+<p><strong>Step2:</strong><br />
+Apply this "marker interface" as a Category to all your integration tests</p>
+<pre><code class="language-java">import org.junit.experimental.categories.Category;
+import com.rushis.test.IntegrationTest;
+
+@Category(IntegrationTest.class)
+public class AccountDaoTest extends DaoTest {
+    ...
+}</code></pre>
+<p><strong>Step3:</strong><br />
+In your pom.xml, exclude all tests marked by IntegrationTest in Surefire (which runs unit tests), and include all the tests marked by IntegrationTest in Failsafe (which runs integration tests).</p>
+<pre><code class="language-xml">&lt;plugin&gt;
+  &lt;artifactId&gt;maven-surefire-plugin&lt;/artifactId&gt;
+  &lt;version&gt;2.18.1&lt;/version&gt;
+  &lt;configuration&gt;
+    &lt;excludedGroups&gt;com.rushis.test.IntegrationTest&lt;/excludedGroups&gt;
+  &lt;/configuration&gt;
+&lt;/plugin&gt;
+&lt;plugin&gt;
+  &lt;artifactId&gt;maven-failsafe-plugin&lt;/artifactId&gt;
+  &lt;version&gt;2.18.1&lt;/version&gt;
+  &lt;configuration&gt;
+    &lt;includes&gt;
+      &lt;include&gt;**/*.java&lt;/include&gt;
+    &lt;/includes&gt;
+    &lt;groups&gt;com.rushis.test.IntegrationTest&lt;/groups&gt;
+  &lt;/configuration&gt;
+  &lt;executions&gt;
+    &lt;execution&gt;
+      &lt;goals&gt;
+        &lt;goal&gt;integration-test&lt;/goal&gt;
+        &lt;goal&gt;verify&lt;/goal&gt;
+      &lt;/goals&gt;
+    &lt;/execution&gt;
+  &lt;/executions&gt; 
+&lt;/plugin&gt;</code></pre>
+<p><strong>Step4:</strong><br />
+To run <strong>unit tests</strong> you would do a </p>
+<pre><code class="language-xml">mvn test</code></pre>
+<p>To run <strong>integration tests</strong> you would do a </p>
+<pre><code class="language-xml">mvn integration-test</code></pre>
+<p>or </p>
+<pre><code class="language-xml">mvn verify</code></pre>

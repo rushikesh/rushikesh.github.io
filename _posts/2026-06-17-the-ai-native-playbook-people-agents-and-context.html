@@ -1,0 +1,96 @@
+---
+title: "The AI native playbook: people, agents, and context"
+date: 2026-06-17 18:55:16 -0800
+categories: ["tech"]
+tags: ["agents", "AI-native", "ai-strategy", "claude", "context-management", "knowledge-management", "llm", "organizational-strategy", "product-development", "prompt-engineering", "skill-chains", "workflow-automation"]
+wp_id: 3959
+render_with_liquid: false
+---
+<p><em>This post draws on research across blogs, videos, and company profiles in the AI native space. What follows is my commentary on the patterns I kept seeing — the framework, the workflows, and the thinking that separates organizations genuinely operating this way from those just using AI tools.</em></p>
+<blockquote class="wp-block-quote"><p>Being "AI native" isn't just about using the latest LLM tools. It's a structured operating system built on people, agents, and shared context — one that lets individuals and organizations move fast, collect real-time market signal, and compound their advantage. This post breaks down the framework, the workflows, and the skill chains that separate AI-assisted from truly AI-native.</p>
+</blockquote>
+<h2 id="table-of-contents">Table of contents</h2>
+<ol><li><a href="#what-ai-native-actually-means">What "AI native" actually means</a></li>
+
+<li><a href="#the-three-layer-system">The three-layer system</a></li>
+
+<li><a href="#people-everyone-is-now-a-manager">People: everyone is now a manager</a></li>
+
+<li><a href="#agents-from-babysitting-to-autonomy">Agents: from babysitting to autonomy</a></li>
+
+<li><a href="#skills-and-skill-chains">Skills and skill chains</a></li>
+
+<li><a href="#context-giving-agents-2020-vision">Context: giving agents 2020 vision</a></li>
+
+<li><a href="#the-feedback-loop-capture--curate--store--execute">The feedback loop: capture → curate → store → execute</a></li>
+
+<li><a href="#seeing-it-in-practice">Seeing it in practice</a></li>
+
+<li><a href="#where-to-start">Where to start</a></li>
+</ol>
+<h2 id="what-ai-native-actually-means">What "AI native" actually means</h2>
+<p>Having a ChatGPT subscription doesn't make you AI native. That's roughly like calling yourself a tech company because you have a website. The gap is enormous.</p>
+<p>An AI native organization is one where people manage agents, agents read and write to the company's context, and the company gets smarter over time. Three bullets. The depth behind them is where the work is.</p>
+<p>Demis Hassabis, DeepMind's co-founder, put it well: "Running 100 miles per hour in the wrong direction is worse than standing still." Speed is the point of becoming AI native, but speed without direction destroys more value than it creates. The system has to produce speed in service of your customers, oriented toward something you've defined as good.</p>
+<p>When the system works, things that took days compress to minutes. You can get real market feedback in the same session where you built the thing. Build, test, signal, improve. That loop compounds, and the compounding is where the moat comes from.</p>
+<h2 id="the-three-layer-system">The three-layer system</h2>
+<p>AI native orgs run on three layers.</p>
+<p>People are at the top: strategy, taste, judgment, trust. They decide what's worth building and whether the output is actually good.</p>
+<p>Agents sit in the middle. They're models using tools in a loop, handling execution on behalf of the people above them.</p>
+<p>Context is the foundation: a structured, agent-readable representation of everything the company knows. Past decisions, SOPs, customer conversations, design systems, accumulated knowledge.</p>
+<p>The thing is, agents are only as useful as the context they can access — and even rich context is only useful if someone is curating it and acting on what surfaces. All three layers are necessary. Improving one without the others hits a ceiling fast.</p>
+<h2 id="people-everyone-is-now-a-manager">People: everyone is now a manager</h2>
+<p>Before AI, most professional work was execution. A small portion of the calendar went to figuring out what to do at the beginning, and a small portion to reviewing and communicating at the end. The middle consumed everything.</p>
+<p>AI eats the middle.</p>
+<p>With capable agents handling execution, the bookends get their time back: the judgment call about what's worth doing, and the review of whether the output is good enough to ship. Those bookends were always the critical part. They just rarely had room.</p>
+<p>This requires a real reframe. Every professional is now a manager, not of people necessarily, but of agents. The quality of what gets produced depends almost entirely on how well those agents are set up.</p>
+<p>Andy Grove once said a manager is judged by the output of their team. Same logic applies here. If your agents are producing mediocre work, the diagnosis usually isn't the model. It's the setup. The agent didn't have the right goal, the right tools, the right skills, or enough context.</p>
+<h2 id="agents-from-babysitting-to-autonomy">Agents: from babysitting to autonomy</h2>
+<p>Technically, agents are models using tools in a loop. You give them an environment, tools, and goals.</p>
+<p>In practice, most people are running them at one of three levels. The first is chat: you prompt a model and read the output. Useful, but not agentic. The second is supervised — agents run tasks while you click Approve on every few steps, waiting at each checkpoint. The agent is working, but you're babysitting it.</p>
+<p>The third is autonomy. Agents run for hours or days without intervention. They bring you finished work, flag genuine edge cases, and move on. This is the goal.</p>
+<p>Getting there requires four things in place: a clear goal that specifies what success looks like and when done is done; the skills — playbooks and domain knowledge the agent needs to produce quality output; the tools, meaning the integrations and capabilities to actually do the work; and context, the specific knowledge about your company, your customers, and your standards.</p>
+<p>Think about your first day at a job. If someone handed you a complex deliverable with no onboarding, no access to systems, and no idea what good looks like, you'd produce bad work. Not because you're incapable — you just lack the setup. Agents are no different.</p>
+<h3 id="evals-knowing-what-good-looks-like">Evals: knowing what good looks like</h3>
+<p>One often-skipped step in agent setup is the eval: a system for measuring output quality. It needs a reference for what the best output looks like, a quality bar (the minimum acceptable standard), and a goal definition that distinguishes "great" from "done enough." Equally important is visibility into how the agent got to its result, not just what it produced.</p>
+<p>When skills, goals, and context are well-defined, evals can run automatically and consistently. That's what makes agents reliable rather than impressive sometimes and embarrassing the rest.</p>
+<h2 id="skills-and-skill-chains">Skills and skill chains</h2>
+<p>A skill is a markdown file containing instructions, standards, playbooks, or domain knowledge an agent can follow. If you've seen The Matrix, it's basically uploading Kung Fu: capability that gets applied immediately and consistently, every time.</p>
+<p>A team with a shared skills library means organizational knowledge accumulates in a usable form. The approach one person figured out for writing proposals in the company's voice becomes something every agent in the org can use. Reliably, without variation.</p>
+<p>Skill chains take this further. A skill chain runs multiple skills in sequence, where each output feeds into the next. Instead of firing one prompt and hoping, you're running a production line: each stage has a specific job and a quality check before passing work forward.</p>
+<p>A proposal chain might work like this: first a build skill generates a proposal page using context from client meetings, then a copy skill rewrites the text to match a specific voice and strip AI-sounding language, and finally a QA skill reviews for overpromising, hallucinations, or anything not sourced from actual transcripts.</p>
+<p>That last step addresses the hallucination complaint about AI in production. A single-prompt approach has no self-correction. A skill chain with a dedicated QA step catches what the previous stages introduced — a peer review baked into the process, not added by a human at the end.</p>
+<p>When skills can call other skills and those chains run on their own, you get agents that don't need oversight because the quality check is already built in.</p>
+<h2 id="context-giving-agents-2020-vision">Context: giving agents 2020 vision</h2>
+<p>The context layer is what separates a genuinely AI native org from one that's automating isolated tasks.</p>
+<p>Most organizations are opaque to their own members. Ask someone what the SOP is for client onboarding in another team. Ask them what the company's stated strategy was two years ago and why it changed. Ask them what a new hire from last week is currently working on. Most people can't answer — not because they're disengaged, but because the knowledge is scattered across inboxes, Slack threads, recording libraries, and individual memory.</p>
+<p>The context layer is a structured, agent-readable version of all that. In practice, it's folders containing markdown files organized so an agent can navigate, search, and retrieve the right information for a given task. Structure matters here: readmes guide agents through the hierarchy, and how files are named and organized affects how reliably retrieval works.</p>
+<p>When this layer exists, the agent has something like perfect memory. Not just access to documents, but access to the reasoning behind decisions, the personalization cues from past client conversations, the lessons from old projects. It sees what the organization knows, at the moment it needs it.</p>
+<p>The output quality difference between an agent with rich context and one without isn't marginal. It's the difference between a generic deliverable and one that references something a client said three months ago, surfaced and woven into the work naturally.</p>
+<h2 id="the-feedback-loop-capture--curate--store--execute">The feedback loop: capture → curate → store → execute</h2>
+<p>The context layer isn't a one-time setup. It's a system that gets smarter through a four-stage loop.</p>
+<p>The capture stage is where automated routines collect from every tool: Slack, email, meeting transcripts, project boards, customer feedback. They run on a schedule and drop raw content into an inbox for the brain. This can be set up as a cron job in Claude's Routines tab, or using any scheduled task infrastructure you already have.</p>
+<p>Not everything captured belongs in the brain, which is where curation comes in. An LLM acting as librarian reads incoming content, decides what's worth storing, cleans it up, files it, and flags items that should trigger action — like someone requesting a proposal. This step keeps the brain useful instead of turning it into a graveyard.</p>
+<p>Curated knowledge then gets stored in the folder system: the layer agents search when executing tasks. How it's organized directly affects how reliably agents find what they need.</p>
+<p>The execution stage is where agents pull from the brain to do work. Along the way they generate artifacts: drafts, decision trails, explorations that didn't make the cut. These traces are usually left to pile up and never looked at again, but they contain embedded knowledge — the reasoning that led to a decision, the path that didn't work. A good system processes those traces, extracts the lessons, and writes new artifacts back into the brain. The organization's knowledge compounds rather than evaporating.</p>
+<p>Market signal feeds back into this loop too. Shipping a feature, sending a proposal, running a usability test — all of it generates data on what's actually working. That signal re-enters the capture stage and informs the next build.</p>
+<h2 id="seeing-it-in-practice">Seeing it in practice</h2>
+<h3 id="proposal-generation">Proposal generation</h3>
+<p>When a client's request for a proposal shows up in an email, a meeting transcript, or a Slack message, the capture layer detects the trigger and fires a three-skill chain automatically.</p>
+<p>The build skill generates a branded proposal page using stored client meeting transcripts, preferences, and conversation history. The copy skill rewrites the output to sound like a specific person rather than generic AI text. The QA skill reviews for accuracy, overpromising, and anything not grounded in source material.</p>
+<p>Result: a personalized, high-fidelity proposal in under five minutes — before the person who would have written it has even looked at their notes from the last call. And not a generic one. The proposal includes specific things a client mentioned three months ago that would almost certainly get lost otherwise: an analogy they used about record stores, a comment that they're training for a November marathon.</p>
+<p>Speed matters in sales. A proposal that lands within minutes of a request arrives while enthusiasm is high. One that arrives three days later — after scheduling a team sync and reviewing notes — arrives when the client has cooled or gone somewhere else.</p>
+<h3 id="rapid-prototyping-and-usability-testing">Rapid prototyping and usability testing</h3>
+<p>The same approach works for product. A brief voice note describing a feature — a daily mini-playlist for music discovery, accessible from the homepage, shareable with friends — produces a functional, visually polished prototype in under ten minutes. Not a Figma mockup, a working prototype that users can actually click through.</p>
+<p>The chain doesn't stop at the prototype. The same session can run a usability test skill that generates research questions and an interactive test flow, then a feedback synthesis skill that reads completed responses and finds patterns, then a V2 skill that takes the synthesis and starts building the next version.</p>
+<p>What might take a research team a week compresses into one session. The agent has access to all the context that would inform a human researcher's judgment, and it doesn't forget anything.</p>
+<h2 id="where-to-start">Where to start</h2>
+<p>As an individual, start with skills. Create markdown files for your most repetitive outputs: the email format you write most often, the report structure you use weekly, the voice you want your writing to have. As those skills accumulate, combine them into chains.</p>
+<p>Then build context. Document the domain knowledge you rely on, your organization's standards, the customer insights you've gathered, and drop it into a folder structure. It doesn't need to be complete or perfect to be useful. Even ten well-organized markdown files give agents something to work with.</p>
+<p>If you're starting without much existing context, you're not starting from zero. Tools like Mobbin (which now has an MCP) provide libraries of real app flows and design patterns. A product's public design system gives agents aesthetic context. Domain research and case studies can be loaded as markdown. Borrowed context partially substitutes for what you haven't accumulated yet.</p>
+<p>For service businesses building around AI native transformation: niche down hard. A particular industry, a particular function, a particular company size. High-frequency workflows within that niche — things the team does every week — show the clearest ROI and make the most compelling demo on a sales call. Show the prospect something they've never seen from their own team. That contrast does more than any pitch deck.</p>
+<h2 id="the-setup-is-the-job-now">The setup is the job now</h2>
+<p>Your agents are your team. Your job is to set them up to succeed: clear goals, the right skills, the right tools, enough context to make good decisions on their own.</p>
+<p>An agent with all four runs without you for days. An agent missing one needs constant supervision, produces inconsistent results, and eventually gets abandoned — which is how most AI experiments end, not because the model failed, but because the setup did.</p>
+<p>Build the context. Build the skills. Define what good looks like. Then get out of the way.</p>
+<div id="quoteOfthePost" style="border: 2px solid grey; width: 100%; font-style: italic; display: block;">"Discovery consists of seeing what everybody has seen and thinking what nobody has thought."-Albert Szent-Györgyi</div>

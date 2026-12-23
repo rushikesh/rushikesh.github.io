@@ -113,6 +113,11 @@ To undo it, set Source back to "Deploy from a branch" and revert the blog commit
 
 To undo it: add hosting for the domain again in DreamHost, and remove the custom domain on GitHub.
 
+## Google Analytics
+
+Google Analytics 4 (`G-999ZLX9JNJ`) is loaded by `assets/js/analytics.js`, which only runs on `www.rushis.com`.
+To change or remove it, edit that one file. The old `UA-` codes were removed; Google shut that service down in 2023.
+
 ## Files
 
 | Path | Purpose |

@@ -1,7 +1,7 @@
 # Moving rushis.com from WordPress to Jekyll
 
-Status (22 Dec 2026): built, checked and committed locally on `master`, on top of the history of
-`rushikesh/rushikesh.github.io`. **Not pushed yet.** The live WordPress site has not been changed.
+Status (22 Dec 2026): **live at <https://rushikesh.github.io/>**, with the old portfolio at `/legacy-portfolio/`.
+The WordPress site at www.rushis.com has not been changed.
 
 ## Preview it
 
@@ -47,7 +47,7 @@ Not migrated: the Images page and its photo gallery (removed on request), the em
 6. **Built the theme** to resemble the current one, with search, a mobile layout, RSS, a sitemap and SEO tags.
 7. **Recreated WordPress listing URLs** with `_plugins/archives.rb`.
 8. **Combined it with the portfolio repository**: portfolio files moved to `legacy-portfolio/`, blog at the root.
-9. **Added the deploy workflow** `.github/workflows/pages.yml`. It has not been run yet.
+9. **Added the deploy workflow** `.github/workflows/pages.yml`.
 
 ## Checks
 
@@ -86,17 +86,17 @@ Re-running `tools/wp_import.py` overwrites imported posts, so don't re-run it af
 
 ## Publishing
 
-The order matters. If you push before step 1, GitHub's old builder ignores the custom plugin and the homepage breaks.
+Every push to `master` builds and deploys the site in about two minutes:
 
-1. On GitHub, open the `rushikesh.github.io` repository, then Settings > Pages, and set **Source** to **GitHub Actions**.
-   The current portfolio stays online until the first new deployment.
-2. Push (about 115 MB). Git asks for your GitHub username and a personal access token with `repo` and `workflow` scopes:
+```bash
+git add -A && git commit -m "New post" && git push
+```
 
-   ```bash
-   git push origin master
-   ```
+Progress is in the repository's Actions tab. If a build fails, the previous version stays online.
 
-3. Watch the Actions tab, then check <https://rushikesh.github.io/> and <https://rushikesh.github.io/legacy-portfolio/>.
+First deployment, 22 Dec 2026: Settings > Pages > Source was switched to **GitHub Actions** (keep it that way, the
+custom plugin needs it), then the commits were pushed. The first build failed because GitHub no longer offers Ruby
+3.4.1, so `.ruby-version` is now `3.4`.
 
 To undo it, set Source back to "Deploy from a branch" and revert the blog commits.
 

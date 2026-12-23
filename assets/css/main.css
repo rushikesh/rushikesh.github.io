@@ -37,6 +37,7 @@ pre{background:var(--code);border:1px solid var(--rule);border-radius:4px;paddin
 #quoteOfthePost{border:1px solid var(--green)!important;padding:12px 16px;margin-top:28px;clear:both}
 #comments ol{list-style:none;padding:0}#comments li{border-top:1px solid var(--rule);padding:8px 0}#comments .reply{margin-left:32px}.by{font-size:14px;font-weight:600;margin:4px 0}
 footer.site{background:var(--dark);color:#fff;padding:20px 0;font-size:13px}
+footer.site a,footer.site button{color:#fff;font:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}button.more{font:inherit;font-size:14px;border:0;cursor:pointer}
 .highlight .c,.highlight .c1,.highlight .cm,.highlight .cp,.highlight .cs{color:#5f6b66}.highlight .k,.highlight .kd,.highlight .kc,.highlight .kr,.highlight .kt,.highlight .kn,.highlight .nt{color:#8a2f6b}.highlight .s,.highlight .s1,.highlight .s2,.highlight .sr,.highlight .se{color:#2b6b2f}.highlight .na,.highlight .nx .nf,.highlight .nf,.highlight .nc{color:#1f5a96}.highlight .m,.highlight .mi,.highlight .mf{color:#9a4b00}
 @media(max-width:860px){.columns{grid-template-columns:minmax(0,1fr);padding-block:28px}}
 @media(max-width:600px){.entry{grid-template-columns:minmax(0,1fr)}.badge{display:flex;border-radius:0;margin-bottom:14px;justify-self:start}.badge time{padding:6px 12px;font-size:13px}.badge time br{display:none}.badge a{padding:6px 12px}header.site form,header.site input{width:100%}}

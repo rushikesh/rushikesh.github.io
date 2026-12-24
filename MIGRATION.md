@@ -134,4 +134,5 @@ visitor accepts. They can change their choice with "Cookie settings" in the foot
 ## Wedding invitation
 
 `wedding/` is the 2015 invitation from the old DreamHost site, served at `/wedding/`. It was copied unchanged, except that
-its old Google Analytics code was replaced with `/assets/js/analytics.js`.
+its old Google Analytics code was replaced with `/assets/js/analytics.js`, and the map,
+which needed an API key, is now a plain Google Maps embed.

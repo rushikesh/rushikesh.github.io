@@ -61,8 +61,9 @@
         }
         
         #map {
-            width: 570px;
+            width: 100%;
             height: 300px;
+            border: 0;
         }
         
         .img img {
@@ -115,7 +116,7 @@
                     <h4 class="modal-title redAccent" id="myModalLabel">Location</h4>
                 </div>
                 <div class="modal-body">
-                    <div id="map"></div>
+                    <iframe id="map" title="Map of the venue"></iframe>
                     <div id="otherInfo">
                         <div id="carousel-example-generic" class="carousel slide" data-ride="carousel">
                             <!-- Indicators -->
@@ -157,72 +158,15 @@
             </div>
         </div>
     </div>
-    <script type="text/javascript" src="https://maps.googleapis.com/maps/api/js"></script>
-
     <script type="text/javascript">
-        // When the window has finished loading create our google map below
-        //google.maps.event.addDomListener(window, 'load', init);
+        // Google Maps embed: needs no API key, and loads only when the location pop-up is opened.
+        var places = {
+            marriage: '17.283307,82.402457', // Annavaram temple
+            reception: '17.458246,78.3712' // Minerva Grand, Kondapur
+        };
 
-        function init() {
-            // Basic options for a simple Google Map
-            // For more options see: https://developers.google.com/maps/documentation/javascript/reference#MapOptions
-            mapOptions = {
-                // How zoomed in you want the map to start at (always required)
-                zoom: 16,
-
-                // The latitude and longitude to center the map (always required)
-                center: new google.maps.LatLng(17.283307, 82.402457), //Annavaram
-
-                // How you would like to style the map. 
-                // This is where you would paste any style found on Snazzy Maps.
-                styles: [{
-                    "featureType": "landscape",
-                    "stylers": [{
-                        "hue": "#00dd00"
-                    }]
-                }, {
-                    "featureType": "road",
-                    "stylers": [{
-                        "hue": "#dd0000"
-                    }]
-                }, {
-                    "featureType": "water",
-                    "stylers": [{
-                        "hue": "#000040"
-                    }]
-                }, {
-                    "featureType": "poi.park",
-                    "stylers": [{
-                        "visibility": "off"
-                    }]
-                }, {
-                    "featureType": "road.arterial",
-                    "stylers": [{
-                        "hue": "#ffff00"
-                    }]
-                }, {
-                    "featureType": "road.local",
-                    "stylers": [{
-                        "visibility": "off"
-                    }]
-                }]
-            };
-
-
-            // Get the HTML DOM element that will contain your map 
-            // We are using a div with id="map" seen below in the <body>
-            mapElement = document.getElementById('map');
-
-            // Create the Google Map using our element and options defined above
-            map = new google.maps.Map(mapElement, mapOptions);
-
-            // Let's also add a marker while we're at it
-            var marker = new google.maps.Marker({
-                position: new google.maps.LatLng(17.283307, 82.402457),
-                map: map,
-                mapTypeId: google.maps.MapTypeId.ROADMAP,
-                title: 'Sri Veera Venkata Satyanarayana Swamy Vari Devasthanam'
-            });
+        function show_map(place) {
+            $('#map').attr('src', 'https://maps.google.com/maps?q=' + places[place] + '&z=16&output=embed');
         }
     </script>
     <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
@@ -233,10 +177,8 @@
         function load_modal(val) {
             switch (val) {
             case 'location':
-                //google.maps.event.addDomListener(window, 'load', init);
-                //$('#map').attr('width','300px').attr('height','300px');
                 $('#map').show();
-                setTimeout(init, 250);
+                show_map('marriage');
                 $('#myModalLabel').html('Location<select id="loc" style="font-size:1em;color:grey"><option value="marriage">Marriage</option><option value="reception">Reception</option></select><div id="someInfo"></div>');
                 $('#otherInfo').hide();
                 break;
@@ -264,31 +206,12 @@
             $().hatchShow();
             $(document).on('change', '#loc', function () {
 
+                show_map(this.value);
                 if (this.value == 'reception') {
-                    mapOptions.center = new google.maps.LatLng(17.458246, 78.3712);
-                  $('#someInfo').html('Tuesday the 9<sup>th</sup> June 2015 @ 7 PM<br/>MINERVA GRAND<br/>Near Silicon Towers/Google<br/>Kondapur, Hyderabad');
-                    map = new google.maps.Map(mapElement, mapOptions);
-                    var marker = new google.maps.Marker({
-                        position: new google.maps.LatLng(17.458246, 78.3712),
-                        map: map,
-                        mapTypeId: google.maps.MapTypeId.ROADMAP,
-                        title: 'Minerva Grand'
-                    });
+                    $('#someInfo').html('Tuesday the 9<sup>th</sup> June 2015 @ 7 PM<br/>MINERVA GRAND<br/>Near Silicon Towers/Google<br/>Kondapur, Hyderabad');
                 } else {
-
-                    mapOptions.center = new google.maps.LatLng(17.283307, 82.402457);
-                  $('#someInfo').html('7<sup>th</sup> June 2015, Annavaram Temple, Muhurthum 8:00AM');
-                    map = new google.maps.Map(mapElement, mapOptions);
-                    var marker = new google.maps.Marker({
-                        position: new google.maps.LatLng(17.283307, 82.402457),
-                        map: map,
-                        mapTypeId: google.maps.MapTypeId.ROADMAP,
-                        title: 'Sri Veera Venkata Satyanarayana Swamy Vari Devasthanam'
-                    });
+                    $('#someInfo').html('7<sup>th</sup> June 2015, Annavaram Temple, Muhurthum 8:00AM');
                 }
-
-                google.maps.event.trigger(map, 'resize');
-                console.log('done with maps');
             });
         });
         jQuery.fn.hatchShow = function () {

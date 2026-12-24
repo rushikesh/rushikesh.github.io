@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <title>Rushi, Bubli Marriage Invitation</title>
+
+    <!-- Bootstrap -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+      <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>
+      <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+    <style>
+        .vertical-center {
+            min-height: 80%;
+            /* Fallback for browsers do NOT support vh unit */
+            
+            min-height: 80vh;
+            /* These two lines are counted as one :-)       */
+            
+            display: flex;
+            align-items: center;
+        }
+        
+        .bigFont {
+            font-size: 9em;
+        }
+        
+        .colorRed {
+            color: red;
+        }
+        
+        .colorOrange {
+            color: #FFB50B;
+        }
+        
+        .colorYellow {
+            color: #E8B601;
+        }
+        
+        .lessFont {
+            font-size: 4.8em;
+            color: #F27F3D;
+            font-family: "consolas";
+        }
+        
+        body {
+            background-color: #0A2111;
+            /*background: url('img/stardust.png');*/
+        }
+        
+        .footerIcons {
+            font-size: 3em;
+            color: #E0BA22;
+        }
+        
+        .smallFont {
+            font-size: 2em;
+            color: grey;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="vertical-center text-center">
+
+        <div class="container-fluid">
+            <div>
+                <span class="glyphicon glyphicon-king bigFont colorOrange col-sm-12 col-md-4" aria-hidden="true"></span>
+                <span class="glyphicon glyphicon-heart bigFont colorRed col-sm-12 col-md-4" aria-hidden="true"></span>
+                <span class="glyphicon glyphicon-queen bigFont colorYellow col-sm-12 col-md-4" aria-hidden="true"></span>
+            </div>
+            <div class="lessFont">
+                7<sup>th</sup> June 2015
+            </div>
+
+        </div>
+    </div>
+    <footer class="footer text-center">
+        <div class="container">
+            <a href="#" onclick="load_modal()" class="col-sm-3"><span class="
+glyphicon glyphicon-map-marker footerIcons" aria-hidden="true"></span></a>
+            <a href="#" onclick="load_modal()" class="col-sm-3"><span class="
+glyphicon glyphicon-cutlery footerIcons" aria-hidden="true"></span></a>
+            <a href="#" onclick="load_modal()" class="col-sm-3"><span class="
+glyphicon glyphicon-pencil footerIcons" aria-hidden="true"></span></a>
+            <a href="#" onclick="load_modal()" class="col-sm-3"><span class="
+glyphicon glyphicon-picture footerIcons" aria-hidden="true"></span></a>
+        </div>
+    </footer>
+    <!-- Modal -->
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="myModalLabel">Modal title</h4>
+                </div>
+                <div class="modal-body">
+                    ...
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+    <!-- Include all compiled plugins (below), or include individual files as needed -->
+    <script src="js/bootstrap.min.js"></script>
+    <script type="text/javascript">
+        function load_modal() {
+            $('#myModal').modal('show');
+        }
+    </script>
+</body>
+
+</html>

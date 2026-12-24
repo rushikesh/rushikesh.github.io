@@ -11,3 +11,5 @@ rushis.xml
 
 # Full-resolution gallery photos (web-sized copies are in wp-content/gallery)
 _originals/
+kb.md
+.vscode/

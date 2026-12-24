@@ -130,3 +130,8 @@ visitor accepts. They can change their choice with "Cookie settings" in the foot
 | `legacy-portfolio/` | The old portfolio site |
 | `wp-content/` | Images, at their original paths |
 | `tools/` | Setup, preview, import and check scripts |
+
+## Wedding invitation
+
+`wedding/` is the 2015 invitation from the old DreamHost site, served at `/wedding/`. It was copied unchanged, except that
+its old Google Analytics code was replaced with `/assets/js/analytics.js`.

@@ -1,0 +1,687 @@
+# Header doodles. The first entry whose dates include the visitor's date is shown; other days show nothing.
+# Preview any of them, on any day, with ?doodle=<id>
+#
+# dates: "MM-DD" repeats every year; "YYYY-MM-DD" is one day only (use it for festivals that move).
+# art:   frames shown one after another for about five seconds. The LAST frame is the one that stays.
+#        At most 5 lines of 17 characters. Keep "|2-" so the spaces at the start of a line are kept.
+#
+# EVERY DECEMBER: add next year's dates to the entries that use "YYYY-MM-DD":
+#   Lunar New Year, Eid al-Fitr, Holi, Easter (Western and Orthodox), Eid al-Adha, Vesak, Diwali,
+#   Guru Nanak Jayanti, Hanukkah and Programmer's Day (day 256: Sep 13, or Sep 12 in leap years).
+# Eid depends on the moon sighting, so it covers three days. Hanukkah 2027 starts at sundown on Dec 24 and
+# overlaps Christmas and New Year's Eve, so its doodle fills the days between them.
+
+- id: lunar-new-year
+  dates: ["2027-02-06", "2027-02-07"]
+  title: Happy Lunar New Year
+  text: "Welcoming the Year of the Goat with good fortune."
+  link: https://en.wikipedia.org/wiki/Lunar_New_Year
+  color: "#b3261e"
+  art:
+    - |2-
+           _|_
+         .'|||'.
+        (  |||  )
+         '.|||.'
+           (((
+    - |2-
+           _|_
+         .'|||'.
+        (  |||  )
+         '.|||.'
+           |||
+    - |2-
+           _|_
+         .'|||'.
+        (  |||  )
+         '.|||.'
+           )))
+    - |2-
+           _|_
+         .'|||'.
+        (  |||  )
+         '.|||.'
+           |||
+
+- id: eid-al-fitr
+  dates: ["2027-03-09", "2027-03-10", "2027-03-11"]
+  title: Eid Mubarak
+  text: "Wishing you peace, joy and a full table."
+  link: https://en.wikipedia.org/wiki/Eid_al-Fitr
+  color: "#1f6f5c"
+  art:
+    - |2-
+         .--.   .
+        /  /      *
+       |  |
+        \  \
+         '--'     .
+    - |2-
+         .--.
+        /  /      +
+       |  |    .
+        \  \
+         '--'
+    - |2-
+         .--.   .
+        /  /      *
+       |  |    +
+        \  \
+         '--'     .
+
+- id: holi
+  dates: ["2027-03-22", "2027-03-23"]
+  title: Happy Holi
+  text: "Wishing you a spring full of color."
+  link: https://en.wikipedia.org/wiki/Holi
+  color: "#a8327a"
+  art:
+    - |2-
+
+
+           . o .
+    - |2-
+
+          . o  .
+         o  * o  .
+          ' o  '
+    - |2-
+        o .  *  . o
+       .  * o . *  .
+        * o  @  o *
+       '  * . o *  '
+        o '  *  ' o
+
+- id: easter
+  dates: ["2027-03-28", "2027-05-02"]
+  title: Happy Easter
+  text: "Wishing you hope, renewal and time with family."
+  link: https://en.wikipedia.org/wiki/Easter
+  color: "#7a4fa3"
+  art:
+    - |2-
+           .-.
+          /o.o\
+         |/\/\/|
+         |.o.o.|
+          '---'
+    - |2-
+           .-.
+          /.o.\
+         |\/\/\|
+         |o.o.o|
+          '---'
+    - |2-
+           .-.
+          /o.o\
+         |/\/\/|
+         |.o.o.|
+          '---'
+
+- id: eid-al-adha
+  dates: ["2027-05-16", "2027-05-17", "2027-05-18"]
+  title: Eid Mubarak
+  text: "Wishing you a blessed and generous Eid al-Adha."
+  link: https://en.wikipedia.org/wiki/Eid_al-Adha
+  color: "#1f6f5c"
+  art:
+    - |2-
+        .    c    *
+       ^    .-.    ^
+       |  .'   '.  |
+       |  |  _  |  |
+       |__|_| |_|__|
+    - |2-
+        +    c    +
+       ^    .-.    ^
+       |  .'   '.  |
+       |  |  _  |  |
+       |__|_| |_|__|
+    - |2-
+        *    c    .
+       ^    .-.    ^
+       |  .'   '.  |
+       |  |  _  |  |
+       |__|_| |_|__|
+    - |2-
+        *    c    *
+       ^    .-.    ^
+       |  .'   '.  |
+       |  |  _  |  |
+       |__|_| |_|__|
+
+- id: vesak
+  dates: ["2027-05-20"]
+  title: Happy Vesak
+  text: "Wishing you calm, kindness and clarity."
+  link: https://en.wikipedia.org/wiki/Vesak
+  color: "#a8327a"
+  art:
+    - |2-
+             _
+          _ / \ _
+       .-. \   / .-.
+        \ '.\ /.' /
+      ~-~'-----'~-~
+    - |2-
+             _
+          _ / \ _
+       .-. \   / .-.
+        \ '.\ /.' /
+      -~-'-----'-~-
+    - |2-
+             _
+          _ / \ _
+       .-. \   / .-.
+        \ '.\ /.' /
+      ~-~'-----'~-~
+
+- id: diwali
+  dates: ["2027-10-28", "2027-10-29"]
+  title: Happy Diwali
+  text: Wishing you light, warmth and a bright year ahead.
+  link: https://en.wikipedia.org/wiki/Diwali
+  color: "#b45309"
+  art:
+    - |2-
+             )
+            ( )
+             |
+        \~~~~~~~~~/
+         '._____.'
+    - |2-
+            (
+            ( )
+             |
+        \~~~~~~~~~/
+         '._____.'
+    - |2-
+          .  (  .
+         -  ( )  -
+          '  |  '
+        \~~~~~~~~~/
+         '._____.'
+
+- id: guru-nanak-jayanti
+  dates: ["2027-11-14"]
+  title: Happy Gurpurab
+  text: "Remembering Guru Nanak's message of equality."
+  link: https://en.wikipedia.org/wiki/Guru_Nanak_Gurpurab
+  color: "#b45309"
+  art:
+    - |2-
+        (    )    (
+        )    (    )
+       _|_  _|_  _|_
+       \_/  \_/  \_/
+    - |2-
+        )    (    )
+        (    )    (
+       _|_  _|_  _|_
+       \_/  \_/  \_/
+
+- id: christmas
+  dates: ["12-24", "12-25"]
+  title: Merry Christmas
+  text: Wishing you peace, joy and good company.
+  link: https://en.wikipedia.org/wiki/Christmas
+  color: "#2b6b2f"
+  art:
+    - |2-
+             *
+            /.\
+           /o .\
+          /. o .\
+             |
+    - |2-
+             +
+            /o\
+           /. o\
+          /o . o\
+             |
+    - |2-
+             *
+            /o\
+           /o .\
+          /. o .\
+             |
+
+- id: hanukkah
+  dates: ["2027-12-26", "2027-12-27", "2027-12-28", "2027-12-29", "2027-12-30"]
+  title: Happy Hanukkah
+  text: "Wishing you eight nights of light."
+  link: https://en.wikipedia.org/wiki/Hanukkah
+  color: "#1f5a96"
+  art:
+    - |2-
+              '
+              i       '
+      | | | | | | | | |
+      '-'-'-'-+-'-'-'-'
+            __|__
+    - |2-
+              '
+              i   ' ' '
+      | | | | | | | | |
+      '-'-'-'-+-'-'-'-'
+            __|__
+    - |2-
+              '
+            ' i ' ' ' '
+      | | | | | | | | |
+      '-'-'-'-+-'-'-'-'
+            __|__
+    - |2-
+              '
+        ' ' ' i ' ' ' '
+      | | | | | | | | |
+      '-'-'-'-+-'-'-'-'
+            __|__
+    - |2-
+              '
+      ' ' ' ' i ' ' ' '
+      | | | | | | | | |
+      '-'-'-'-+-'-'-'-'
+            __|__
+
+- id: new-year
+  dates: ["12-31", "01-01"]
+  title: Happy New Year
+  text: Another trip around the sun. Same curiosity.
+  link: https://en.wikipedia.org/wiki/New_Year%27s_Day
+  color: "#9a4b00"
+  art:
+    - |2-
+
+
+
+             |
+             |
+    - |2-
+
+
+             o
+             :
+             '
+    - |2-
+
+            \|/
+           --*--
+            /|\
+             '
+    - |2-
+         .  \|/  .
+          \ .|. /
+         -- * * --
+          / '|' \
+         '  /|\  '
+    - |2-
+         *  .'.  *
+        .  * | *  .
+         - --*-- -
+        '  * | *  '
+         *  '.'  *
+
+- id: newton
+  dates: ["01-04"]
+  title: Isaac Newton, born 1643
+  text: "An apple may have been involved."
+  link: https://en.wikipedia.org/wiki/Isaac_Newton
+  color: "#2b6b2f"
+  art:
+    - |2-
+         .-~~~~-.
+        (      o )
+         '-.||.-'
+            ||
+        ____||_____
+    - |2-
+         .-~~~~-.
+        (        )
+         '-.||.-'
+            || o
+        ____||_____
+    - |2-
+         .-~~~~-.
+        (        )
+         '-.||.-'
+            ||
+        ____||_o___
+
+- id: raman
+  dates: ["02-28"]
+  title: Raman effect, found 1928
+  text: "C. V. Raman saw scattered light change color."
+  link: https://en.wikipedia.org/wiki/Raman_effect
+  color: "#1f5a96"
+  art:
+    - |2-
+
+
+      -->-->  (o)
+
+
+    - |2-
+
+                /
+      -->-->--(o)--
+                \
+
+    - |2-
+                  ~~~
+                /
+      -->-->--(o)-->--
+                \
+                  ^v^v
+
+- id: einstein
+  dates: ["03-14"]
+  title: Albert Einstein, born 1879
+  text: Proof that time flies, relatively speaking.
+  link: https://en.wikipedia.org/wiki/Albert_Einstein
+  color: "#1f5a96"
+  art:
+    - |2-
+          .--o--.
+         /       \
+        | E = mc2 |
+         \       /
+          '--o--'
+    - |2-
+          .-----o
+         /       \
+        | E = mc2 |
+         \       /
+          o-----'
+    - |2-
+          .-----.
+         /       \
+        o E = mc2 o
+         \       /
+          '-----'
+    - |2-
+          o-----.
+         /       \
+        | E = mc2 |
+         \       /
+          '-----o
+
+- id: gagarin
+  dates: ["04-12"]
+  title: First human in space, 1961
+  text: "Yuri Gagarin circled the Earth in 108 minutes."
+  link: https://en.wikipedia.org/wiki/Vostok_1
+  color: "#9a4b00"
+  art:
+    - |2-
+       .        *
+             ^
+            / \
+            |o|
+            /_\
+    - |2-
+       .     ^  *
+            / \
+            |o|
+            /_\
+             '
+    - |2-
+       .     ^  *
+            / \
+            |o|
+            /_\
+            '*'
+
+- id: turing
+  dates: ["06-23"]
+  title: Alan Turing, born 1912
+  text: This animation is guaranteed to halt.
+  link: https://en.wikipedia.org/wiki/Alan_Turing
+  color: "#3b7d63"
+  art:
+    - |2-
+          v
+        +-+-+-+-+-+
+        |0| | | | |
+        +-+-+-+-+-+
+         running
+    - |2-
+            v
+        +-+-+-+-+-+
+        |1|0| | | |
+        +-+-+-+-+-+
+         running.
+    - |2-
+              v
+        +-+-+-+-+-+
+        |1|0|0| | |
+        +-+-+-+-+-+
+         running..
+    - |2-
+                v
+        +-+-+-+-+-+
+        |1|0|1|0| |
+        +-+-+-+-+-+
+         running...
+    - |2-
+                  v
+        +-+-+-+-+-+
+        |1|0|1|1|0|
+        +-+-+-+-+-+
+         halted.
+
+- id: moon-landing
+  dates: ["07-20"]
+  title: First Moon landing, 1969
+  text: "The computer alarms went off. They landed anyway."
+  link: https://en.wikipedia.org/wiki/Apollo_11
+  color: "#5a5a66"
+  art:
+    - |2-
+        *   .-.    .
+           /_o_\
+           /| |\
+             '
+      ______.___o_____
+    - |2-
+        *          .
+            .-.
+           /_o_\
+           /|'|\
+      ______.___o_____
+    - |2-
+        *          .
+            .-.  |>
+           /_o_\ |
+           /| |\ |
+      ____/_____\|____
+
+- id: first-website
+  dates: ["08-06"]
+  title: The web goes public, 1991
+  text: "One site, a few links, no pop-ups."
+  link: https://en.wikipedia.org/wiki/World_Wide_Web
+  color: "#1f5a96"
+  art:
+    - |2-
+      +-------------+
+      | WWW    _ o x|
+      +-------------+
+      | _           |
+      +-------------+
+    - |2-
+      +-------------+
+      | WWW    _ o x|
+      +-------------+
+      | <a_         |
+      +-------------+
+    - |2-
+      +-------------+
+      | WWW    _ o x|
+      +-------------+
+      | <a href_    |
+      +-------------+
+    - |2-
+      +-------------+
+      | WWW    _ o x|
+      +-------------+
+      | <a href="">_|
+      +-------------+
+
+- id: programmers-day
+  dates: ["2027-09-13"]
+  title: Happy Programmer's Day
+  text: "Day 256 of the year, or 255 if you count from zero."
+  link: https://en.wikipedia.org/wiki/Day_of_the_Programmer
+  color: "#3b7d63"
+  art:
+    - |2-
+       +-----------+
+       | 1111 1100 |
+       |   0xFC    |
+       +-----------+
+    - |2-
+       +-----------+
+       | 1111 1101 |
+       |   0xFD    |
+       +-----------+
+    - |2-
+       +-----------+
+       | 1111 1110 |
+       |   0xFE    |
+       +-----------+
+    - |2-
+       +-----------+
+       | 1111 1111 |
+       |   0xFF    |
+       +-----------+
+
+- id: curie
+  dates: ["11-07"]
+  title: Marie Curie, born 1867
+  text: "Two Nobel Prizes, in two different sciences."
+  link: https://en.wikipedia.org/wiki/Marie_Curie
+  color: "#2f6f3a"
+  art:
+    - |2-
+            |_|
+            / \
+           /   \
+          /~Ra~~\
+         '-------'
+    - |2-
+        .   |_|   .
+            / \
+        -  /   \  -
+          /~Ra~~\
+         '-------'
+    - |2-
+        *   |_|   *
+            / \
+        -  /   \  -
+          /~Ra~~\
+         '-------'
+
+- id: hopper
+  dates: ["12-09"]
+  title: Grace Hopper, born 1906
+  text: "Her team taped a real bug into the logbook."
+  link: https://en.wikipedia.org/wiki/Grace_Hopper
+  color: "#7a4a2b"
+  art:
+    - |2-
+         .-. .-.
+         \ \_/ /
+          >(_)<
+         /.' '.\
+    - |2-
+       .--.   .--.
+       \   \_/   /
+        >  (_)  <
+       /__.' '.__\
+
+- id: lovelace
+  dates: ["12-10"]
+  title: Ada Lovelace, born 1815
+  text: "She wrote a program for a machine never finished."
+  link: https://en.wikipedia.org/wiki/Ada_Lovelace
+  color: "#7a4fa3"
+  art:
+    - |2-
+        ____________
+       / o . o . . |
+       | . o . . o |
+       | o o . o . |
+       '------------'
+    - |2-
+        ____________
+       / . o . . o |
+       | o o . o . |
+       | . . o o . |
+       '------------'
+    - |2-
+        ____________
+       / o o . o . |
+       | . . o o . |
+       | o . o . . |
+       '------------'
+
+- id: transistor
+  dates: ["12-16"]
+  title: The transistor, 1947
+  text: "Billions of them are helping you read this."
+  link: https://en.wikipedia.org/wiki/Transistor
+  color: "#3e3e42"
+  art:
+    - |2-
+               | C
+              |/
+       B>-----|
+              |\
+               | E
+    - |2-
+               | C
+              |/
+       B->----|
+              |\
+               | E
+    - |2-
+               | C
+              |/
+       B-->---|
+              |\
+               | E
+    - |2-
+               | C
+              |/
+       B--->--|
+              |\
+               | E
+
+- id: ramanujan
+  dates: ["12-22"]
+  title: Srinivasa Ramanujan, born 1887
+  text: "1729 is the sum of two cubes, in two ways."
+  link: https://en.wikipedia.org/wiki/1729_(number)
+  color: "#9a4b00"
+  art:
+    - |2-
+         _____
+       _/__|__\__
+      |  1729   _|
+      '-(o)--(o)-'
+    - |2-
+          _____
+        _/__|__\__
+       |  1729   _|
+       '-(o)--(o)-'
+    - |2-
+           _____
+         _/__|__\__
+        |  1729   _|
+        '-(o)--(o)-'
+    - |2-
+            _____
+          _/__|__\__
+         |  1729   _|
+         '-(o)--(o)-'
